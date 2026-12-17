@@ -85,6 +85,18 @@
 .sw-prompt img { display:block; margin:0 auto 12px; height:min(18vh,110px); }
 .sw-prompt strong { color:#f4d794; }
 .sw-prompt small { display:block; margin-top:1em; }
+.sw-stage[data-screen=battle] [data-action=main]::before {
+  content: '';
+  position: absolute;
+  left: 7%;
+  top: 50%;
+  width: 7%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  background: var(--sw-text, currentColor);
+  clip-path: polygon(0 50%, 46% 4%, 56% 14%, 28% 42%, 100% 42%, 100% 58%, 28% 58%, 56% 86%, 46% 96%);
+  pointer-events: none;
+}
 .sw-timing {
   position: relative; height:36px; margin:20px auto;
   background:linear-gradient(to right,#dc655d calc(var(--target) - var(--normal)),#efbf52 0 calc(var(--target) - var(--good)),
