@@ -57,15 +57,21 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
     });
     menu.push({ input: 'limit', label: rules.playerConfig.limit_break.name + ' ' + limit + '/' + rules.combat.limitChargeMax, disabled: limit < rules.combat.limitChargeMax },
       { input: 'summon', label: 'Summon', disabled: entries.summon?.every(b => b.disabled) });
-    const warning = intent ? '   ' + intent.move.skill.name + ' in ' + intent.remaining : '';
-    const title = 'Andi ' + player.hp + '/' + player.max + ' HP / ' + mana + ' MP     -     ' +
-      (phase?.name ?? foe.name) + ' ' + enemy.hp + '/' + enemy.max + ' HP' + warning;
+    const title = intent ? intent.move.skill.name + ' in ' + intent.remaining : 'Round ' + fight.turn;
+    const battle = {
+      turn: fight.turn, taunt: fight.taunt ?? '', rolls: fight.rolls ?? [null, null],
+      hero: 'Andi  ' + player.hp + '/' + player.max + ' HP   ' + mana + ' MP',
+      foe: (phase?.name ?? foe.name) + '  ' + enemy.hp + '/' + enemy.max + ' HP',
+      health: [player.hp / player.max, enemy.hp / enemy.max] as [number, number],
+      mana: mana / rules.playerConfig.mana, stagger: enemy.stagger / foe.stagger_threshold,
+    };
     const buttons = controls(fight, menu, entries);
     if (outcome) {
       buttons.forEach(b => { b.disabled = true; });
       buttons[0] = { label: outcome === 'win' ? 'Victory' : outcome === 'lose' ? 'Defeat' : 'Continue', input: 'finish' };
     }
-    return { title, log, buttons, background: phase && fight.phase > 0 ? 'assets/char/' + phase.sprite : undefined };
+    return { title, battle, log, buttons, music: foe.phases?.slice(0, fight.phase + 1).findLast(p => p.music)?.music,
+      background: phase && fight.phase > 0 ? 'assets/char/' + phase.sprite : undefined };
   },
   select(fight, input, data, run, context) {
     if (!fight) throw new Error('Missing battle state');

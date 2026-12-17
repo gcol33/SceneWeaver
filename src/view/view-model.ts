@@ -65,7 +65,7 @@ export function viewModel(state: GameState, context: GameContext): ViewModel {
   return {
     background: screen?.background ?? scene.background,
     sprites: scene.sprites,
-    music: scene.music ?? context.story.defaultMusic,
+    music: screen?.music ?? scene.music ?? context.story.defaultMusic,
     page,
     pageKey: source === undefined ? '' : `${run.scene}|${run.block}|${run.page}|${source}`,
     revealCount: inText ? run.reveal.count : (page?.glyphCount ?? 0),

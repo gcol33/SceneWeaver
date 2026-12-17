@@ -27,6 +27,17 @@ export interface ModuleScreen {
   buttons: { label: string; input: string; disabled?: boolean }[];
   cards?: string[];
   background?: string;
+  music?: string;
+  battle?: {
+    turn: number;
+    hero: string;
+    foe: string;
+    taunt: string;
+    rolls: [number | null, number | null];
+    health: [number, number];
+    mana: number;
+    stagger: number;
+  };
 }
 
 /** The playing half of a module: what its scene actions do and the state it keeps. */

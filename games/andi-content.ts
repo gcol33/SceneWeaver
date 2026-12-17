@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import type { GameContent } from '../src/compiler/node.ts';
@@ -56,7 +56,7 @@ export function andiContent(root: string): GameContent {
   collect('enemies.js', 'enemies');
   collect('summons.js', 'summonDefinitions');
   collect('player.js', 'playerConfig');
-  collect('modules/battle/battle-data.js', 'typeChart', 'statusEffects', 'skills', 'terrainTypes', 'battleItems', 'limitBreaks', 'passiveTypes');
+  collect('modules/battle/battle-data.js', 'typeChart', 'statusEffects', 'skills', 'terrainTypes', 'battleItems', 'limitBreaks', 'passiveTypes', 'dialogueTriggers');
   collect('modules/memory/index.js', 'MEMORY_DATA');
   collect('engine.js', 'tarotCards');
   const label = (text: string, slot = 'log') =>
@@ -71,9 +71,28 @@ export function andiContent(root: string): GameContent {
     label(name);
     memory.text.forEach(line => label(line));
   }
-  for (const enemy of Object.values(values.enemies as Record<string, { phases?: { sprite: string }[] }>)) {
-    for (const phase of enemy.phases?.slice(1) ?? []) assets.push('assets/char/' + phase.sprite);
+  const triggers = values.dialogueTriggers as Record<string, string[]>;
+  const common = Object.fromEntries(Object.entries(triggers)
+    .filter(([key]) => key.startsWith('enemy_attack_')).map(([key, lines]) => [key.slice('enemy_'.length), lines]));
+  delete values.dialogueTriggers;
+  type Enemy = { dialogue: Record<string, string[]>; phases?: { sprite: string; dialogue?: string; music?: string }[] };
+  const speech = new Set<string>();
+  for (const enemy of Object.values(values.enemies as Record<string, Enemy>)) {
+    enemy.dialogue = { ...common, ...enemy.dialogue };
+    for (const lines of Object.values(enemy.dialogue)) for (const line of lines) speech.add(line);
+    for (const phase of enemy.phases?.slice(1) ?? []) {
+      assets.push('assets/char/' + phase.sprite);
+      if (phase.dialogue) speech.add(phase.dialogue);
+      if (phase.music) {
+        const path = 'assets/music/' + phase.music;
+        if (existsSync(join(root, path))) {
+          phase.music = path;
+          assets.push(path);
+        } else delete phase.music;
+      }
+    }
   }
+  for (const line of speech) label(line, 'taunt');
   const { skills } = values.playerConfig as { skills: { id: string; name: string; consumesItem?: boolean }[] };
   for (const skill of skills) {
     if (skill.id === 'coal_dust') skill.consumesItem = true;

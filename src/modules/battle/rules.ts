@@ -62,9 +62,12 @@ interface Phase {
   attack_bonus?: number;
   intents_only?: boolean;
   sprite: string;
+  music?: string;
+  dialogue?: string;
 }
 
 interface Enemy extends Stats {
+  dialogue: Record<string, string[]>;
   moves: Move[];
   ai: string;
   intentGlobalCooldown?: number;
@@ -161,9 +164,17 @@ export interface Fight {
   itemCooldown: number;
   menu: string;
   log: [string, string];
+  rolls: [number | null, number | null];
+  taunt: string;
   buffs: { attack: number; ac: number; fire: number; immune: string[] };
   summon: { id: string; hp: number; turns: number } | null;
   outcome: 'win' | 'lose' | 'flee' | null;
+}
+
+/** Dialogue selection leaves the combat random stream untouched. */
+function speech(foe: Enemy, trigger: string, turn: number): string {
+  const lines = foe.dialogue[trigger] ?? foe.dialogue.attack_default;
+  return lines?.[turn % lines.length] ?? '';
 }
 
 function fighter(max: number, hp = max): Fighter {
@@ -180,6 +191,7 @@ export function start(rules: Rules, data: Encounter, previous: Fight | null): Fi
     mana: previous?.mana ?? player.mana, limit: previous?.limit ?? 0, turn: 1, phase: 0,
     guardCooldown: 0, itemCooldown: 0, used: {}, intent: null, menu: 'main', outcome: null, summon: null,
     buffs: { attack: 0, ac: 0, fire: 0, immune: [] },
+    rolls: [null, null], taunt: speech(enemy, 'battle_start', 0),
     log: [player.name + ' faces ' + enemy.name + '.', 'Choose an action.'],
   };
 }
@@ -261,6 +273,9 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
   const roll = (value: string | number) => dice(value, sides => Math.floor(random() * sides) + 1);
   const gain = (amount: number) => { fight.mana = Math.min(hero.mana, fight.mana + amount); };
   let defending = false;
+  fight.rolls = [null, null];
+  let reaction = '';
+  let acted = false;
   const hit = (who: Fighter, amount: number, charge = true) => {
     if (charge && amount > 0) amount = Math.max(combat.minDamage, amount - passive(who, 'damageReduction'));
     const ally = fight.summon;
@@ -295,6 +310,10 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
       + passive(source, 'attackBonus') + (move.attackBonus ?? 0) - (terrain.accuracyPenalty ?? 0);
     const die = automatic ? 0 : roll('d20');
     const { critical, hit: lands } = attackResult(die, bonus, ac, move.critBonus);
+    if (!automatic && (!outgoing || attacker === hero)) {
+      fight.rolls[outgoing ? 0 : 1] = die;
+      if (outgoing) reaction = critical ? 'got_crit' : lands ? 'got_hit' : 'player_missed';
+    }
     const label = move.name + (automatic ? '' : ' [' + die + '+' + bonus + ']');
     if (!automatic && !lands) return label + ' missed' + (die === 1 ? status(source, { type: 'confusion', duration: 1 }) : '');
     const type = move.type ?? attacker.type;
@@ -352,6 +371,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     inventory = applyEffect(run, { kind: 'removeItem', item }).inventory;
   };
   const playerAction = () => {
+    acted = true;
     if (input === 'attack') return strike(hero, { name: 'Attack' }, enemy);
     if (input === 'limit') {
       fight.limit = 0;
@@ -379,6 +399,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     const { skills, items } = actions(rules, run);
     const item = items.find(it => it.name === input);
     if (item) {
+      reaction = 'player_healed';
       consume(item.name);
       heal(player, item.heals ?? 0);
       gain(item.restoresFullMana ? hero.mana : item.restoresMana ?? 0);
@@ -393,6 +414,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     if (skill.requiresItem && skill.consumesItem) consume(skill.requiresItem);
     if (skill.isBuff && skill.statusEffect) return skill.name + status(player, skill.statusEffect);
     if (!skill.isHeal) return strike(hero, skill, enemy);
+    reaction = 'player_healed';
     const amount = roll(skill.healAmount ?? 0);
     heal(player, amount);
     if (skill.clearsStatus) player.effects = {};
@@ -448,9 +470,15 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
   boss.phases?.forEach((phase, i) => {
     if (enemy.hp <= phase.hp_threshold * enemy.max) fight.phase = Math.max(i, fight.phase);
   });
+  const trigger = !acted ? 'player_stunned' : player.hp <= player.max / 4 ? 'player_low_hp'
+    : defending ? 'player_defended' : reaction || (enemy.hp <= enemy.max * 0.3 ? 'self_low_hp'
+      : Object.keys(enemy.effects).length ? 'has_status' : 'default');
+  fight.taunt = (current.phase !== fight.phase && boss.phases?.[fight.phase]?.dialogue)
+    || speech(boss, 'attack_' + trigger, fight.turn - 1);
   if (player.hp && enemy.hp && !fight.outcome) fight.log[1] = act(enemy, enemyAction);
   if (ally && --ally.turns === 0) fight.summon = null;
   if (!player.hp || !enemy.hp) fight.outcome = player.hp ? 'win' : 'lose';
+  if (fight.outcome) fight.taunt = speech(boss, fight.outcome === 'win' ? 'defeat' : 'victory', fight.turn);
   fight.guardCooldown = Math.max(0, fight.guardCooldown - 1);
   fight.itemCooldown = Math.max(0, fight.itemCooldown - 1);
   fight.turn++;
