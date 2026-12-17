@@ -162,6 +162,12 @@ describe('reveal timeline', () => {
     expect(page.timeline.revealAt).toEqual([20, 120, 1140]);
   });
 
+  it('keeps kerning across a speed change and a pause', () => {
+    const page = first(layout('A{cps=10}{w=1}V{/cps}', 100));
+    expect(page.lines[0]?.width).toBe(18);
+    expect(page.timeline.revealAt).toEqual([20, 1120]);
+  });
+
   it('records holds with the time at which the reveal stops', () => {
     const page = first(layout('ab{w}cd', 100));
     expect(page.timeline.holds).toEqual([{ index: 2, atMs: 40 }]);

@@ -70,7 +70,26 @@ interface Placed {
 
 const FIT_SLACK = 0.001;
 
-/** A pause or speed change starts a new shaping run so a ligature never straddles it. */
+/** Preserve kerning across timing tags. Split only clusters that would swallow a timing event. */
+function timedClusters(atoms: readonly Atom[], measurer: Measurer): readonly Cluster[] {
+  const first = atoms[0] as Atom;
+  const clusters = measurer.shape(first.style, atoms.map(a => a.char).join(''));
+  if (clusters.length === atoms.length) return clusters;
+  let index = 0;
+  for (const cluster of clusters) {
+    let length = (atoms[index++] as Atom).char.length;
+    while (length < cluster.char.length) {
+      const atom = atoms[index] as Atom;
+      if (atom.delayMs || atom.hold || atom.cps !== atoms[index - 1]?.cps) {
+        return [...timedClusters(atoms.slice(0, index), measurer), ...timedClusters(atoms.slice(index), measurer)];
+      }
+      length += atom.char.length;
+      index++;
+    }
+  }
+  return clusters;
+}
+
 function shapeWord(word: readonly Atom[], measurer: Measurer): Placed[] {
   const placed: Placed[] = [];
   let x = 0;
@@ -80,11 +99,10 @@ function shapeWord(word: readonly Atom[], measurer: Measurer): Placed[] {
     let end = i + 1;
     while (end < word.length) {
       const next = (word[end] as Atom);
-      if (next.style !== first.style || next.cps !== first.cps || next.delayMs || next.hold) break;
+      if (next.style !== first.style) break;
       end++;
     }
-    const text = word.slice(i, end).map(a => a.char).join('');
-    for (const cluster of measurer.shape(first.style, text)) {
+    for (const cluster of timedClusters(word.slice(i, end), measurer)) {
       const atom = (word[i] as Atom);
       placed.push({ atom: { ...atom, char: cluster.char }, cluster, x, w: cluster.advance, delayMs: atom.delayMs, hold: atom.hold });
       x += cluster.advance;
