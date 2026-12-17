@@ -62,7 +62,7 @@ export function gameLayout(orientation: Orientation, style: BattleStyle, height 
     controls, log,
     panels: {
       battle: { controls, log },
-      quiz: { controls: actions(3), log: messages(1242, 1) },
+      quiz: { controls: actions(3), log: messages(1056) },
       cards: { controls: actions(1), log: messages(1356) },
     },
     endingTitle: p ? { ...slot(40, 162, 1000, 150, 2), typeScale: 1.6 } : slot(160, 104, 1600, 92),
