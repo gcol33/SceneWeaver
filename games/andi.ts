@@ -1,0 +1,28 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Game } from '../src/compiler/node.ts';
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+/**
+ * "Andi: Escape from Rennweg", the acceptance game. Its scenes and assets are
+ * read in place from its own checkout, by default next to this repository;
+ * `SW_ANDI_ROOT` points elsewhere.
+ */
+export const andiGame: Game = {
+  root: resolve(process.env.SW_ANDI_ROOT ?? resolve(here, '..', '..', 'andi-escape-from-rennweg')),
+  config: {
+    title: 'Andi: Escape from Rennweg',
+    scenesDir: 'scenes',
+    assetDirs: {
+      background: 'assets/bg',
+      sprite: 'assets/char',
+      music: 'assets/music',
+      sfx: 'assets/sfx',
+    },
+    start: 'start',
+    restart: 'memory_start',
+    defaultMusic: 'default.mp3',
+    defaultEndingTitle: 'The adventure is complete!',
+  },
+};

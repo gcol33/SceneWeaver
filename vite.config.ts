@@ -1,5 +1,8 @@
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { andiGame } from './games/andi.ts';
+import { sceneweaverGame } from './src/compiler/vite-plugin.ts';
+import { THEMES } from './src/theme/themes.ts';
 
 /**
  * Chrome refuses module scripts on file:// pages, so the built page loads its
@@ -19,7 +22,7 @@ function classicScriptTag(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [classicScriptTag()],
+  plugins: [sceneweaverGame(andiGame, THEMES), classicScriptTag()],
   build: {
     target: 'es2023',
     modulePreload: false,
