@@ -1,21 +1,18 @@
 {
   "name": "sceneweaver",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Markdown-first visual novel engine for the browser",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && npm run check && vite build",
-    "compile": "node scripts/compile-story.ts",
-    "check": "node scripts/check-story.ts",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:summary": "node scripts/summarize-audit.ts",
-    "media": "npm run build && node scripts/record-comparison.ts"
+    "prepare": "tsc -p tsconfig.package.json && node scripts/styles.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -29,5 +26,22 @@
   },
   "dependencies": {
     "harfbuzzjs": "^1.6.4"
+  },
+  "files": [
+    "lib",
+    "public",
+    "src/render/*.css"
+  ],
+  "exports": {
+    ".": "./lib/src/index.js",
+    "./package.json": "./package.json",
+    "./testing/*": "./lib/tests/*.js",
+    "./scripts/*": "./lib/scripts/*.js",
+    "./*": "./lib/src/*.js"
+  },
+  "peerDependencies": {
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "@playwright/test": "^1.66.0"
   }
 }

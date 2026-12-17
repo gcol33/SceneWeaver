@@ -1,15 +1,9 @@
+import { walk, randomAction } from '../support/walk.ts';
 import { describe, expect, it } from 'vitest';
-import { andiGame } from '../../games/andi.ts';
-import { buildGame } from '../../src/compiler/node.ts';
-import type { GameContext } from '../../src/game/context.ts';
-import { newGame, reduce, type GameAction } from '../../src/game/reducer.ts';
+import { newGame, reduce } from '../../src/game/reducer.ts';
 import { nextRandom } from '../../src/game/rng.ts';
-import { deserializeState, serializeState } from '../../src/game/save.ts';
 import type { GameState } from '../../src/game/state.ts';
-import { validateState } from '../../src/game/validate.ts';
-import { THEMES } from '../../src/theme/themes.ts';
 import { fakePage, testContext } from '../support/context.ts';
-import { explore, replay } from '../support/explore.ts';
 import { scene, storyOf } from '../support/game-fixture.ts';
 
 /** A story that uses every core feature, small enough that random play visits all of it. */
@@ -34,67 +28,6 @@ const fixtureContext = testContext(FIXTURE, {
   pagesOf: (source) => (source.includes('{w=') ? [fakePage(4, [2]), fakePage(3)] : source.length > 6 ? [fakePage(5), fakePage(2)] : [fakePage(source.length)]),
 });
 
-function randomAction(roll: number, pick: number): GameAction {
-  const weighted: [number, GameAction][] = [
-    [30, { type: 'advance' }],
-    [20, { type: 'tick', dtMs: [0, 1, 16, 40, 160, 2000][Math.floor(pick * 6)] as number }],
-    [25, { type: 'choose', index: Math.floor(pick * 8) - 1 }],
-    [6, { type: 'back' }],
-    [6, { type: 'playAgain' }],
-    [2, { type: 'restart', full: pick < 0.3 }],
-    [6, { type: 'set', settings: [{ skip: true }, { skip: false }, { auto: true }, { auto: false }, { speed: 'fast' as const }, { speed: 'normal' as const }][Math.floor(pick * 6)] as object }],
-    [3, { type: 'relayout' }],
-    [2, { type: 'module', module: pick < 0.5 ? 'battle' : 'nosuch', input: { anything: pick } }],
-  ];
-  let left = roll * weighted.reduce((sum, [weight]) => sum + weight, 0);
-  for (const [weight, action] of weighted) {
-    left -= weight;
-    if (left < 0) return action;
-  }
-  return { type: 'advance' };
-}
-
-interface Walk {
-  readonly scenes: Set<string>;
-  readonly phases: Set<string>;
-  readonly steps: number;
-}
-
-/**
- * Plays `steps` random actions from a state (a new game by default) and checks after each one that
- * the state is valid, is plain data, survives a save unchanged, and that the
- * reducer gave the same answer when asked twice.
- */
-function walk(context: GameContext, seed: number, steps: number, roundTripEvery: number, from: GameState = newGame(context, seed)): Walk {
-  const { story } = context;
-  let random = seed;
-  const draw = (): number => {
-    const roll = nextRandom(random);
-    random = roll.seed;
-    return roll.value;
-  };
-  let state = from;
-  const scenes = new Set<string>();
-  const phases = new Set<string>();
-  for (let step = 0; step < steps; step++) {
-    const action = randomAction(draw(), draw());
-    const next = reduce(state, action, context);
-    const where = `seed ${seed} step ${step} action ${JSON.stringify(action)}`;
-    const problems = validateState(next, story);
-    if (problems.length > 0) throw new Error(`${where}: invalid state: ${problems.join('; ')}`);
-    if (step % roundTripEvery === 0) {
-      const serialized = serializeState(next, story);
-      expect(deserializeState(serialized, story), where).toEqual(next);
-      expect(serializeState(deserializeState(serialized, story), story), where).toBe(serialized);
-      expect(reduce(state, action, context), where).toEqual(next);
-    }
-    state = next;
-    scenes.add(state.run.scene);
-    phases.add(state.run.phase);
-  }
-  return { scenes, phases, steps };
-}
-
 describe('random action sequences', () => {
   it('never produce an invalid state, and every state survives a save exactly (fixture story)', () => {
     const scenes = new Set<string>();
@@ -107,22 +40,6 @@ describe('random action sequences', () => {
     // The school scene has no text and always routes on, so it is never the scene on screen.
     expect([...scenes].sort()).toEqual(Object.keys(FIXTURE.scenes).filter((id) => id !== 'school').sort());
     expect([...phases].sort()).toEqual(['choices', 'ending', 'module', 'text']);
-  });
-
-  it('never produce an invalid state, and every state survives a save exactly (Andi story)', () => {
-    const build = buildGame(andiGame, THEMES, 'public');
-    if (build.story === null) throw new Error('The Andi story does not compile');
-    const context = testContext(build.story, { pagesOf: (source) => (source.length > 300 ? [fakePage(40), fakePage(20)] : [fakePage(Math.min(source.length, 30))]) });
-    const scenes = new Set<string>();
-    // Random play alone stays near the start, so walks also begin where each line of play stops.
-    const { paths, reached } = explore(context, [1, 2, 3], { detail: 'full', playAgain: true });
-    let seed = 0;
-    for (const path of paths) {
-      const state = replay(path, context);
-      for (let repeat = 0; repeat < 4; repeat++) walk(context, ++seed, 600, 20, state).scenes.forEach((id) => scenes.add(id));
-    }
-    for (let repeat = 0; repeat < 20; repeat++) walk(context, ++seed, 600, 20).scenes.forEach((id) => scenes.add(id));
-    expect(scenes.size).toBeGreaterThanOrEqual(Math.floor(reached.size / 2));
   });
 
   it('the same seed and the same actions give the same game', () => {

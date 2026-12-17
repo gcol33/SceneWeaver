@@ -4,8 +4,7 @@
  * Usage: node scripts/summarize-audit.ts
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
 interface CellReport {
   browser: string;
@@ -22,7 +21,7 @@ interface CellReport {
   failures: string[];
 }
 
-const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'test-results', 'audit');
+const dir = join(process.cwd(), 'test-results', 'audit');
 const cells = readdirSync(dir)
   .filter((name) => name.endsWith('.json'))
   .map((name) => JSON.parse(readFileSync(join(dir, name), 'utf8')) as CellReport);

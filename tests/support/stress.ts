@@ -1,5 +1,5 @@
 /**
- * Text that stresses the layout rules the Andi corpus barely touches: words
+ * Stress cases include words
  * wider than the box, break opportunities without spaces, characters only the
  * fallback font has, composed characters, kerning and ligature pairs, style
  * changes inside a word, pauses and holds. Every character is in the fonts of

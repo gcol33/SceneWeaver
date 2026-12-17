@@ -58,11 +58,11 @@ describe('parseYaml', () => {
   });
 
   it('reads quoted text with colons, hashes and quotes inside', () => {
-    const source = ['a: "BAD ENDING: Dry # Party"', "b: 'it''s'", `c: '"Andi!" he says. "I'm here."'`, 'd: "say \\"hi\\"\\nbye"', 'e: "quoted" # comment'].join('\n');
+    const source = ['a: "BAD ENDING: Dry # Party"', "b: 'it''s'", `c: '"Robin!" he says. "I'm here."'`, 'd: "say \\"hi\\"\\nbye"', 'e: "quoted" # comment'].join('\n');
     expect(plain(parseYaml(source))).toEqual({
       a: 'BAD ENDING: Dry # Party',
       b: "it's",
-      c: `"Andi!" he says. "I'm here."`,
+      c: `"Robin!" he says. "I'm here."`,
       d: 'say "hi"\nbye',
       e: 'quoted',
     });

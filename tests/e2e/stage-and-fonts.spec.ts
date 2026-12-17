@@ -40,7 +40,7 @@ function showPaused(text: string): void {
 test('no glyph is laid out before the theme fonts have loaded', async ({ page }) => {
   const release = await holdFonts(page);
   // A pending font request keeps the load event back, so only wait for the document.
-  await page.goto('/?theme=80s&fresh=1', { waitUntil: 'commit' });
+  await page.goto('./?theme=80s&fresh=1', { waitUntil: 'commit' });
   await page.waitForSelector('.sw-stage', { state: 'attached' });
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.sceneweaver === undefined)).toBe(true);
@@ -52,7 +52,7 @@ test('no glyph is laid out before the theme fonts have loaded', async ({ page })
 });
 
 test('a theme switch leaves the page untouched until the new fonts are loaded, then lays it out again', async ({ page }) => {
-  await page.goto('/?theme=nes&fresh=1');
+  await page.goto('./?theme=nes&fresh=1');
   await waitForGame(page);
   const release = await holdFonts(page);
   await page.evaluate(showPaused, TEXT);
@@ -92,7 +92,7 @@ test('a theme switch leaves the page untouched until the new fonts are loaded, t
 });
 
 test('only the last of two overlapping theme switches is applied', async ({ page }) => {
-  await page.goto('/?theme=nes&fresh=1');
+  await page.goto('./?theme=nes&fresh=1');
   await waitForGame(page);
   const theme = await page.evaluate(async () => {
     const { game, stage } = window.sceneweaver as NonNullable<typeof window.sceneweaver>;
@@ -104,7 +104,7 @@ test('only the last of two overlapping theme switches is applied', async ({ page
 
 test('a window resize changes the stage transform and nothing inside the stage', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/?theme=70s&fresh=1');
+  await page.goto('./?theme=70s&fresh=1');
   await waitForGame(page);
   const snapshot = (): Promise<{ transform: string; inside: string; reveal: number }> =>
     page.evaluate(() => {
@@ -132,7 +132,7 @@ test('a window resize changes the stage transform and nothing inside the stage',
 
 test('turning the window to portrait lays the text out for the portrait stage', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.goto('/?theme=dos&fresh=1');
+  await page.goto('./?theme=dos&fresh=1');
   await waitForGame(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => window.sceneweaver?.stage.element.dataset.orientation === 'portrait');

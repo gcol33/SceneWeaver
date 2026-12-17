@@ -46,7 +46,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
     };
     for (const skill of skills) {
       entries[skill.consumesItem ? 'item' : 'skill']?.push({
-        label: skill.name + (skill.consumesItem && skill.requiresItem ? ' (uses ' + skill.requiresItem + ')' : '') + (skill.manaCost ? ' ' + skill.manaCost + ' MP' : ''),
+        label: skill.name + (skill.consumesItem && skill.requiresItem && skill.requiresItem !== skill.name ? ' (uses ' + skill.requiresItem + ')' : '') + (skill.manaCost ? ' ' + skill.manaCost + ' MP' : ''),
         input: skill.id, disabled: mana < skill.manaCost,
       });
     }

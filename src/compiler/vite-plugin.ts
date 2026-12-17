@@ -2,6 +2,7 @@ import { readFileSync, cpSync, createReadStream, existsSync, mkdirSync, statSync
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
 import type { Theme } from '../theme/theme.ts';
+import { checkThemeFits } from '../check/node.ts';
 import { formatDiagnostic } from './diagnostics.ts';
 import { buildGame, type Game, type GameBuild } from './node.ts';
 
@@ -58,6 +59,11 @@ export function sceneweaverGame(game: Game, themes: readonly Theme[]): Plugin {
       if (id !== resolved(GAME_ID) && id !== resolved(TEXTS_ID)) return null;
       if (current === null) {
         current = buildGame(game, themes, publicDir);
+        if (this.meta.watchMode === false && current.story) {
+          const problems = checkThemeFits(current.texts, themes, current.fontCoverage, publicDir);
+          if (problems.length) this.error(problems.map(formatDiagnostic).join('\n'));
+          console.log(current.texts.length, 'texts,', themes.length, 'themes, 0 fit errors');
+        }
         for (const diagnostic of current.diagnostics) {
           if (diagnostic.severity === 'warning') this.warn(formatDiagnostic(diagnostic));
         }

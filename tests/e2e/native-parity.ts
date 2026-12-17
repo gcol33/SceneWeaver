@@ -135,20 +135,22 @@ function compareWithNativeLayout(): ParityReport {
   return { compared, lines, identical, earlierWithinMargin, failures };
 }
 
-for (const theme of THEME_IDS) {
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
-    test(`${theme} ${viewport.width}x${viewport.height}: engine line breaks agree with the browser's own paragraph layout`, async ({ page }, testInfo) => {
-      await page.setViewportSize(viewport);
-      await openGame(page, { theme });
-      const report = await page.evaluate(compareWithNativeLayout);
-      testInfo.annotations.push({
-        type: 'parity',
-        description: `${report.identical}/${report.compared} paragraphs identical, ${report.earlierWithinMargin.length} earlier within kerning margin, ${report.lines} lines`,
+export function registerNativeParity(minimum: number) {
+  for (const theme of THEME_IDS) {
+    for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+      test(`${theme} ${viewport.width}x${viewport.height}: engine line breaks agree with the browser's own paragraph layout`, async ({ page }, testInfo) => {
+        await page.setViewportSize(viewport);
+        await openGame(page, { theme });
+        const report = await page.evaluate(compareWithNativeLayout);
+        testInfo.annotations.push({
+          type: 'parity',
+          description: `${report.identical}/${report.compared} paragraphs identical, ${report.earlierWithinMargin.length} earlier within kerning margin, ${report.lines} lines`,
+        });
+        console.log(`parity ${theme} ${viewport.width}x${viewport.height}: ${report.identical}/${report.compared} identical, ${report.earlierWithinMargin.length} earlier within margin, ${report.lines} lines`);
+        expect(report.failures).toEqual([]);
+        expect(report.compared).toBeGreaterThan(minimum);
+        expect(report.identical + report.earlierWithinMargin.length).toBe(report.compared);
       });
-      console.log(`parity ${theme} ${viewport.width}x${viewport.height}: ${report.identical}/${report.compared} identical, ${report.earlierWithinMargin.length} earlier within margin, ${report.lines} lines`);
-      expect(report.failures).toEqual([]);
-      expect(report.compared).toBeGreaterThan(300);
-      expect(report.identical + report.earlierWithinMargin.length).toBe(report.compared);
-    });
+    }
   }
 }

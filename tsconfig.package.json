@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "lib",
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": [
+    "src",
+    "tests/support",
+    "tests/e2e",
+    "scripts"
+  ],
+  "exclude": [
+    "**/*.spec.ts"
+  ]
+}

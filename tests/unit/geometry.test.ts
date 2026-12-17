@@ -1,16 +1,7 @@
+import { expectSeparate } from '../support/geometry.ts';
 import { describe, expect, it } from 'vitest';
-import { STAGE_SIZE, fitStage, slotTextBox, type Orientation, type TextSlot } from '../../src/stage/geometry.ts';
-import { battleFrame, GAME_LAYOUT, gameLayout, LAYOUTS } from '../../src/view/layout.ts';
-import { story } from '../support/modules.ts';
-
-function expectSeparate(groups: TextSlot[][]) {
-  for (const group of groups) {
-    for (const [i, a] of group.entries()) for (const b of group.slice(i + 1)) {
-      expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y,
-        JSON.stringify({ a, b })).toBe(true);
-    }
-  }
-}
+import { STAGE_SIZE, fitStage, slotTextBox, type Orientation } from '../../src/stage/geometry.ts';
+import { GAME_LAYOUT, gameLayout } from '../../src/view/layout.ts';
 
 describe('fitStage', () => {
   it('fills a 16:9 window exactly', () => {
@@ -78,18 +69,4 @@ describe('game screen slots', () => {
       [hud.menu, ...layout.files, ...layout.modes], [story, banner]]);
   });
 
-  it.each(Object.keys(LAYOUTS) as (keyof typeof LAYOUTS)[])('keeps %s speech clear of every fighter and aims it at eye level', style => {
-    const layout = LAYOUTS[style].landscape;
-    const { taunt, hud, hero, foe, round, log, controls, dice } = layout;
-    expectSeparate([[...Object.values(hud), hero, foe, round, ...dice, taunt, ...log, ...controls]]);
-    const fighters = Object.values(story.artwork ?? {}).filter(art => art.fighter);
-    expect(fighters.length).toBeGreaterThan(0);
-    for (const art of fighters) {
-      if (!art.fighter) continue;
-      const { left, top, tail, width } = battleFrame(layout, art);
-      expect(left + width * art.fighter.leftEdge).toBeGreaterThan(taunt.x + taunt.width + tail);
-      expect(top + width * art.fighter.eyeLine).toBeCloseTo(taunt.y + taunt.height / 2);
-      expect(left + width * art.focus).toBeLessThan(STAGE_SIZE.landscape.width);
-    }
-  });
 });
