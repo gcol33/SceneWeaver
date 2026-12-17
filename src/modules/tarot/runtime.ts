@@ -44,7 +44,7 @@ export const tarotRuntime = interactive<Reading, Tarot>({
       title: 'Tarot',
       cards: cards.map((card, index) => index < revealed ? card.image : story.content?.cardBack as string),
       log: revealed > cards.length ? [story.content?.reader as string, hint] : [current?.name ?? 'Three cards lie face down.', current?.flavor ?? ''],
-      buttons: [revealed < cards.length ? { label: 'Reveal card', input: 'next' } : proceed],
+      buttons: [revealed < cards.length ? { label: 'Click to reveal', input: 'next' } : proceed],
     };
   },
   select(slice, _input, data) {

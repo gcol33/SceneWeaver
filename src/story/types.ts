@@ -50,6 +50,11 @@ export interface SceneAction {
   readonly data: Readonly<Record<string, unknown>>;
 }
 
+export function choiceLabel(label: string, effects: readonly Effect[]): string {
+  const uses = effects.flatMap(effect => effect.kind === 'removeItem' ? [effect.item] : []);
+  return uses.length ? label + ' [Uses: ' + uses.join(', ') + ']' : label;
+}
+
 export interface Choice {
   readonly label: string;
   readonly target: string;
@@ -118,7 +123,15 @@ export interface Artwork {
   readonly group?: boolean;
 }
 
+export interface PlayerOptions {
+  readonly wakePrefix?: string;
+  readonly theme?: string;
+  readonly gate?: { password: string; messages: readonly string[] };
+  readonly sounds?: Readonly<Record<string, string>>;
+}
+
 export interface Story {
+  readonly player?: PlayerOptions;
   readonly artwork?: Readonly<Record<string, Artwork>>;
   readonly content?: Readonly<Record<string, unknown>>;
   readonly formatVersion: number;

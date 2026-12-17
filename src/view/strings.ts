@@ -8,7 +8,7 @@ export function titleLines(title: string): string {
   return title.replace(': ', '\n');
 }
 
-export const PLAY_AGAIN_LABEL = 'Play again';
+export const PLAY_AGAIN_LABEL = 'Play Again';
 
 /** Button of the notice shown where the story waits for a module. */
 export const START_OVER_LABEL = 'Start over';

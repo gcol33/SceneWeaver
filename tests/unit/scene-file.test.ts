@@ -14,7 +14,7 @@ describe('splitSceneFile', () => {
     const { file, diagnostics } = split(source);
     expect(diagnostics).toEqual([]);
     expect(file?.blocks).toEqual([
-      { text: 'First line continues here.\nSecond paragraph.', line: 5 },
+      { text: 'First line continues here.\n\nSecond paragraph.', line: 5 },
       { text: 'Second block.', line: 12 },
     ]);
     expect(file?.choices).toEqual([

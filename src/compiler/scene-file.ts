@@ -2,7 +2,7 @@ import { Diagnostics } from './diagnostics.ts';
 import { parseYaml, YamlError, type YamlMap } from './yaml.ts';
 
 export interface SourceBlock {
-  /** Paragraphs joined by a newline; a single line break in the source is a space. */
+  /** Paragraphs separated by a blank line; a single line break in the source is a space. */
   readonly text: string;
   readonly line: number;
 }
@@ -64,7 +64,7 @@ export function splitSceneFile(file: string, source: string, diagnostics: Diagno
   };
   const endBlock = (): void => {
     endParagraph();
-    if (paragraphs.length > 0) blocks.push({ text: paragraphs.join('\n'), line: blockLine });
+    if (paragraphs.length > 0) blocks.push({ text: paragraphs.join('\n\n'), line: blockLine });
     paragraphs = [];
   };
 

@@ -2,7 +2,7 @@ import type { GameContext, ModuleScreen } from '../game/context.ts';
 import type { GameAction } from '../game/reducer.ts';
 import { offeredChoices } from '../game/rules.ts';
 import type { GameState, Settings } from '../game/state.ts';
-import { sceneOf, type Sprite } from '../story/types.ts';
+import { choiceLabel, sceneOf, type Sprite } from '../story/types.ts';
 import { isRevealComplete, type Page } from '../text/index.ts';
 import { moduleNotice, PLAY_AGAIN_LABEL, START_OVER_LABEL } from './strings.ts';
 
@@ -51,7 +51,7 @@ export function viewModel(state: GameState, context: GameContext): ViewModel {
   const screen = run.pending ? context.modules.module(run.pending.module)?.screen?.(state, context) ?? null : null;
   let choices: ChoiceButton[] = [];
   if (run.phase === 'choices') {
-    choices = offeredChoices(run, scene).map((choice, index) => ({ label: choice.label, action: { type: 'choose', index } }));
+    choices = offeredChoices(run, scene).map((choice, index) => ({ label: choiceLabel(choice.label, choice.effects), action: { type: 'choose', index } }));
   } else if (endingShown) {
     choices = [{ label: PLAY_AGAIN_LABEL, action: { type: 'playAgain' } }];
   } else if (screen && run.pending) {

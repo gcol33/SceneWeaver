@@ -1,3 +1,4 @@
+import { choiceLabel } from '../story/types.ts';
 import { posix } from 'node:path';
 import { CAPTION_SLOT, CHOICE_SLOT, ENDING_TITLE_SLOT, STORY_SLOT } from '../story/slots.ts';
 import {
@@ -260,7 +261,6 @@ class Compilation {
       ctx.error('choice-syntax', source.line, 'A choice needs a label before the arrow');
       return null;
     }
-    ctx.text({ text: label, role: 'ui', slot: CHOICE_SLOT, paged: false, what: `choice ${index + 1}`, line: source.line });
 
     const given = core as CoreAnnotations;
     const uses = given.uses ?? [];
@@ -273,6 +273,7 @@ class Compilation {
       ...(given.sets ?? []).map((flag): Effect => ({ kind: 'setFlag', flag })),
       ...uses.map((item): Effect => ({ kind: 'removeItem', item })),
     ];
+    ctx.text({ text: choiceLabel(label, effects), role: 'ui', slot: CHOICE_SLOT, paged: false, what: `choice ${index + 1}`, line: source.line });
     return { label, target, requires, effects, sfx: given.sfx ?? null, annotations };
   }
 

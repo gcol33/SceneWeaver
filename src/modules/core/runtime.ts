@@ -55,11 +55,11 @@ const reset: ActionHandler = {
  */
 const wakeSequence: ActionHandler = {
   when: 'enter',
-  run(state, raw) {
+  run(state, raw, context) {
     const data = raw as WakeSequenceData;
     const [first, ...rest] = state.run.blocks;
     const pause = data.wait_duration > 0 ? `{w=${data.wait_duration / 1000}}` : '';
-    const opening = first === undefined ? WAKE_DOTS : `${WAKE_DOTS}${pause}\n${first}`;
+    const opening = first === undefined ? WAKE_DOTS : `${WAKE_DOTS}${pause}\n${context.story.player?.wakePrefix ?? ''}${first}`;
     const wake: Choice = { label: WAKE_UP_LABEL, target: data.target, requires: NO_REQUIREMENT, effects: [], sfx: null, annotations: {} };
     return {
       kind: 'present',
