@@ -151,3 +151,15 @@ export function resetRun(state: GameState, full: boolean, context: GameContext):
     },
   };
 }
+
+/** Activate newly installed modules for visits saved at an unavailable action. */
+export function resumeVisit(state: GameState, context: GameContext): GameState {
+  const { run } = state;
+  const defaults = context.modules.initialSlices();
+  if (Object.keys(defaults).every(id => id in run.modules)) return state;
+  const initialized = withRun(state, { modules: { ...defaults, ...run.modules } });
+  if (!run.pending || !context.modules.handler(run.pending.module, run.pending.type)) return initialized;
+  const action = sceneOf(context.story, run.scene).actions[run.nextAction];
+  if (action?.type !== run.pending.type || action.module !== run.pending.module) return initialized;
+  return finishText(withRun(initialized, { pending: null }), context, 0);
+}

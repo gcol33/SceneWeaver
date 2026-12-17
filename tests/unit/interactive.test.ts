@@ -69,3 +69,10 @@ it('refuses inputs from another module and disabled commands without spending a 
     expect(reduce(state, { type: 'module', module, input: 'limit' }, context)).toBe(state);
   }
 });
+
+it('resumes a save paused before a module was installed', () => {
+  const started = visit('ANNA_battle');
+  const paused = { ...started, run: { ...started.run, modules: {}, nextAction: 0 } };
+  const loaded = deserializeState(serializeState(paused, story), story);
+  expect(reduce(loaded, { type: 'relayout' }, context)).toEqual(started);
+});

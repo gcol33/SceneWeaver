@@ -1,7 +1,7 @@
 import { sceneOf } from '../story/types.ts';
 import { completeReveal, isRevealComplete, releaseHold, tickReveal } from '../text/reveal.ts';
 import type { GameContext } from './context.ts';
-import { continueText, enterScene, isSkipping, resetRun, showPage } from './flow.ts';
+import { continueText, enterScene, isSkipping, resetRun, resumeVisit, showPage } from './flow.ts';
 import { applyEffects, offeredChoices } from './rules.ts';
 import {
   blankRun,
@@ -97,10 +97,10 @@ function choose(state: GameState, index: number, context: GameContext): GameStat
   return enterScene(chosen, choice.target, context);
 }
 
-function back(state: GameState): GameState {
+function back(state: GameState, context: GameContext): GameState {
   const previous = state.history.at(-1);
   if (previous === undefined) return state;
-  return { ...state, run: previous, history: state.history.slice(0, -1) };
+  return resumeVisit({ ...state, run: previous, history: state.history.slice(0, -1) }, context);
 }
 
 function playAgain(state: GameState, context: GameContext): GameState {
@@ -126,7 +126,7 @@ export function reduce(state: GameState, action: GameAction, context: GameContex
     case 'choose':
       return choose(state, action.index, context);
     case 'back':
-      return back(state);
+      return back(state, context);
     case 'playAgain':
       return playAgain(state, context);
     case 'restart':
@@ -134,7 +134,7 @@ export function reduce(state: GameState, action: GameAction, context: GameContex
     case 'set':
       return { ...state, settings: { ...state.settings, ...action.settings } };
     case 'relayout':
-      return relayout(state, context);
+      return relayout(resumeVisit(state, context), context);
     case 'module': {
       const module = context.modules.module(action.module);
       return module?.reduce === undefined ? state : module.reduce(state, action.input, context);
