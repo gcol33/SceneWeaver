@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "fixtures": "node scripts/extract-andi-blocks.ts",
-    "test:e2e:summary": "node scripts/summarize-audit.ts"
+    "test:e2e:summary": "node scripts/summarize-audit.ts",
+    "media": "npm run build && node scripts/record-comparison.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

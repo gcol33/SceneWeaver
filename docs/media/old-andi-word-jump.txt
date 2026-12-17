@@ -1,0 +1,3 @@
+Scene ANNA_battle, first text block, old Andi game at 1280x720.
+Typewriter steps after which characters already on screen had changed line (time since page load):
+2.79 s: 5 characters from index 137 moved 21.90625 px, after "…htheaded. Suddenly, Anna's monitor begins growin"
