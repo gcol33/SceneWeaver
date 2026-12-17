@@ -237,7 +237,7 @@
 }
 [data-orientation="portrait"][data-group] .sw-background {
   background-size: 100% auto;
-  background-position: center 320px;
+  background-position: center 42%;
 }
 .sw-stage[data-screen="battle"] .sw-background {
   background-position: var(--fighter-position);
