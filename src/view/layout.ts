@@ -47,7 +47,7 @@ export function gameLayout(orientation: Orientation, style: BattleStyle, height 
   const controls = p ? grid(slot(40, 1448, 490, 132, 2), CHOICE_SLOT_COUNT, 2, 510, 150)
     .map(cell => ({ ...bottom(cell), typeScale: 1.22 }))
     : grid(slot(left, 714, 459, 98, 2, 18), CHOICE_SLOT_COUNT, 2, 477, 114);
-  const messages = (y: number) => p ? grid(slot(40, y, 1000, 184, 4, 28, 8), 2, 1, 0, 186)
+  const messages = (y: number, count = 2) => p ? grid(slot(40, y, 1000, 184, 4, 28, 8), count, 1, 0, 186)
     .map(cell => ({ ...bottom(cell), typeScale: 1.42 }))
     : grid(slot(logX, 714, 830, 162, 4), 2, 1, 0, 164);
   const log = messages(1056);
@@ -62,7 +62,7 @@ export function gameLayout(orientation: Orientation, style: BattleStyle, height 
     controls, log,
     panels: {
       battle: { controls, log },
-      quiz: { controls: actions(3), log: messages(1242) },
+      quiz: { controls: actions(3), log: messages(1242, 1) },
       cards: { controls: actions(1), log: messages(1356) },
     },
     endingTitle: p ? { ...slot(40, 162, 1000, 150, 2), typeScale: 1.6 } : slot(160, 104, 1600, 92),

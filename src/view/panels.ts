@@ -9,13 +9,12 @@ type Panel = keyof GameLayout['panels'];
 export function modulePanels(root: HTMLElement, layout: GameLayout) {
   function create(key: Panel) {
     const { controls, log } = layout.panels[key];
-    const buttons = controls.map((slot, i) => new TextButton(root, slot, key + '-control-' + i));
-    const messages = log.map((slot, i) => new TextSlotView(root, slot, { name: key + '-log-' + i, cursor: false }));
-    const slots = [...buttons.map(b => b.view), ...messages];
-    const names = slots.map(view => String(view.element.dataset.slot).slice(key.length + 1));
+    const buttons = controls.map((slot, i) => new TextButton(root, slot, 'control-' + i));
+    const messages = log.map((slot, i) => new TextSlotView(root, slot, { name: 'log-' + i, cursor: false }));
+    const slots = [...buttons.map(b => b.view), ...messages].map(view => ({ view, name: view.element.dataset.slot }));
     function activate(active: boolean) {
-      slots.forEach((view, i) => {
-        view.element.dataset.slot = (active ? '' : key + '-') + names[i];
+      slots.forEach(({ view, name }) => {
+        view.element.dataset.slot = active ? name : key + '-' + name;
         view.setShown(false);
       });
     }
@@ -28,9 +27,9 @@ export function modulePanels(root: HTMLElement, layout: GameLayout) {
   let current = battle;
   return {
     get current() { return current; },
-    select(screen: ModuleScreen | null) {
-      const next = screen?.cards && screen.buttons.length === 1 ? cards
-        : screen && !screen.battle && screen.buttons.length === 3 ? quiz : battle;
+    select(kind: string, screen: ModuleScreen | null) {
+      const next = screen?.cards && screen.buttons.length === cards.controls.length ? cards
+        : kind === 'quiz' && screen?.buttons.length === quiz.controls.length ? quiz : battle;
       if (current === next) return false;
       current.activate(false);
       current = next;

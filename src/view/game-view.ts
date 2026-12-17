@@ -420,14 +420,14 @@ export class GameView {
     this.#model = model;
     const views = this.#views;
     const drawn = this.#drawn;
-    if (views.panels.select(model.screen)) drawn.choices = drawn.log = '';
-    const panel = views.panels.current;
-    const { layout } = this;
 
     const { run } = this.#state;
     const root = this.#options.stage.element;
     const opening = run.scene === this.#options.story.start && run.block === 0 && run.page === 0 && run.phase === 'text';
     const kind = run.pending?.module ?? (opening ? 'title' : run.phase);
+    if (views.panels.select(kind, model.screen)) drawn.choices = drawn.log = '';
+    const panel = views.panels.current;
+    const { layout } = this;
     const screenChanged = root.dataset.screen !== kind;
     if (screenChanged) root.dataset.screen = kind;
     views.banner.set(opening ? titleLines(this.#options.story.title) : undefined);
