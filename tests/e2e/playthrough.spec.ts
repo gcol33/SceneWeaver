@@ -23,7 +23,7 @@ paths.forEach((path, index) => {
   // Themes rotate over the paths; every path is played in both orientations.
   const theme = THEME_IDS[index % THEME_IDS.length] as string;
   for (const viewport of WINDOWS) {
-    test(`from the intro to ${path.stop.kind} ${path.stop.scene} in ${path.choices.length} choices (${theme}, ${viewport.width}x${viewport.height})`, async ({ page }, testInfo) => {
+    test(`from the intro to ${path.stop.scene} in ${path.choices.length} choices (${theme}, ${viewport.width}x${viewport.height})`, async ({ page }, testInfo) => {
       await page.setViewportSize(viewport);
       await openGame(page, { theme, seed: path.seed });
       const request = auditRequest({ path: path.choices });

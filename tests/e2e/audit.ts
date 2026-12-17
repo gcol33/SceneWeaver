@@ -9,8 +9,6 @@ export interface AuditRequest {
   /** Clock step per frame in milliseconds. */
   readonly frameMs: number;
   readonly shapingTolerance: number;
-  /** Pages (by key) that a path does not audit again. */
-  readonly skipPages?: readonly string[];
 }
 
 export interface AuditReport {
@@ -305,13 +303,12 @@ export function auditInPage(request: AuditRequest): AuditReport {
     }
   };
 
-  /** Reads the text on screen to its end: audits each page not seen before, then moves on. */
-  const readText = (skip: Set<string>): void => {
+  /** Each visit starts a fresh audit, including visits after Play again. */
+  const readText = (): void => {
     const STEP_LIMIT = 10_000;
     for (let step = 0; step < STEP_LIMIT && game.state.run.phase === 'text'; step++) {
       const key = `${stage.orientation}|${game.model.pageKey}`;
-      if (!skip.has(key) && revealOf().count === 0) {
-        skip.add(key);
+      if (revealOf().count === 0) {
         auditedPages.push(key);
         const { scene, block, page } = game.state.run;
         auditPage(`scene ${scene} block ${block} page ${page}`);
@@ -335,12 +332,11 @@ export function auditInPage(request: AuditRequest): AuditReport {
   } else if (Array.isArray(request.what)) {
     (request.what as readonly string[]).forEach((source, i) => auditBlock(story.start, [source], 0, `text ${i}`));
   } else {
-    const skip = new Set(request.skipPages ?? []);
     // The clock ran between page load and now; show the first block from its start again.
     game.load(game.state);
     const visit = (): void => {
       scenes.push(game.state.run.scene);
-      readText(skip);
+      readText();
       game.model.screen?.log.forEach((value, i) => {
         if (value) auditPage(game.state.run.scene + ' log ' + i + ': ' + value, i);
       });

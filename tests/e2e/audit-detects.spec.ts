@@ -81,9 +81,18 @@ test('detects glyphs outside their box', async ({ page }) => {
 
 test('detects a displaced ligature', async ({ page }) => {
   await openGame(page, { theme: 'nes' });
-  await page.addStyleTag({ content: '.sw-glyph:nth-child(3) { left: 0 !important; }' });
+  await page.evaluate(() => {
+    const { game } = window.sceneweaver as NonNullable<typeof window.sceneweaver>;
+    const pages = game.context.pages;
+    game.context.pages = source => pages(source).map(page => ({
+      ...page,
+      lines: page.lines.map(line => ({
+        ...line, glyphs: line.glyphs.map(g => g.char === 'fi' ? { ...g, x: g.x + 2 } : g),
+      })),
+    }));
+  });
   const report = await page.evaluate(auditInPage, request(['office filled up.']));
-  expect(report.failures.join(' ')).toContain('engine computed');
+  expect(report.failures.join(' ')).toContain('"fi" in "office"');
 });
 
 test('detects text the browser draws wider than the engine measured', async ({ page }) => {
