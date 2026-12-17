@@ -1,0 +1,1060 @@
+{
+ "scenes": [
+  {
+   "id": "ADRIAN",
+   "blocks": [
+    "You turn the corner and run straight into Adrian. As always, he's smiling. Radiantly. \"Andi! Great to see you!\" How is he always smiling?",
+    "\"You know,\" you say, \"you seem to be always so happy and relaxed.\" Adrian laughs. \"So I've been told! But here's the secret: when you smile, people smile back. Then you feel like smiling more. It's an infinite loop. A positive feedback mechanism.\"",
+    "You find yourself smiling. He smiles back. It's infectious. \"Aaahhh, here you go again with your smile,\" you mutter. But you have to admit, you actually like it. \"There!\" Adrian beams. \"See? Now you can do it too!\""
+   ]
+  },
+  {
+   "id": "AGNES",
+   "blocks": [
+    "As you round the corner, a familiar figure blocks your path. Agnes. \"Andi! I've been looking for you.\" A chill runs down your spine. Those words never mean anything good. \"About those MICROCLIM timesheets...\"",
+    "You groan internally. The timesheets. You'd been putting them off for weeks. You were always precise when you finally filled them out—but actually sitting down to do it... \"Es hat mir immer total gegraust,\" you mutter. Agnes's expression hardens. \"Your resignation has been... REJECTED!\"",
+    "A low grumble escapes your throat as you remember all the paperwork still waiting. Agnes cracks her knuckles. \"You're not leaving until we sort this out. One way or another.\""
+   ]
+  },
+  {
+   "id": "AGNES_battle_coffee",
+   "blocks": [
+    "You offer Agnes the steaming coffee. She takes a sip... and immediately grimaces. \"This is from the BREAK ROOM?!\" The inferior coffee seems to have weakened her resolve.",
+    "\"You'll pay for this insult to proper beverage protocol!\""
+   ]
+  },
+  {
+   "id": "AGNES_defeat",
+   "blocks": [
+    "Agnes stands triumphant over your crumpled form. \"Did you really think you could leave without proper documentation?\" She produces an endless stack of forms from seemingly nowhere. \"Now then. Let's start with the MICROCLIM timesheets. From 2019. Then the travel expense reports. Then the equipment inventory forms...\"",
+    "You realize with horror that you'll never escape."
+   ]
+  },
+  {
+   "id": "AGNES_rematch",
+   "blocks": [
+    "As you round the corner, you spot Agnes. She sees you and immediately looks away, pretending to study a clipboard with intense focus. \"I'm very busy right now,\" she mutters without making eye contact. \"Your timesheets are... temporarily acceptable.\"",
+    "She sidesteps to let you pass, still not looking at you. \"HR will remember this,\" she whispers to her clipboard. You keep walking."
+   ]
+  },
+  {
+   "id": "AGNES_victory",
+   "blocks": [
+    "Agnes staggers back, clutching her stack of forms. \"This... isn't... protocol...\" The forms scatter across the floor like bureaucratic confetti. She looks at you with new respect. \"Fine. Your timesheets are... acceptable.\"",
+    "\"But this isn't over. HR never forgets.\" She steps aside, allowing you to pass.",
+    "You step over the scattered forms, careful not to disturb her filing system. Some battles you win. Others just get deferred to next quarter."
+   ]
+  },
+  {
+   "id": "ANNA",
+   "blocks": [
+    "You drop by Anna's office to say goodbye. She's sitting at her desk with a steaming cup of something that smells... herbal? Medicinal? Vaguely threatening?",
+    "\"Andi! Perfect timing. Want a farewell tea?\" She gestures at a collection of unlabeled jars. \"I've been experimenting with new blends. This one has nettle, chamomile, and something I found growing behind the server room.\"",
+    "You eye the cup. The liquid has an odd greenish tint. Small particles swirl in patterns that seem almost intentional.",
+    "\"It's perfectly safe,\" Anna adds, in the tone of someone who has said this many times before. \"Mostly.\""
+   ]
+  },
+  {
+   "id": "ANNA_battle",
+   "blocks": [
+    "You take a sip of the tea. It tastes... interesting. After a few minutes, you start feeling lightheaded. Suddenly, Anna's monitor begins growing hair. Wait, is Anna also... growing whiskers? She looks suspiciously like a Coipu now.",
+    "\"Oh,\" Anna says, her voice echoing strangely. \"Did I mention I've been experimenting with mushroom teas?\" She tilts her furry head. \"Is it working?\" The world begins to spin. You must fight off the hallucinations!"
+   ]
+  },
+  {
+   "id": "ANNA_battle_coffee",
+   "blocks": [
+    "You quickly swap your coffee for her suspicious tea. Anna takes a sip of the coffee and blinks. \"Oh! This is... actually quite good. Very grounding.\" The psychedelic effects of her own tea seem diminished.",
+    "\"But I still need to test my formula on SOMEONE!\""
+   ]
+  },
+  {
+   "id": "ANNA_defeat",
+   "blocks": [
+    "You take a sip. After a few minutes, you feel lightheaded. The room starts to wobble. Anna's monitor begins growing fur. Is that... whiskers?",
+    "You look at Anna. She's sprouting whiskers too. Her teeth are getting larger. Her nose is twitching. She looks suspiciously like a Coipu. A giant South American rodent is offering you tea. This seems wrong somehow.",
+    "\"Oh,\" Anna says, her voice echoing strangely. \"Did I mention I'm experimenting with mushroom teas? Is it working?\" Everything goes dark.",
+    "You wake up a week later in hospital. Apparently, you'd been found unconscious on Anna's office floor, mumbling something about Coipus. The doctors say you'll make a full recovery, but you missed your first week at Boltzmanngasse. The physics institute is not impressed by your excuse."
+   ]
+  },
+  {
+   "id": "ANNA_rematch",
+   "blocks": [
+    "Anna sees you and quickly hides her teacup behind a stack of papers. \"Oh! Andi! I was just having some... regular tea. Normal tea. Nothing experimental.\" She laughs nervously. \"Want some? Actually, no, don't answer that.\"",
+    "\"I'm still working on the formula. For science. Totally safe science.\" She waves you past. \"Have a nice escape, I mean day, I mean... bye!\""
+   ]
+  },
+  {
+   "id": "ANNA_victory",
+   "blocks": [
+    "The world slowly stops spinning. Anna's whiskers fade away. The monitor is just a monitor again."
+   ]
+  },
+  {
+   "id": "ANNA_victory_2",
+   "blocks": [
+    "\"Wow,\" Anna says, back to her normal human form. \"That wore off fast. I think the dosage might need adjusting...\"",
+    "You make a mental note to never accept tea from Anna again. Your head is still throbbing, but you're okay. \"Sorry about that... here, have some snacks from my secret stash.\" She hands you a bag of treats. \"They're not drugged, probably?\"",
+    "You pocket the snacks and back away slowly. Anna waves cheerfully, already reaching for her teacup again. Time to get out of here before she offers you another \"special blend.\""
+   ]
+  },
+  {
+   "id": "DIDI",
+   "blocks": [
+    "You duck into Didi's office to say goodbye. You notice a bottle of aspirin on his desk - \"For the bureaucracy headaches,\" he explains. You pocket a few. He's watching something on his computer. Looks like a TV series. You notice a book lying on his desk: the 5th volume of \"The Expanse.\" \"Oh, you've read The Expanse?\" you ask. A dangerous question. Didi's eyes light up.",
+    "\"Have you seen the series? I need recommendations. What else should I watch?\" You recognize this trap. A topic you could discuss forever. \"Well, there's Battlestar Galactica... Foundation... The Three-Body Problem...\" An hour later, you've covered every sci-fi series ever made.",
+    "\"One more thing!\" Didi says as you finally escape toward the door. *PLING* An email notification. You glance at your phone instinctively. It's from the personnel administration. Subject: \"Urgent: Border Crossing Documentation Required.\" They want the exact timestamp of when you crossed into Austria during your return flight from Beijing. You sigh. Some things never change."
+   ]
+  },
+  {
+   "id": "EMMA",
+   "blocks": [
+    "You find Emma on the 4th floor, near the window where she likes to work. Something about natural light being essential for productivity. She waves you over with a warm smile. \"Andi! Heard you're leaving. Exciting times! How are you doing?\"",
+    "You open your mouth to give your standard slightly-negative response. Something about being tired, or busy, or mildly annoyed by existence. But the words that come out are: \"Absolutely wonderful! Never been better!\" What? That's not what you meant to say at all.",
+    "Emma beams. \"That's great to hear! The physics institute, right? How are you getting to the new job? Did you drive here today?\"",
+    "You shift uncomfortably. The topic of driving always makes you a bit nervous. You know how to drive. In theory. You've even done it, on occasion, without incident. But there's a certain \"creative tension\" between you and vehicles. The kind of tension that has resulted in a few memorable near-misses and one unfortunate incident with a parking garage that everyone has agreed never to speak of again.",
+    "\"I'm... taking the U-Bahn,\" you say with perhaps excessive emphasis. Emma nods sympathetically. \"Smart choice. Vienna's public transport is excellent.\" \"Also safer for everyone involved,\" you mutter under your breath. \"What was that?\" \"Nothing! Just excited about the new commute. Very excited. About trains.\""
+   ]
+  },
+  {
+   "id": "FRANZ_1",
+   "blocks": [
+    "In the stairwell, half-illuminated by afternoon light filtering through a dusty window, you encounter Franz. Where you speak in code and algorithms, he speaks in Latin plant names. Where you live in digital realms, he is the quintessential \"digital non-native\"—a man who prefers handwritten notes and regards computers with deep suspicion.",
+    "Yet there's a knowing look in his eyes. As if he sees something you don't. \"Ah, young traveler\", he says, surrounded by this air of mystery. You've never been able to tell whether that's genuine gravity or studied irony. \"Your journey is not yet complete. The path to a proper farewell requires ... preparation.\"",
+    "He produces a worn deck of cards from his pocket, the edges soft and yellowed with age. \"Let me consult the cards. They see what we cannot.\""
+   ]
+  },
+  {
+   "id": "FRANZ_before_elevator0",
+   "blocks": [
+    "As you approach the elevator, a familiar figure steps out of the stairwell. Franz. He regards you with that knowing look he always has, as if he can see something you can't.",
+    "\"Leaving so soon?\" He produces a worn deck of cards. \"The cards tell me your journey is not yet complete. Let me consult them for you.\"",
+    "He lays three cards face-down before you."
+   ]
+  },
+  {
+   "id": "FRANZ_before_elevator1",
+   "blocks": [
+    "As you approach the elevator, a familiar figure steps out of the stairwell. Franz. He regards you with that knowing look he always has, as if he can see something you can't.",
+    "\"Leaving so soon?\" He produces a worn deck of cards. \"The cards tell me your journey is not yet complete. Let me consult them for you.\"",
+    "He lays three cards face-down before you."
+   ]
+  },
+  {
+   "id": "FRANZ_impressed",
+   "blocks": [
+    "Franz's eyes widen with genuine respect. A rare expression from the analog sage. \"You... you have gathered everything,\" he says. \"The smile of friendship. The wisdom of flora. The supplies for the sacred fire.\"",
+    "He places a hand on your shoulder. Perhaps the first physical gesture he's made toward you in all your years working here. \"I, who know nothing of your digital world... am truly impressed by your journey through mine.\"",
+    "\"Go forth to the rooftop, young traveler. Everything awaits. Perhaps the gap between our worlds is not so vast after all.\""
+   ]
+  },
+  {
+   "id": "FRANZ_tarot",
+   "blocks": [
+    "Franz shuffles the deck with practiced hands, the cards whispering against each other like autumn leaves. His eyes close briefly, and when they open again, there's an intensity there you've rarely seen.",
+    "He lays three cards face-down on the worn wooden railing between you."
+   ]
+  },
+  {
+   "id": "FRANZ_tarot_result",
+   "blocks": [
+    "Franz studies your face as you absorb the card's meaning. A slight smile plays at the corner of his lips.",
+    "\"The cards speak in riddles, but their wisdom is true. Seek what they reveal, and your path will become clearer.\"",
+    "He tucks the deck back into his pocket. \"Go now. When you have found what you seek, return to me.\""
+   ]
+  },
+  {
+   "id": "GIS_ending",
+   "blocks": [
+    "You fix the coordinate swap. Charly runs the transformation again. The points land exactly where they should—somewhere in the Wienerwald, not the Atlantic. \"That's amazing!\" Charly beams. But then his expression shifts. \"Actually, while you're here... there's this other script that's been giving me trouble...\"",
+    "Hours pass. Then days. Charly's codebase grows more complex, spawning new requirements like a hydra. \"While you're at it, can you also fix the data pipeline? And the visualization module? There's this weird bug that only happens on Tuesdays when the moon is waxing...\" Every fix reveals three more problems.",
+    "You look up from the screen. A week has passed. Your new job at the physics institute started without you. They've already hired someone else. But Charly's GIS code still needs you. There's always one more bug to fix. One more dataset that won't load properly. The previous coder tried to escape once. They found his skeleton in the server room."
+   ]
+  },
+  {
+   "id": "GIS_scene",
+   "blocks": [
+    "You follow Charly to his workstation. Maps cover every surface. Topographical nightmares, satellite imagery, layers upon layers of geographic data. Charly pulls up his code. \"See? I'm trying to transform these coordinates from WGS84 to MGI, but the output keeps landing somewhere in the Atlantic Ocean.\"",
+    "You lean in, scanning the code. Something's off. Line 47—he's swapped the order of the coordinate axes. \"There. You've got latitude and longitude reversed.\" Charly's face cycles through confusion, realization, and embarrassment."
+   ]
+  },
+  {
+   "id": "JACQUELINE",
+   "blocks": [
+    "You spot Jacqueline struggling with a large stack of boxes. She's visibly pregnant, and the boxes look heavy. \"Let me help you with those.\"",
+    "\"Oh, thank goodness! I need to move these from the fifth floor to the first floor... then from Karl Reiter's office to Franz's office... and then back to the fifth floor.\" You spend the next hour becoming intimately familiar with the building's stairwell.",
+    "\"That was so kind of you, Andi. Want to grab lunch? I'm starving!\" You agree, though you've already finished your lunch in 30 seconds as usual. But good manners dictate waiting for your meal partner. And since she's eating for two, this takes a while. There are gherkins involved. Multiple courses. An hour later, you're finally free."
+   ]
+  },
+  {
+   "id": "JEN",
+   "blocks": [
+    "You make your way down the stairs, ready to leave Rennweg for good. Suddenly, Jen catches up to you. \"Hey Andi! Before you go... want to feed the squirrels with me one last time?\" She holds up a small bag of nuts, eyes sparkling with enthusiasm."
+   ]
+  },
+  {
+   "id": "JEN_no",
+   "blocks": [
+    "Jen looks a bit disappointed but nods understandingly. She's used to people declining her squirrel-watching invitations. \"No worries! I'm sure the squirrels will miss you though. There's one that I swear recognizes you. Always does that little tail flick whenever you walk by the window.\"",
+    "She gives you a warm smile, the kind that makes you feel like you're part of something, even when you're leaving. \"Take care, Andi. It won't be the same without you here. The department will fall apart within a week, mark my words.\" You wave goodbye and continue on your way, slightly relieved to have avoided whatever adventures the squirrels had in store."
+   ]
+  },
+  {
+   "id": "JONI",
+   "blocks": [
+    "You hear someone around the corner. Sounds like \"granteln\"; that distinctive Viennese, moody grumbling. You immediately recognize who it is. You round the corner to find Joni, who recently returned from another one of his adventures somewhere where it's perfectly hot and humid, talking to a colleague."
+   ]
+  },
+  {
+   "id": "JONI_2",
+   "blocks": [
+    "He spots you and his face lights up. Well ... at least as much as someone from Vienna can tolerate his face lighting up. \"Andi, so good to see you!\" He comes over with an impish smile. \"I'm so glad you're still here. I was barely able to fight off the toxic positivity that pollutes this place\"",
+    "You nod sympathetically. There really is such a thing as too much positivity. And the limit is reached much sooner than most people realize. Sometimes you need someone who properly \"grantelt\" to balance out all that gut-wrenching cheerfulness."
+   ]
+  },
+  {
+   "id": "LISA_scene",
+   "blocks": [
+    "You run into Lisa near the kitchen. She's making coffee. \"Oh, Andi! Did you hear? Someone said they found a mouse in here.\" You glance around nervously. \"A mouse?\" \"Yeah, but they couldn't find it anymore. Maybe it's hiding somewhere.\"",
+    "Lisa reaches for the kitchen cabinet—the infamous party cabinet—and opens it. A MOUSE RUNS OUT! It darts past you both and into the small hallway in front of your office. You and Lisa quickly close the doors, trapping yourselves and the mouse in the two-square-meter space.",
+    "Five solid minutes of chaos. Diving behind boxes. Scrambling over chairs. Finally, you manage to capture the tiny creature. Together, you release it into the garden. Lisa catches her breath. \"Well. That happened.\"",
+    "Suddenly, you see a group of students gathering near the department bus and realize that today starts an excursion you accidentally signed up for. You feel somewhat uncomfortable and realize you have to take a decision."
+   ]
+  },
+  {
+   "id": "MANU_battle",
+   "blocks": [
+    "Manu's eyes narrow. \"No way? NO WAY?! Do you have any idea how long I've been struggling with this?!\"",
+    "She pulls out her laptop, the screen glowing with endless rows of corrupted GPS coordinates. \"You WILL help me with this dataset!\""
+   ]
+  },
+  {
+   "id": "MANU_defeat",
+   "blocks": [
+    "\"Okay, let's see.\" You sit down at Manu's desk and look at the dataset. \"It is really a mess.\"",
+    "You start scripting away and remember how beautiful the language of Python is. The clean syntax, the satisfying click of keys as you wrangle the chaotic data into submission.",
+    "Suddenly you wake from your trance-like state because you hear Manu's voice: \"Wow Andi, it looks great! You've actually managed to fix it! Thanks a lot! Let's toast with a Coca-Cola.\"",
+    "You blink. Something feels wrong. Very wrong.",
+    "You realize that you've just spent a week at Manu's desk. She went home for breaks while you kept coding. You missed the start of your new job at the physics institute. Your phone has 47 missed calls.",
+    "The Coca-Cola tastes like regret."
+   ]
+  },
+  {
+   "id": "MANU_intro",
+   "blocks": [
+    "A door opens in the hall. It's Manu.",
+    "\"Oh Andi, there you are! I really need your help.\" She looks frazzled. \"I'm going crazy with this messy Bison tracking dataset they sent me. I could reaaaally use your Python skills.\"",
+    "She gives you a pleading look. \"Could you make my day less awful and give it a look?\""
+   ]
+  },
+  {
+   "id": "MANU_victory",
+   "blocks": [
+    "Manu slumps back, her laptop clattering to the floor. \"Fine... FINE! I'll figure it out myself!\"",
+    "\"But seriously, Manu, you should really start using Python yourself. Once you get the basics, you'll see how powerful it is.\"",
+    "Manu looks skeptical but thoughtful. \"Maybe you're right. I keep hearing about it everywhere...\"",
+    "\"Tell you what,\" you add, \"I'll send you some good tutorials. You'll be cleaning datasets like a pro in no time.\"",
+    "She sighs. \"Okay, okay. I'll give it a try. Good luck with your new job, Andi. We'll miss you around here.\""
+   ]
+  },
+  {
+   "id": "MICHI",
+   "blocks": [
+    "On the 4th floor, you find Michi standing guard by the whiteboard. The legendary whiteboard. Where all important announcements are posted. And where Michi keeps his prized possession: a professional-grade magnifying glass.",
+    "\"Andi! Leaving so soon?\" He blocks your path. \"You know, I've always wondered... can a computer guy handle himself in a real confrontation?\" He pulls out a marker like it's a weapon. \"Let's find out.\""
+   ]
+  },
+  {
+   "id": "MICHI_battle",
+   "blocks": [
+    "Michi twirls the marker between his fingers like a switchblade. The fluorescent lights flicker. Or maybe that's just your imagination.",
+    "\"Let's see what you've learned!\""
+   ]
+  },
+  {
+   "id": "MICHI_battle_coffee",
+   "blocks": [
+    "You offer Michi the coffee. He eyes it suspiciously, then takes a sip. \"Hmm. Not bad. But I've seen you put MILK in coffee before. You're still not off the hook.\"",
+    "\"Let's see if you fight better than you make coffee!\""
+   ]
+  },
+  {
+   "id": "MICHI_defeat",
+   "blocks": [
+    "Michi stands over you, marker in hand, shaking his head slowly. \"Computer guys... always thinking you can debug your way out of everything.\" He turns back to his whiteboard, leaving you crumpled on the floor.",
+    "You'll never get that magnifying glass now."
+   ]
+  },
+  {
+   "id": "MICHI_rematch",
+   "blocks": [
+    "Michi is at the whiteboard, but when he sees you approach, he casually steps aside. \"Computer guy. Back again.\" He nods with grudging respect. \"The magnifying glass chose well. You've... earned the right to pass.\"",
+    "He uncaps a marker and turns back to the whiteboard. \"Don't let it go to your head.\" A hint of a smile crosses his face. \"Now get out of here before I change my mind.\""
+   ]
+  },
+  {
+   "id": "MICHI_victory",
+   "blocks": [
+    "Michi steps back, impressed. \"Not bad, computer guy. Not bad at all.\" He reaches behind the whiteboard and produces his prized magnifying glass. \"Here. Take this. For seeing the small things that others miss.\"",
+    "You pocket the magnifying glass. Essential for any serious botanical identification.",
+    "Michi nods and turns back to his whiteboard, already sketching out his next experiment. \"Good luck out there, Andi. Don't forget to stop and look at the flowers.\""
+   ]
+  },
+  {
+   "id": "MORITZ_excursion",
+   "blocks": [
+    "You board the bus and find a seat by the window. The engine hums, the scenery starts to blur, and before you know it, your eyes grow heavy...",
+    "You remember a while back—one of Wolfgang's field excursions that you'd joined because you wanted to know how the data you work with are actually collected. Moritz was there, too. You'd arrived with equipment sufficient for a Himalaya expedition.",
+    "The course took place in the Wachau and Burgenland—not exactly extreme terrain. But the real challenge wasn't the hiking. It was the plants. Latin names. So many Latin names. And the two things that stuck with you most: the proper equipment needed for fieldwork... and the fact that \"hübsch\" is NOT a valid differential characteristic for plant identification. (Because all plants are \"hübsch,\" apparently.)",
+    "Somehow, Moritz has a flora book. He always has a flora book. \"Quiz time.\""
+   ]
+  },
+  {
+   "id": "SIEGRUN",
+   "blocks": [
+    "You encounter Siegrun in the corridor. She looks at you with a mix of fondness and mischief. \"Andi! Remember that Gesäuse field course you joined to save it from cancellation?\" How could you forget? The course was about to be canceled due to low enrollment. You had signed up, knowing mostly what you were getting into."
+   ]
+  },
+  {
+   "id": "SIEGRUN_excursion",
+   "blocks": [
+    "The memories come flooding back. The Gasthof Ödsteinblick in Johnsbach. The program: vegetation surveys, plant identification, steep terrain. Quite demanding when you're used to a flat computer-screen environment. The climb to the Haindlkarhütte was the real challenge. Past rock walls, through forests, across scree slopes with massive boulders. In the midday heat. On steep, narrow paths.",
+    "You'd made it, barely, thanks to the magical NASA pilot food tube you'd brought from Houston. Pasta asciutta in astronaut form. Squeezed directly into your mouth on the mountain hut terrace. The students had stared. Then more surveys. More climbs. Rain. Cows. (The cows were friendly, at least.) And the one lesson that stuck: \"hübsch\" is not a differential characteristic.",
+    "But the real adventure came at night. Sharing a room with other people? Impossible. You'd rather sleep outside. Which is exactly what happened when you were the last one in and nobody realized you didn't have a key. Locked out of the Gasthof. Everyone asleep. You spent the night in the car, which was honestly not that bad. At least no one was snoring.",
+    "Siegrun smiles. \"You survived! Let's see if you remember what you learned.\""
+   ]
+  },
+  {
+   "id": "STEFAN",
+   "blocks": [
+    "Stefan looks up from his phone and grins. \"Andi! Leaving already? Without a proper send-off?\" He cracks his knuckles dramatically. \"Remember Hercules? The server we were supposed to build together?\" You wince. The legendary server. Bought in pieces. Never assembled.",
+    "\"I've been waiting years to settle this score. The server's ghost haunts me every night. And it's YOUR fault!\" Stefan assumes a fighting stance. This is getting out of hand."
+   ]
+  },
+  {
+   "id": "STEFAN_battle",
+   "blocks": [
+    "Stefan blocks the stairwell, arms crossed. The ghost of Hercules looms between you. Thousands of euros of unassembled hardware gathering dust in some storage closet.",
+    "\"For Hercules!\""
+   ]
+  },
+  {
+   "id": "STEFAN_battle_coffee",
+   "blocks": [
+    "You thrust the coffee mug into Stefan's hands. He takes a cautious sip. \"Wait... is this the good stuff from the 4th floor machine?\" His fighting spirit wavers as he savors the brew.",
+    "\"Okay, okay... but I'm still fighting you! Just... more relaxed now.\""
+   ]
+  },
+  {
+   "id": "STEFAN_defeat",
+   "blocks": [
+    "Stefan stands victorious in the stairwell, barely winded. \"You know what this means, right? You're staying to help me finally build Hercules. We're going to assemble every single component. By hand. Tonight.\"",
+    "He pauses, looking at you with something almost like pity. \"You know, I haven't had my coffee yet. I'm practically half-asleep. If someone were to, say, offer me a cup... well, let's just say caffeine makes me jittery. Unfocused.\"",
+    "You realize with dawning horror that you'll never leave this building. The ghost of Hercules demands its due."
+   ]
+  },
+  {
+   "id": "STEFAN_victory",
+   "blocks": [
+    "Stefan catches his breath, leaning against the stairwell railing. \"Okay, okay... I yield! Maybe Hercules was as much my fault as yours. We both let that project die.\" He extends a hand. \"No hard feelings?\"",
+    "You shake on it. The ghost of Hercules may never truly rest, but at least the living can move on. Stefan steps aside, and you continue your journey through the building."
+   ]
+  },
+  {
+   "id": "WOLFGANG",
+   "blocks": [
+    "The person ascending from the basement is Wolfgang. \"Andi! Thanks god you are still here! I need your help!\" Wolfgang looks unusually excited. \"Believe it or not, Elon Musk contacted me this morning!\" You raise an eyebrow skeptically.",
+    "\"He wants to buy the FloraWiki for two million Euros! Unfortunately... I can't find it anymore on the server. In fact, I can't even find the server!\""
+   ]
+  },
+  {
+   "id": "agnes_battle",
+   "blocks": [
+    "Agnes assumes a fighting stance. Her HR badge glints under the fluorescent lights like a warning.",
+    "\"You're not leaving without a fight!\""
+   ]
+  },
+  {
+   "id": "bbq1",
+   "blocks": [
+    "You smile. Genuinely. After everything today—the goodbyes, the unexpected challenges—you're actually happy to be here. Adrian gives you a thumbs up from across the terrace, grinning that infinite loop grin of his.",
+    "Then someone points at the rooftop garden, where a cluster of succulents sits in terracotta pots near the edge. \"Andi! We're having a debate. What plant is that?\" All eyes turn to you. A botanical test, of all things. For a computer scientist. You feel Franz's gaze from somewhere behind you. This feels like the final exam you never signed up for."
+   ]
+  },
+  {
+   "id": "bbq2",
+   "blocks": [
+    "You pull out the Flora Book and the Magnifying Glass. Crouching by the terracotta pot, you examine the rosette-shaped succulent with the careful attention of someone who has learned, painfully, that \"hübsch\" is not a valid botanical term.",
+    "\"Ah yes, this is clearly...\" you squint through the glass, matching the fleshy leaves and purple-tipped edges to the illustration, \"...Sempervivum tectorum. The common houseleek.\" You wisely avoid mentioning that it's very pretty. Franz nods approvingly from across the terrace.",
+    "\"Now then,\" someone says, \"who's handling the grill?\" The ancient charcoal grill stands waiting, cold and empty. All eyes turn to you again. Of course they do."
+   ]
+  },
+  {
+   "id": "bbq3",
+   "blocks": [
+    "You step up to the grill. Charcoal from Billa? Check. Lighter from the smokers' corner? Check. Beer from the D&D group? Check. You arrange the charcoal with the precision of a coder arranging data structures.",
+    "The lighter sparks. The flames catch, licking at the briquettes until they glow orange. Someone presses a spatula into your hands. The sun begins its descent toward the Vienna Woods, turning the sky orange.",
+    "The evening unfolds. Jen regales the group with elaborate squirrel theories. Lisa brings up \"the mouse incident\" and everyone groans. Wolfgang corners anyone who'll listen with plans for FloraWiki 3.0. Adrian's smile never wavers. Agnes is actually laughing at something Michi said. Even Franz approaches, nodding at your grillwork. \"Not bad for a computer person.\"",
+    "As the fairy lights flicker on, you look around. These people made your time here special. Taught you things no university course ever could. This isn't goodbye. It's \"see you around.\" Vienna is a small city, academia an even smaller world. And somewhere in a basement far below, the ghost of Hercules finally rests in peace.",
+    "A shadow falls across the grill. You look up. The cat is there. It is enormous now, larger than any cat has a right to be. Its golden eyes regard you with something that might be approval.",
+    "\"You did it. You actually did it.\" The cat's voice rumbles like distant thunder. \"I have watched many humans come and go from this building. Most leave broken, bitter, or simply... forgotten. But you? You leave with a smile. With friends. With a perfectly grilled Käsekrainer.\"",
+    "The cat settles beside the grill, its massive form somehow fitting into the party like it belongs there. Nobody else seems to notice. Or maybe they all do and simply accept it.",
+    "\"I suppose I'll join you. Just this once.\" The cat accepts a piece of grilled meat from your spatula with surprising delicacy. \"Don't let this go to your head, human. I'm only here for the food.\"",
+    "Thank you for playing! And thank you, Andi, for everything. Thanks for all the fish."
+   ]
+  },
+  {
+   "id": "before_elevator0",
+   "blocks": [
+    "You head toward the elevator."
+   ]
+  },
+  {
+   "id": "before_elevator0_gate",
+   "blocks": []
+  },
+  {
+   "id": "before_elevator1",
+   "blocks": [
+    "You head toward the elevator."
+   ]
+  },
+  {
+   "id": "before_elevator1_gate",
+   "blocks": []
+  },
+  {
+   "id": "billa",
+   "blocks": [
+    "You step outside to the nearby Billa. The automatic doors slide open with a familiar whoosh. You remember your defense party. Sophy had asked you what to buy, but you couldn't give her a clear answer. So she just bought EVERYTHING. Snacks, drinks, decorations, napkins in three colors, backup napkins, emergency napkins. The department is still working through the supplies years later.",
+    "Today, you need something specific: charcoal. You find a bag of premium BBQ charcoal and head to the checkout."
+   ]
+  },
+  {
+   "id": "billa_checkout",
+   "blocks": [
+    "You pay for the charcoal and step back outside. The bag is surprisingly heavy for something that's basically burnt wood. But it's the good stuff—premium briquettes that'll burn hot and steady."
+   ]
+  },
+  {
+   "id": "cat_scene_1",
+   "blocks": [
+    "You notice something in the corner of the corridor. A small black cat sits perfectly still, watching you.",
+    "\"Miau.\"",
+    "The cat does not elaborate. It stares at you with an intensity that feels disproportionate to its size. You feel judged."
+   ]
+  },
+  {
+   "id": "cat_scene_2",
+   "blocks": [
+    "The black cat is back. Or was it always here? It sits exactly where you need to walk.",
+    "\"Miau.\"",
+    "It does not move. It has never moved. It will never move. You consider walking around it. The cat's eyes follow you with the patience of something that has no concept of time.",
+    "You walk around it."
+   ]
+  },
+  {
+   "id": "cat_scene_3",
+   "blocks": [
+    "The cat is larger now. This is concerning. Cats are not supposed to grow between encounters. You are fairly certain this violates several laws of biology.",
+    "\"Have you considered that doors are just walls that gave up?\"",
+    "You wait for the cat to continue. It does not. It stares at you expectantly, as if you are supposed to respond. There is no response option. There has never been a response option.",
+    "\"Miau.\""
+   ]
+  },
+  {
+   "id": "cat_scene_4",
+   "blocks": [
+    "The cat blocks nearly half the stairwell now. Its eyes glow golden. Too golden. You wonder if you should report this to someone. Who do you report a growing cat to? HR? Facilities?",
+    "\"I was smaller yesterday. Or were you larger? Time is a flat circle and I am a cat.\"",
+    "You have no idea what this means. The cat seems satisfied with your confusion.",
+    "\"Feed me.\"",
+    "You don't have any cat food. You're not sure why you feel guilty about this."
+   ]
+  },
+  {
+   "id": "cat_scene_5",
+   "blocks": [
+    "You take three steps toward freedom when a shadow falls over you. The cat. It is enormous now, larger than any cat has a right to be. It blocks the entire sidewalk.",
+    "\"Leaving? Without saying goodbye?\" The cat's voice rumbles like distant thunder. \"How very... human of you.\"",
+    "The cat's whiskers stretch across your entire field of vision. Pedestrians walk around it without seeming to notice. Only you see it. Only you have ever seen it.",
+    "\"I run from nothing. Except vacuums. You run from everything. Especially yourself.\"",
+    "\"...Back inside.\""
+   ]
+  },
+  {
+   "id": "cellar",
+   "blocks": [
+    "You descend into the building's basement. The dim corridor stretches ahead, filled with forgotten equipment and ancient filing cabinets. A cold draft blows through the darkness. Something feels off. Suddenly, a ghostly blue glow emanates from an old server rack in the corner.",
+    "A spectral voice echoes: \"Who dares disturb my eternal slumber?\" You realize with horror: it's the ghost of Hercules, the legendary server that was never completed! \"YOU! You and Stefan... you bought me in pieces! Promised me I would run high-performance calculations! But I was NEVER assembled! Never turned on! I died before I ever lived!\"",
+    "The ghost of Hercules seems very angry. But wait, you hear voices from deeper in the basement..."
+   ]
+  },
+  {
+   "id": "charly",
+   "blocks": [
+    "You step into the corridor. The fluorescent lights hum their familiar tune overhead. You're pacing back and forth—your usual thinking-and-walking routine—when you nearly collide with Charly.",
+    "\"Andi! Perfect timing!\" Charly steadies himself against the wall. \"I've been wrestling with this GIS code all morning. The coordinate transformation keeps spitting out nonsense.\" He sighs. \"Any chance you could take a look?\""
+   ]
+  },
+  {
+   "id": "coffee_end",
+   "blocks": [
+    "You take a sip of the suspicious coffee. It tastes like someone dissolved a battery in lukewarm water and added despair. Your hands start to shake slightly."
+   ]
+  },
+  {
+   "id": "coffee_end_bad",
+   "blocks": [
+    "You keep drinking. For a moment, nothing happens. Then everything happens.",
+    "The caffeine hits like a freight train made of anxiety. Your heart rate triples. Your hands shake. You can see in four dimensions. Is that a new color? The world vibrates at a frequency only you can perceive. You try to speak but only manage a high-pitched whine that sends Norbert running. Hours later, you're found in a supply closet, having reorganized it alphabetically, by color, AND by atomic weight."
+   ]
+  },
+  {
+   "id": "credits",
+   "blocks": []
+  },
+  {
+   "id": "dnd_group",
+   "blocks": [
+    "Deep in the basement, you find them: the D&D group. A circle of folding chairs around a makeshift table. Character sheets everywhere. Fabio looks up from behind his DM screen. \"Andi! You've found the dice rollers' lair.\" Gilles is arguing about spell slots while Ekin rolls dice menacingly.",
+    "\"Before you leave, you must face one final challenge.\" Fabio holds up the Player's Handbook dramatically. \"Roll for initiative. If you beat our combined total, you may pass.\" The dice clatter. You know these odds are not in your favor. But maybe you can fight your way out instead?"
+   ]
+  },
+  {
+   "id": "dnd_group_battle",
+   "blocks": [
+    "The D&D group rises from their chairs, dice rattling ominously in their hands. Character sheets flutter to the ground like fallen soldiers.",
+    "\"Roll for initiative!\""
+   ]
+  },
+  {
+   "id": "dnd_group_battle_coffee",
+   "blocks": [
+    "You offer your coffee as tribute. The group passes it around, each taking a sip. Fabio nods approvingly. \"The offering is accepted. But you still face our challenge... at reduced difficulty.\"",
+    "\"Roll for initiative! We'll go easy on you.\""
+   ]
+  },
+  {
+   "id": "dnd_group_dancing",
+   "blocks": [
+    "The defeat quickly turns into a celebration. Someone puts on music, and before you know it, the entire D&D group is dancing in the basement. \"We're **EXOTIC** dancers! As we're drunk!\" the group announces proudly, striking poses. Dice bags swing, cloaks twirl, and someone is doing an impressively bad robot.",
+    "You crack open the beer and take a long sip. It's cold, it's refreshing, and for a moment, you forget you're trying to escape this building. The nerds dance around you, surprisingly good sports about the whole thing. You feel completely restored.",
+    "\"You know,\" they say between dance moves, \"you could stay. We're starting a new campaign next week. Dark Sun setting. Very post-apocalyptic.\" You politely decline. Some dungeons are best left unexplored."
+   ]
+  },
+  {
+   "id": "dnd_group_defeat",
+   "blocks": [
+    "The D&D group overpowers you with their combined nerdery. A force that cannot be resisted by mere mortals. They've been honing these skills for years, debating rules minutiae in this very basement while the world above went about its business unaware of the arcane knowledge being accumulated below.",
+    "\"You have failed the challenge,\" Fabio announces with the gravity of a high priest declaring judgment. \"As punishment, you must stay and listen to a full explanation of THAC0 and why 2nd Edition was actually the best.\" Your blood runs cold. Hours pass. You lose track of time. The edition wars never end.",
+    "By the time you escape, your new job at the physics institute has started without you. They've already hired your replacement. You spend the rest of your days as the group's permanent NPC, showing up every session to deliver exposition and provide comic relief. It's not a bad life, but you can't help wondering what might have been."
+   ]
+  },
+  {
+   "id": "dnd_group_rematch",
+   "blocks": [
+    "The D&D group looks up as you enter the basement. \"Ah, the champion returns!\" Fabio announces dramatically. Gilles and Ekin raise their dice in salute. \"Your legend has spread. We speak of your deeds between campaigns.\"",
+    "\"Safe travels, adventurer. May your rolls always crit.\" Fabio winks. The group parts to let you through, Ekin humming an epic fantasy theme while Gilles debates whether that counts as bardic inspiration."
+   ]
+  },
+  {
+   "id": "dnd_group_tobi",
+   "blocks": [
+    "As you head up the stairs, you nearly collide with Tobi coming down. He's clutching a massive Shadowrun rulebook. \"Andi! Good timing. I'm about to settle something with those D&D peasants.\" He grins. \"I'm challenging them to summarize the Shadowrun rules on one A4 page. Winner gets a lifetime supply of Cola Zero.\"",
+    "You know this is impossible. You once tried it yourself—back when you played a taxi driver mage in Tobi's campaign. A bit of a \"gmiatlicher Versager\" type, but secretly competent. The matrix rules alone would fill three pages. You wish him luck and escape before he can explain the dice pool system to you."
+   ]
+  },
+  {
+   "id": "dnd_group_victory",
+   "blocks": [
+    "The D&D group falls back in defeat. \"Impressive,\" Fabio admits, gathering his scattered dice. \"You fight like a true adventurer. The campaign shall continue without you.\"",
+    "Gilles reaches into a cooler and pulls out a beer. \"The golden liquid of friendship,\" he says solemnly. \"Take it. You've earned it. May your dice always roll natural 20s.\""
+   ]
+  },
+  {
+   "id": "elevator0",
+   "blocks": [
+    "The elevator doors slide open with their familiar mechanical wheeze. You step inside the tiny metal box that has carried you between floors countless times over the years. The buttons glow softly in the dim light. Where to?"
+   ]
+  },
+  {
+   "id": "elevator1",
+   "blocks": [
+    "The elevator arrives with a familiar ding. You step inside—scuffed interior, flickering fluorescent light, button panel worn smooth from years of use. Where to?"
+   ]
+  },
+  {
+   "id": "elevator_rooftop",
+   "blocks": [
+    "The elevator doors slide open. You step in. There's only one destination that matters now—the rooftop. The button illuminates as you press it, and the familiar mechanical hum begins its ascent.",
+    "The building passes by. Floor after floor. All those desks, all those memories. The elevator slows."
+   ]
+  },
+  {
+   "id": "elias_norbert",
+   "blocks": [
+    "On your way out, you spot Elias and Norbert near the gate.",
+    "\"Andi! Nice to see you, did you know it's Tudesday = Hu-sday? Hu asked? Us!\"",
+    "\"Wait... don't say you are a billa-n and prefer Billa?\""
+   ]
+  },
+  {
+   "id": "ending_bbq_charcoal_lighter_nobeer",
+   "blocks": [
+    "The grill is roaring, charcoal glowing orange. Sausages sizzle. Everything is perfect. Almost.",
+    "\"This calls for a toast!\" someone declares, raising an invisible glass. Everyone turns to you. You reach for... nothing. You didn't bring any drinks. \"Surely Andi brought drinks for his own farewell party?\"",
+    "A BBQ without refreshments is like a symphony without music. People start drifting away. The mood deflates. So close to perfection, undone by a single oversight.",
+    "The cat lounges next to the cooler that isn't there. It somehow looks comfortable despite resting on nothing.",
+    "\"A party without drinks. I drink from puddles. Even I would not attend.\"",
+    "The cat judges you with the full weight of its enormous, unblinking stare.",
+    "\"...Back to your desk.\"",
+    "Cat. CATS. Drinks. Hydration. Maybe CATS needs a dependency checker. Something to verify all requirements before deployment. The code would never forget a dependency.",
+    "You walk away from the sizzling grill. Someone will handle it. The code won't write itself."
+   ]
+  },
+  {
+   "id": "ending_bbq_charcoal_nolighter",
+   "blocks": [
+    "You arrange the charcoal perfectly, building a pyramid that would make a scout leader proud. \"Now I just need to...\" You pat your pockets. Nothing. No lighter. No matches.",
+    "\"Does anyone have a lighter?\" Everyone searches. But this is a health-conscious academic department. No one smokes here except... the people at the smokers' corner. Down in the courtyard. Where you didn't go.",
+    "The charcoal sits there, cold and useless.",
+    "The cat perches on the edge of the grill, tail swishing. Its eyes gleam with what might be fire. Or maybe just the sunset.",
+    "\"Charcoal but no spark. I have sparked chaos with less. Amateur.\"",
+    "The cat licks its paw, entirely unhelpful. Cats do not share fire. Cats have never shared fire.",
+    "\"...Back to your desk.\"",
+    "Cat. CATS. Spark. Ignition. Maybe CATS needs an initialization module. Something that starts everything.",
+    "You leave the cold grill behind. The monitors are still on downstairs."
+   ]
+  },
+  {
+   "id": "ending_bbq_flora_knowledge_nomagglass",
+   "blocks": [
+    "You know exactly what to look for—leaf margins, flower structure, the characteristics that distinguish one Sempervivum from another. But you can't quite see the details. The diagnostic features are too small for the naked eye.",
+    "You squint. Lean closer. Cup your hands around your eyes like binoculars. Nothing helps. \"If only I had a magnifying glass!\"",
+    "Franz taps his foot. \"I'm... pretty sure it's Sempervivum tectorum?\" \"Pretty sure\" doesn't cut it in academic circles. So close, yet missing one crucial tool.",
+    "The cat appears, its enormous eyes filling your field of vision. Each eye is the size of a dinner plate. They see everything.",
+    "\"Cannot see small things. I see everything. Even when I am asleep. Especially then.\"",
+    "The cat blinks slowly, deliberately. It can see the individual cells of that succulent from here. It chooses not to help.",
+    "\"...Back to your desk.\"",
+    "Cat. CATS. Vision. Maybe you could add an image enhancement module to CATS. Zoom and enhance. Like in the movies. That's how it works, right?",
+    "You leave the party. The succulent remains unidentified."
+   ]
+  },
+  {
+   "id": "ending_bbq_flora_noknowledge",
+   "blocks": [
+    "You flip through the Flora Book frantically. The pages blur together—Latin names, dichotomous keys, illustrations that all look the same. Crassulaceae? Aizoaceae? Something with an 'S'? None of it makes sense without field experience.",
+    "\"It's... definitely in the Asteraceae family? Or maybe Brassicaceae?\" Franz shakes his head. \"The book is useless without understanding. Like having a dictionary but not knowing grammar.\"",
+    "The botanists lose interest. The party continues, but you've been exposed—someone with the tools but not the knowledge.",
+    "The cat materializes beside the potted succulent. It is enormous. The succulent looks like a garnish next to it.",
+    "\"You have the book but not the knowing. I know many things. I choose not to share.\"",
+    "The cat stares at you. Knowingly? Or just hungry. Hard to tell with cats.",
+    "\"...Back to your desk.\"",
+    "Cat. CATS. Books and knowledge. Maybe CATS needs a machine learning module. You could train it on plant images. The code would understand even if you don't.",
+    "You retreat to your office."
+   ]
+  },
+  {
+   "id": "ending_bbq_nocharcoal",
+   "blocks": [
+    "You approach the grill with confidence. Then you look down at the empty metal basin. No charcoal. The grill sits there, cold and accusatory. \"Did anyone bring the charcoal?\" All eyes turn to you.",
+    "Someone pulls out their phone and starts googling pizza delivery. Others follow suit. \"I'll have the Margherita,\" \"Make mine a Quattro Formaggi,\" \"Does anyone have the code for the building door?\"",
+    "A farewell party with delivered pizza is not a farewell party. It's just pizza on a roof.",
+    "The cat sits inside the empty grill. It fits perfectly, despite being the size of a small tiger. It radiates warmth. Not enough to cook anything, but enough to be irritating.",
+    "\"No fire fuel. I am warm-blooded. I need nothing. You need everything.\"",
+    "The cat yawns, displaying teeth the size of bananas.",
+    "\"...Back to your desk.\"",
+    "Cat. CATS. Heat. Fuel. Maybe CATS needs a resource management module. A reminder system. \"Don't forget the charcoal.\" The code would never forget.",
+    "You slip away before the pizza arrives. Back to your desk. Back to CATS."
+   ]
+  },
+  {
+   "id": "ending_bbq_noflora",
+   "blocks": [
+    "Without the Flora Book, you have no reference—just years of looking at data ABOUT plants without ever learning to identify the actual living things. You approach the succulent. \"That's obviously a... um... green plant. With leaves. Fleshy ones. Very... photosynthetic-looking.\"",
+    "Franz sighs heavily. \"That's not even close to an identification.\" The other botanists exchange disappointed looks.",
+    "Your credibility crumbles. The party mood fades. People drift away, suddenly remembering other conversations with people who can tell a Sempervivum from a Sedum.",
+    "Then you see it. The cat. Massive. Sitting on the rooftop railing like it weighs nothing, despite being the size of a refrigerator.",
+    "\"No book. I have also never read a book. I have sat on many. Keyboards too. Very productive.\"",
+    "The cat licks its paw thoughtfully. A paw the size of a dinner plate.",
+    "\"...Back to your desk.\"",
+    "Cat. CATS. You wrote CATS. You understand code. Code is just symbols. Plants are also just... symbols? Maybe you can code your way to botanical knowledge. Maybe CATS needs a plant identification module.",
+    "You slip away from the party. Your desk is still warm."
+   ]
+  },
+  {
+   "id": "ending_bbq_nosmile",
+   "blocks": [
+    "You try to smile, but your face won't cooperate. The muscles pull in the wrong directions, and what emerges is something between a grimace and a threat display.",
+    "Your colleagues exchange uncomfortable glances. \"Maybe... Andi needs some more time alone?\" Slowly, the group disperses, gravitating toward the grill and drinks. The party continues without you—laughter drifting on the evening air.",
+    "You stand on the edge of the terrace, watching the sunset alone. This was supposed to be your farewell. Instead, it's just awkward.",
+    "A massive shadow looms behind you. The cat. Enormous now, blocking out half the sky.",
+    "\"You forgot how to smile. I have never smiled. It is beneath me.\"",
+    "The cat's eyes reflect the setting sun. Or perhaps they generate their own light. You're not sure anymore.",
+    "\"...Back to your desk.\"",
+    "Cat. CATS. The code. Maybe if you fix just one more bug, you'll remember how to smile. Maybe the code holds the answer. It has to.",
+    "You walk back downstairs. The party continues without you. Your screen is still on."
+   ]
+  },
+  {
+   "id": "ending_early_exit",
+   "blocks": [
+    "Cat. CATS. The servers. The code. You never said goodbye to CATS. The backup scripts that only you understand. The mysterious cronjob that runs at 3:47 AM and nobody knows why but everything breaks if you disable it.",
+    "You can't just LEAVE. Not like this. You turn around and walk back inside.",
+    "You sit back down at your desk. The monitors glow with familiar lines of code. CATS hums contentedly. The cat watches from somewhere. The cat is always watching.",
+    "You never leave. CATS needs you. CATS will always need you."
+   ]
+  },
+  {
+   "id": "ending_quiz_fail_moritz",
+   "blocks": [
+    "Moritz closes the Flora Book with a disappointed shake of his head. \"I had hoped for better. All those excursions, all those hours in the field...\"",
+    "He tucks the book back into his bag—the book that could have been yours. \"Perhaps the physics institute is the right place for you after all. They don't care about Stipa pennata there.\""
+   ]
+  },
+  {
+   "id": "ending_quiz_fail_siegrun",
+   "blocks": [
+    "Siegrun closes her field notebook with the finality of a verdict. \"I cannot certify your floristic knowledge. You clearly weren't paying attention during the excursion.\"",
+    "She turns away, already moving on to more pressing botanical matters. Without her certification, you'll never truly belong among the botanists."
+   ]
+  },
+  {
+   "id": "floor0",
+   "blocks": [
+    "The elevator deposits you on the ground floor with a gentle shudder. The lobby stretches out before you, that liminal space between the world of academia and the streets of Vienna beyond. The linoleum gleams under institutional lighting, and daylight filters through the glass doors."
+   ]
+  },
+  {
+   "id": "floor1",
+   "blocks": [
+    "The first floor. This corridor always feels quieter than the others, with that particular hush that settles over administrative spaces. The carpet absorbs your footsteps as you pass office doors with their brass nameplates and frosted glass panels. Through one window, you catch a glimpse of the courtyard below, bathed in afternoon light."
+   ]
+  },
+  {
+   "id": "floor4",
+   "blocks": [
+    "The fourth floor. Botany territory. The air itself seems different up here, carrying hints of soil and chlorophyll from the countless plant specimens being studied behind these doors. Botanical prints line the walls, faded illustrations of species you probably couldn't name if your life depended on it. A world away from your computational comfort zone."
+   ]
+  },
+  {
+   "id": "floor4_plant",
+   "blocks": [
+    "You notice a plant sitting on a windowsill. Something about it looks... wrong. A colleague rushes up to you. \"Andi! Perfect timing! This plant has been looking sick for weeks. Can you figure out what's wrong with it?\"",
+    "You stare at the plant. It's green. It has leaves. That's about the extent of your botanical expertise. You poke one of the leaves experimentally. It feels... odd. Too smooth. Too perfect.",
+    "Wait a minute. You scratch at the leaf with your fingernail. A tiny flake of paint comes off. This plant is made of plastic. It's been \"sick\" for weeks because it's literally not alive.",
+    "\"It's... plastic,\" you say flatly. The colleague stares at you, then at the plant, then back at you. \"Oh.\" A long pause. \"Well. That explains why watering it didn't help.\""
+   ]
+  },
+  {
+   "id": "hallway",
+   "blocks": [
+    "You reach the main crossing of the building, where all paths seem to intersect. The smell of coffee drifts from somewhere nearby. Voices echo from multiple directions. You pass the vending machine and grab an energy drink - might need the boost later.",
+    "Three corridors branch off from here. The kitchen is just around the corner. Down one hallway, you can hear someone talking. Another corridor leads toward the seminar room."
+   ]
+  },
+  {
+   "id": "hallway_bug",
+   "blocks": [
+    "As you walk toward the common area, something catches your eye. A beetle is crawling across the floor. You stare at it, transfixed.",
+    "Bug. BUG. Your mind races. There's a bug in the CATS program. You know it. You've known it for weeks. A species list mismatch between the base configuration file and the newly calculated dispersal distances. It's been nagging at the back of your mind like a tiny insect crawling through your code.",
+    "You should fix it. Right now. Before anyone notices. You could just... one quick SSH connection... five minutes, tops...",
+    "No. You're leaving. It's not your problem anymore. Someone else will find it. Probably. Eventually. You step carefully over the beetle and continue walking. The bug in CATS will have to wait. The beetle scurries away, unbothered by your existential coding crisis."
+   ]
+  },
+  {
+   "id": "hallway_whitespace",
+   "blocks": [
+    "As you walk down the corridor, you pass by a whiteboard covered in old course announcements. One catches your eye: a faded printout of a homework submission from years ago. Your homework submission.",
+    "It was legendary. You'd submitted your entire homework solution using only whitespace characters. Tabs and spaces, carefully arranged to form valid code. Technically correct. Utterly unreadable. The professor had stared at it for a full minute before realizing what you'd done.",
+    "\"I still don't know if that was genius or madness,\" a voice says behind you. You turn to see a passing colleague shaking their head with a smile. \"Both,\" you reply. \"Definitely both.\""
+   ]
+  },
+  {
+   "id": "jk_r1",
+   "blocks": [
+    "You make your way toward Lisa's office."
+   ]
+  },
+  {
+   "id": "jk_r1_roll",
+   "blocks": []
+  },
+  {
+   "id": "jk_r3",
+   "blocks": [
+    "You head toward the ground floor."
+   ]
+  },
+  {
+   "id": "jk_r3_roll",
+   "blocks": [
+    "A shadow moves on the stairs..."
+   ]
+  },
+  {
+   "id": "jk_r4",
+   "blocks": [
+    "You make your way to the first floor."
+   ]
+  },
+  {
+   "id": "jk_r4_roll",
+   "blocks": [
+    "You hear someone clearing their throat..."
+   ]
+  },
+  {
+   "id": "jk_r5",
+   "blocks": [
+    "You head toward the computing center."
+   ]
+  },
+  {
+   "id": "jk_r5_roll",
+   "blocks": [
+    "The elevator doors open to reveal a familiar face..."
+   ]
+  },
+  {
+   "id": "jk_return",
+   "blocks": []
+  },
+  {
+   "id": "johannes_1",
+   "blocks": []
+  },
+  {
+   "id": "johannes_2",
+   "blocks": [
+    "\"Andi! What a coincidence!\" Johannes appears from behind a filing cabinet. \"I was just calculating the probability of running into you again. It was 0.73, give or take.\"",
+    "\"Did you know the golden ratio appears in the arrangement of these ceiling tiles? Well, approximately. The contractor clearly wasn't a mathematician.\"",
+    "He pulls out a calculator. \"Want to see something beautiful? Euler's identity. The most elegant equation in existence.\""
+   ]
+  },
+  {
+   "id": "johannes_battle",
+   "blocks": [
+    "\"Third time's the charm!\" Johannes blocks your path, calculator raised like a weapon. \"I've calculated the optimal strategy. Your probability of escape is... approaching zero.\"",
+    "\"Let me demonstrate the beauty of mathematics. Through combat!\""
+   ]
+  },
+  {
+   "id": "johannes_check",
+   "blocks": []
+  },
+  {
+   "id": "johannes_defeat",
+   "blocks": [
+    "\"As I calculated.\" Johannes towers over you, scribbling in his notebook. \"Your defeat was inevitable. The numbers don't lie.\"",
+    "He begins a lecture on probability theory. You can't escape. You never could.",
+    "\"Now, let me explain why your failure was mathematically predetermined. Starting with the fundamentals of game theory...\"",
+    "The lecture continues. Forever. Or at least until Pi Day."
+   ]
+  },
+  {
+   "id": "johannes_victory",
+   "blocks": [
+    "Johannes adjusts his cracked glasses. \"Impossible. I calculated every variable. The math was perfect.\"",
+    "He sighs, pulling out a crumpled piece of paper. \"Perhaps... perhaps there are things that can't be quantified.\""
+   ]
+  },
+  {
+   "id": "karl_1",
+   "blocks": []
+  },
+  {
+   "id": "karl_2",
+   "blocks": [
+    "\"Oh. You again.\" Karl is examining a wilting plant on someone's desk. \"This ficus is dying. Like everything.\"",
+    "\"Did you know 99.9% of all species that ever existed are now extinct? We call that 'background extinction.' As if it's just... noise.\"",
+    "He strokes his beard. \"Humans think we're special. We're not. Just another blip. A slightly longer blip, maybe.\"",
+    "\"That's an... interesting shirt you're wearing. I'm sure it makes you happy. For now.\""
+   ]
+  },
+  {
+   "id": "karl_battle",
+   "blocks": [
+    "\"Third time.\" Karl sighs, finally making eye contact. \"The universe clearly wants us to interact. I disagree with the universe, but here we are.\"",
+    "\"I don't want to fight you. I don't want to do most things. But sometimes existence forces our hand.\"",
+    "\"Let's get this over with.\""
+   ]
+  },
+  {
+   "id": "karl_check",
+   "blocks": []
+  },
+  {
+   "id": "karl_defeat",
+   "blocks": [
+    "\"As expected.\" Karl doesn't gloat. He simply observes. \"All things return to equilibrium. You've returned to yours.\"",
+    "\"Don't take it personally. The universe doesn't take anything personally. It doesn't take anything at all.\"",
+    "He pulls out a field guide to European mosses. \"Would you like to learn about bryophytes while you recover? They're fascinating. In a way. Nothing is, really. But we pretend.\"",
+    "The lecture begins. Time loses meaning. Perhaps it never had any."
+   ]
+  },
+  {
+   "id": "karl_victory",
+   "blocks": [
+    "\"Hm.\" Karl sits down on the floor, cross-legged. \"That happened.\"",
+    "\"I'm not surprised. I'm never surprised. Surprise implies expectations, and I've learned to have none.\"",
+    "He removes one Birkenstock and hands it to you. \"Here. Take this. I have another pair. Several, actually. They last forever. Unlike us.\"",
+    "\"Go. Live your brief existence. It's what we do.\"",
+    "You take the sandal. It smells faintly of existential dread and cork. Karl has already closed his eyes, meditating on the void."
+   ]
+  },
+  {
+   "id": "kitchen",
+   "blocks": [
+    "You enter the kitchen for one last cup of coffee. You open the fridge and find a container of goulash. The sticky note reads: \"Goulash - DO NOT EAT - Emma's experiment 14.11.\"",
+    "Today is not 14.11. You're not sure when 14.11 was. The goulash smells fine. Suspiciously fine for something of indeterminate age. Still warm, somehow. You pocket it for later.",
+    "On the counter, the monstera plant sits in an overflowing saucer. Someone watered it a little too enthusiastically. As you watch, water spills onto the counter and then the floor.",
+    "You grab paper towels. The kitchen is flooding! A medium-sized disaster. You empty the saucer and mop up the spreading puddle before it reaches the electrical outlets. Crisis averted. You grab a coffee mug as reward."
+   ]
+  },
+  {
+   "id": "leaving_rennweg",
+   "blocks": [
+    "The party winds down. Plates are stacked, bottles collected, the grill carefully extinguished. One by one, people drift toward the stairs, still chatting, still laughing.",
+    "\"So...\" Adrian appears at your elbow, that eternal smile somehow even brighter. \"A few of us are heading to the Stiegl-Ambulanz. One last round before you abandon us for the physicists?\"",
+    "You look back at the rooftop one final time. The fairy lights still twinkle. The cat watches from atop the railing, a silhouette against the darkening sky. It raises one paw in what might be a wave. Or a dismissal. With cats, you never really know.",
+    "The group gathers at the gate. Jen is already planning the route. Michi is arguing about which tram to take. Wolfgang is explaining how the pub's database could be optimized. Some things never change.",
+    "You step through the gate of Rennweg 14. Behind you: years of code, countless coffees, one very strange cat, and friendships that will outlast any job. Ahead: cold beer and warm company.",
+    "The iron gate swings shut with a familiar clang."
+   ]
+  },
+  {
+   "id": "memory_start",
+   "blocks": []
+  },
+  {
+   "id": "office",
+   "blocks": [
+    "You step into one of the first-floor offices. The door swings shut with a soft click. Quiet, except for the gentle hum of equipment. Desks covered in papers, reference books stacked precariously, monitors casting blue light across the walls. It could be any office in any research institute—yet somehow, it's distinctly this place.",
+    "Something feels wrong. You're not supposed to be here. Not today. Today is about saying goodbye, not wandering empty corridors."
+   ]
+  },
+  {
+   "id": "out1",
+   "blocks": [
+    "You push through the glass doors and step out into the Vienna afternoon. The air hits you like a welcome change—warm, carrying the scent of summer and city life and something blooming nearby. After the climate-controlled corridors of the institute, it feels almost tropical. You take a deep breath, looking up at the sky above Rennweg, watching a tram rattle past on its endless circuit through the city."
+   ]
+  },
+  {
+   "id": "quiz_excursion",
+   "blocks": [
+    "Moritz pulls out a well-worn flora identification book, pages dog-eared and stained from years of field use. The cover shows a faded illustration of Euphorbia saxatilis, that distinctive rock spurge you've seen a hundred times but could never quite remember the name of.",
+    "\"Let's see how much you remember!\" he says, flipping to a random page. \"Three questions. Get them all right and maybe you're not entirely hopeless at botany.\""
+   ]
+  },
+  {
+   "id": "quiz_excursion2",
+   "blocks": [
+    "Siegrun pulls out her field notebook. The legendary one that has survived alpine expeditions, sudden rainstorms, and at least one encounter with an overly curious marmot. Precise handwriting fills every margin.",
+    "\"Three questions,\" she says. \"Answer correctly and I'll certify your floristic knowledge. Fail, and we pretend this conversation never happened.\""
+   ]
+  },
+  {
+   "id": "quiz_excursion2_win",
+   "blocks": [
+    "Siegrun closes her notebook with satisfaction. \"Not bad. You actually paid attention during those vegetation surveys. I was half convinced you were just there for the astronaut food.\"",
+    "\"I hereby certify that you possess genuine **Floristic Knowledge**,\" she declares. \"The plants would be proud. Well, the ones that survived your fieldwork. That Sempervivum you stepped on might hold a grudge.\""
+   ]
+  },
+  {
+   "id": "quiz_excursion_win",
+   "blocks": [
+    "Moritz's eyebrows rise fractionally. In Moritz-speak, roughly equivalent to a standing ovation. \"Not bad for a computer guy.\"",
+    "He hands you a flora identification book. Annotations in at least three languages. Pressed specimens tucked between pages. \"Here. The physics people won't appreciate it, but you will.\"",
+    "\"Remember: identification is about careful observation, not just calling everything 'hübsch.'\" A rare smile. \"Although some of them really are quite pretty. Just don't write that in your field notes.\"",
+    "The bus jolts. You wake up. Through the window you see... Rennweg. The department building. You're back where you started. The entire excursion lasted forty-five minutes and went in a large circle.",
+    "You look down. There's a flora book in your hands. Huh."
+   ]
+  },
+  {
+   "id": "rooftop",
+   "blocks": [
+    "You push open the rooftop door. The terrace stretches before you, lit by the afternoon sun. Potted plants, mismatched furniture, a panoramic view of Vienna spreading out to the distant hills. A warm breeze carries the scent of summer and something else... is that a grill warming up?",
+    "Your colleagues are gathered in clusters, setting up tables and arranging chairs. Someone has strung fairy lights between the posts, though they won't be visible until dusk. As you step forward, faces turn your way. \"Andi! You made it!\" someone calls out, and suddenly everyone is waving, smiling, beckoning you over.",
+    "The smiles are genuine, welcoming. Everyone seems to be waiting for something. Expecting something. You realize with a start that they're waiting for you to smile back, to show that you're genuinely happy to be here."
+   ]
+  },
+  {
+   "id": "smoking",
+   "blocks": [
+    "You head to the smokers' corner outside. A few colleagues are gathered there, enjoying the fresh air (and nicotine). \"Andi! You don't even smoke, what are you doing here?\" \"Just... saying goodbye to everyone.\"",
+    "\"Well, we got you a going-away present!\" Someone hands you a lighter. It's engraved with \"CATS Forever.\" \"You never know when you'll need fire.\" You pocket it, oddly touched."
+   ]
+  },
+  {
+   "id": "squirrel_bad",
+   "blocks": [
+    "You pull out your own snacks from your bag—chips, chocolate, leftover pizza from some forgotten lunch meeting. \"Oh, you brought your own food to feed them? That's so sweet!\" Jen says, her eyes sparkling with what you assume is enthusiasm. You start tossing pizza crusts to the squirrels. They love it. A little TOO much.",
+    "Within minutes, word has spread through the squirrel underground. Dozens appear from nowhere—from trees, from bushes, from what you could swear was thin air. \"This is... getting out of hand,\" Jen says, backing away slowly as one particularly bold squirrel starts wearing your pizza box like a crown. Another has fashioned a cape from a napkin. They're organizing. This can't be good.",
+    "Suddenly, Jen pulls out a badge. Not a university ID—an actual law enforcement badge. \"Wildlife Protection Unit. You're under arrest for feeding non-approved foods to protected urban fauna.\" Your jaw drops. \"Wait... WHAT?!\" \"I've been undercover here for months, waiting for someone to slip up. The squirrels were bait. And you took it.\" The pizza-box king salutes her. The betrayal is total."
+   ]
+  },
+  {
+   "id": "squirrel_garden_transition",
+   "blocks": [
+    "You walk back toward the building through the institute's botanical garden. You've worked here for years and somehow never realized this existed. Neat rows of labeled plant specimens. Little signs with Latin names that you definitely can't pronounce. *Quercus robur*. *Fagus sylvatica*. The works.",
+    "The botanists come here to argue about leaf venation patterns. Very passionate discussions, apparently.",
+    "The building looms ahead. Time to head back inside."
+   ]
+  },
+  {
+   "id": "squirrel_good",
+   "blocks": [
+    "Together, you stroll through the park behind the building. The autumn sun filters through the trees as you walk along the familiar path. Soon, you spot a fluffy squirrel sitting on a branch, watching you curiously. You share your snacks with Jen, who offers some to the squirrel. \"Here, try feeding it directly!\"",
+    "You hold out your hand with a nut. The squirrel hesitates... then jumps onto your hand! Its tiny paws grip your fingers as it munches away. You feel the happiest you've felt in a long time. From where you stand, you notice something through the trees. People on the rooftop terrace, setting up what looks like some kind of gathering. \"Oh, something's happening up there!\" Jen says. \"You should definitely check that out later.\""
+   ]
+  },
+  {
+   "id": "squirrel_police_ending",
+   "blocks": [
+    "Jen pulls out actual handcuffs—real, professional-grade handcuffs that definitely don't belong to anyone who just studies nature. The squirrels scatter like furry smoke, vanishing back into the trees with the discipline of trained operatives. \"You have the right to remain silent. Anything you say can and will be used against you in the Court of Nature.\"",
+    "\"But... but you're the one who invited me to feed them!\" you sputter, still trying to process this betrayal. \"That was the sting operation, genius. I've been building this case for months.\" Her voice is cold, professional. \"All those times I brought nuts... all those cute squirrel photos for Instagram...\" \"Evidence. Every single one. We have timestamps, location data, even the nutritional content of those pizza crusts.\"",
+    "As you're led away through the Botanical Garden, a squirrel perches on a branch above and salutes you with a tiny paw. Was it in on this? Was the whole squirrel population an elaborate counterintelligence network? The betrayal hurts more than the handcuffs. Your new job at the physics institute will have to wait. First: 500 hours of community service picking up acorns."
+   ]
+  },
+  {
+   "id": "stairs_0",
+   "blocks": [
+    "You reach the ground floor, your footsteps echoing in the concrete stairwell. Almost at the exit now. The building feels different when you know you're leaving it for the last time—every scratch on the handrail, every crack in the plaster suddenly seems worth noticing.",
+    "Still people to see. Goodbyes to say."
+   ]
+  },
+  {
+   "id": "stairs_1",
+   "blocks": [
+    "You descend to the first floor landing, your footsteps echoing off the concrete walls. The stairwell is busier than usual—someone is leaning against the wall by the window, someone is coming from the basement, someone is standing in the corner by the fire extinguisher.",
+    "You could talk to any of them before continuing."
+   ]
+  },
+  {
+   "id": "start",
+   "blocks": [
+    "Your office. The familiar hum of monitors fills the air, punctuated by cooling fans cycling through their eternal duty. Colleagues learned long ago not to visit without a jacket.",
+    "The screens glow with lines of code. CATS, your life's work. Today is your last day at the Department of Botany and Biodiversity Research. A new position awaits at the physics institute. But first, you need to say goodbye to everyone."
+   ]
+  },
+  {
+   "id": "victory_screen",
+   "blocks": [
+    "**YOU ESCAPED FROM RENNWEG**"
+   ]
+  },
+  {
+   "id": "wake_up",
+   "blocks": []
+  },
+  {
+   "id": "win_screen",
+   "blocks": [
+    "**CONGRATULATIONS!**\nYou escaped from Rennweg with your dignity intact, your friendships stronger, and a belly full of grilled sausages.",
+    "The sun sets over Vienna. The cat purrs. All is well."
+   ]
+  }
+ ]
+}

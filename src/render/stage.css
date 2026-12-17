@@ -1,0 +1,70 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+.sw-host {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Sized and scaled by Stage; children are laid out in virtual pixels. */
+.sw-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background: var(--sw-stage);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+/* Decoration is drawn with inset shadows so it never takes layout space. */
+.sw-slot {
+  position: absolute;
+  background: var(--sw-panel);
+  box-shadow: inset 0 0 0 4px var(--sw-panel-border);
+}
+
+.sw-slot[role='button'] {
+  cursor: pointer;
+}
+
+.sw-slot[role='button'][aria-pressed='true'] {
+  box-shadow: inset 0 0 0 6px var(--sw-accent);
+}
+
+.sw-slot[role='button']:focus-visible {
+  outline: 4px solid var(--sw-accent);
+  outline-offset: 4px;
+}
+
+.sw-slot-text,
+.sw-line,
+.sw-glyph,
+.sw-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.sw-line {
+  width: 100%;
+}
+
+.sw-glyph {
+  white-space: pre;
+  visibility: hidden;
+  letter-spacing: 0;
+}
+
+.sw-cursor {
+  background: var(--sw-cursor);
+  pointer-events: none;
+}
