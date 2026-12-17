@@ -1,0 +1,299 @@
+/* Frame layers paint inside the fixed outer rectangle. */
+[data-theme="nes"] {
+  --frame: inset 0 0 0 5px #fff, inset 0 0 0 10px #10192a, inset 0 0 0 12px #7887af;
+  --radius: 8px;
+  --ribbon: linear-gradient(90deg, #133e9f, #0879ff 60%, #103080);
+}
+[data-theme="snes"] {
+  --radius: 16px;
+  --texture: linear-gradient(#495bb861, transparent 62%, #00063e94);
+  --ribbon: linear-gradient(90deg,#eb4338,#f2be4a,#38ad74,#4f8fff);
+  --frame: inset 0 0 0 3px #162441, inset 0 0 0 7px #cddffc, inset 0 0 0 11px #4e6bae;
+}
+[data-theme="finalfantasy"] {
+  --texture: linear-gradient(120deg,#3434d5b3,transparent 55%,#010033ad);
+  --radius: 15px;
+  --frame: inset 0 0 0 2px #1c1c50, inset 0 0 0 6px white, inset 0 0 0 10px #8288ae;
+}
+[data-theme="gameboy"] {
+  --print: grayscale(1) sepia(1) hue-rotate(34deg) saturate(3);
+  --surface: var(--sw-panel);
+  --frame: inset 0 0 0 5px #0f381e, inset 0 0 0 10px #73913c, 7px 7px #0f381e;
+  --texture: repeating-linear-gradient(#2540080c 0 2px,transparent 2px 5px);
+  --radius: 3px 3px 26px 3px;
+}
+[data-theme="dos"] {
+  --print: grayscale(1) contrast(1.15);
+  --texture: repeating-linear-gradient(#00ff0010 0 1px, transparent 1px 5px);
+  --frame: inset 0 0 0 2px #0f0, inset 0 0 0 7px #000, inset 0 0 0 9px #0a0;
+  --ribbon: repeating-linear-gradient(90deg,#0f0 0 12px,#020 12px 16px);
+}
+[data-theme="90s"] {
+  --ribbon: linear-gradient(90deg,#000080,#1084d0);
+  --surface: #c0c0c0;
+  --frame: inset 3px 3px white, inset -3px -3px #222, inset 6px 6px #dfdfdf, inset -6px -6px grey;
+}
+[data-theme="70s"] {
+  --radius: 30px;
+  --frame: inset 0 0 0 5px #713512, 0 6px #b74b13, 0 11px #553621;
+  --ribbon: linear-gradient(90deg,#bd4911 33%,#e0a127 33% 65%,#788338 65%);
+}
+[data-theme="80s"] {
+  --frame: inset 0 0 0 3px #00d4ff, 0 0 14px #eb21dfbb;
+  --texture: linear-gradient(120deg,#90157660,transparent 46%,#4000ff28);
+  --ribbon: linear-gradient(90deg,#ff1493,#6d40f2,#00d4ff);
+}
+[data-theme="vaporwave"] {
+  --frame: inset 0 0 0 4px #ffaeed, 5px 5px #54eafa;
+  --texture: repeating-linear-gradient(0deg,#cf84ee14 0 2px,transparent 2px 12px);
+  --ribbon: linear-gradient(90deg,#d086ef,#97e9f6,#ffaabe);
+}
+[data-theme="spaceopera"] {
+  --radius: 36px 4px;
+  --texture: radial-gradient(ellipse at bottom,#1f6c923d,transparent 75%);
+  --frame: inset 0 0 0 2px #58dffe, inset 0 0 24px #00cef43d;
+  --ribbon: linear-gradient(90deg,transparent,#00faff,transparent);
+}
+[data-theme="cyberpunk"] {
+  --radius: 0 25px;
+  --frame: inset 0 0 0 3px #00fff9, 4px 4px #ef0078;
+  --ribbon: repeating-linear-gradient(-50deg,#ff0 0 14px,#121124 14px 21px);
+}
+[data-theme="y2k"] {
+  --radius: 38px;
+  --texture: linear-gradient(#ffffffdb, transparent 48%, #8585cf42 52%, #ffeffe83);
+  --frame: inset 0 0 0 3px #6a699c, inset 0 0 0 6px #fff;
+  --ribbon: linear-gradient(90deg,#87e6ef,#8357d8,#ef8bdc);
+}
+[data-theme="starwars"] {
+  --texture: radial-gradient(#fff5 1px, transparent 1.5px) 0 0 / 79px 69px;
+  --frame: inset 0 0 0 2px #ffe81f;
+  --ribbon: linear-gradient(90deg,#ffe81f 12%,transparent 12% 13%,#ffe81f 13%);
+}
+[data-theme="harrypotter"], [data-theme="lotr"], [data-theme="prototype"] {
+  --texture: radial-gradient(ellipse at center,#fff9df9c,transparent 80%), linear-gradient(45deg,#96512121,transparent);
+  --radius: 12px;
+}
+[data-theme="harrypotter"] {
+  --ribbon: repeating-linear-gradient(120deg,#7c1313 0 50px,#dfb544 50px 60px);
+  --frame: inset 0 0 0 4px #82101c, inset 0 0 0 8px #d5a040;
+}
+[data-theme="lotr"] {
+  --radius: 42px 6px;
+  --frame: inset 0 0 0 4px #392412, inset 0 0 0 7px #deb665, inset 0 0 0 10px #634128;
+}
+[data-theme="prototype"] {
+  --radius: 7px;
+  --frame: inset 0 0 0 2px #977247;
+}
+[data-theme="zelda"] {
+  --frame: inset 0 0 0 4px #ecc739, inset 0 0 0 8px #184124, inset 0 0 0 10px #8e8432;
+  --texture: linear-gradient(110deg,#3b752256,transparent);
+}
+[data-theme="dragonball"] {
+  --frame: inset 0 0 0 5px #ff7b00, 5px 5px #19234f;
+  --texture: linear-gradient(150deg,#1748ab6e,transparent);
+  --ribbon: linear-gradient(90deg,#ff7300,#ffd700,#ff7300);
+  --radius: 24px 3px;
+}
+[data-theme="manga"] {
+  --frame: inset 0 0 0 5px #111, 6px 6px #111;
+  --texture: radial-gradient(#0002 1px,transparent 1.5px) 0 0 / 8px 8px;
+  --print: grayscale(1) contrast(1.2);
+}
+
+.sw-slot[data-slot="story"]::before, [data-slot="banner"]::before {
+  content: "";
+  position: absolute;
+  inset: 9px 36px auto;
+  height: 8px;
+  background: var(--ribbon, linear-gradient(90deg, transparent, var(--edge), transparent));
+}
+.sw-slot:is([data-slot="story"], [data-slot="banner"], [data-slot="endingTitle"])::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  bottom: 13px;
+  right: 22px;
+  background: var(--sw-accent);
+  transform: rotate(45deg);
+  box-shadow: -14px 14px var(--edge);
+}
+[data-theme="zelda"] [data-slot="story"]::after {
+  transform: none;
+  width: 40px;
+  height: 34px;
+  clip-path: polygon(50% 0,100% 100%,0 100%,25% 50%,75% 50%,50% 100%,25% 50%);
+}
+.sw-slot[role="button"]:not([aria-disabled="true"]):is(:hover,:focus-visible) {
+  background-color: color-mix(in srgb,var(--sw-panel) 80%,var(--sw-accent));
+  box-shadow: inset 0 0 0 5px var(--sw-accent),var(--frame);
+}
+.sw-slot[role="button"]:not([aria-disabled="true"]):active {
+  background-color: color-mix(in srgb,var(--sw-panel) 65%,var(--sw-accent));
+}
+.sw-slot[data-slot^="hud-"], [data-slot="close"] {
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: inset 0 -3px var(--edge);
+}
+.sw-menu {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-menu] .sw-menu {
+  background: #070718c9;
+  pointer-events: auto;
+}
+[data-slot="banner"] .sw-line:first-child { color: var(--sw-accent); }
+[data-slot="banner"] .sw-line:first-child .sw-glyph { color: inherit !important; }
+.sw-meter {
+  --bar: #58df8b;
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 10px;
+  bottom: 23px;
+  background: linear-gradient(90deg,var(--bar) var(--level),#23232a var(--level));
+  box-shadow: 0 0 0 2px #101020;
+}
+.mana,.stagger { height: 5px; bottom: 14px; --bar: #54abff; }
+.stagger { --bar: #ffae36; }
+:is([data-slot="hero"],[data-slot="foe"]) .sw-slot-text { margin-top: -10px; }
+[data-slot^="die-"].sw-slot { background: none; box-shadow: none; }
+[data-slot^="die-"]::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  transform: rotate(var(--angle));
+  clip-path: polygon(50% 0,95% 24%,95% 76%,50% 100%,5% 76%,5% 24%);
+  background: radial-gradient(circle,var(--sw-panel) 49%,transparent 50%),
+    repeating-conic-gradient(var(--sw-panel) 0 28deg,var(--edge) 28deg 32deg,var(--sw-accent) 32deg 60deg);
+}
+[data-slot="taunt"] { border-radius: 48px; }
+[data-slot="taunt"]::after {
+  content: "";
+  position: absolute;
+  bottom: 99%;
+  left: 65%;
+  border: 20px solid transparent;
+  border-bottom-color: var(--edge);
+}
+[data-screen="battle"][data-style="pokemon"] :is([data-slot="hero"],[data-slot="foe"]) {
+  border-radius: 60px 10px;
+  box-shadow: inset 0 0 0 7px var(--edge), 6px 8px #181620;
+}
+[data-style="pokemon"] .hp {
+  background-image: repeating-linear-gradient(90deg, transparent 0 22px,#111 22px 24px),
+    linear-gradient(90deg,var(--bar) var(--level),#23232a var(--level));
+}
+[data-style="exp33"][data-screen="battle"] [data-slot^="control-"] {
+  border-radius: 44px 2px;
+  box-shadow: inset 0 -4px var(--sw-accent), 0 4px 0 #111;
+}
+[data-style="exp33"] [data-slot="round"] { border-radius: 50%; }
+[data-screen="memory"] {
+  background: radial-gradient(ellipse at 50% 45%,#344568,#0d1323 70%);
+}
+[data-screen="memory"] .sw-background {
+  background-blend-mode: screen;
+  background-color: #344568;
+  mask-image: radial-gradient(ellipse,#0008,transparent 65%);
+}
+[data-screen="memory"] .sw-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(circle,#fff6 0 2px,transparent 3px 60px);
+}
+.sw-card { filter: drop-shadow(0 6px 10px #0007); }
+.sw-stage[data-orientation="portrait"]::before {
+  content: "";
+  position: absolute;
+  inset: -35% 0;
+  background: linear-gradient(#06081b44,#06081b99),var(--art) center / cover;
+  filter: blur(28px);
+}
+[data-orientation="portrait"] .sw-background {
+  inset: 148px 0 auto;
+  height: 780px;
+  background-size: contain;
+  background-position: center;
+  background-color: var(--sw-stage);
+}
+[data-orientation="portrait"][data-screen="battle"] .sw-background {
+  top: 396px;
+  height: 480px;
+  background-size: cover;
+  background-position: center 14%;
+}
+[data-orientation="portrait"][data-screen="memory"]::before { background: none; }
+[data-orientation="portrait"] .sw-meter { bottom: 19px; }
+[data-orientation="portrait"] :is(.mana,.stagger) { bottom: 10px; }
+
+.sw-icon {
+  position: absolute;
+  width: 52%;
+  height: 52%;
+  left: 24%;
+  top: 24%;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+[data-slot="hud-back"] { border-radius: 20px 0 0 20px; }
+[data-slot="hud-menu"] { border-radius: 0 20px 20px 0; }
+.sw-slot[data-slot^="hud-"][aria-pressed="true"] { box-shadow: inset 0 -7px var(--sw-accent); }
+[data-orientation="portrait"] .sw-icon { width: 44%; height: 44%; left: 28%; top: 28%; }
+.sw-slot[data-slot="banner"] {
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 1px var(--sw-panel)) drop-shadow(0 4px 8px var(--sw-panel));
+}
+[data-slot="banner"] .sw-glyph path {
+  stroke: var(--sw-panel);
+  stroke-width: 0.1em;
+  vector-effect: non-scaling-stroke;
+  paint-order: stroke fill;
+}
+.sw-slot[data-slot="banner"]::before { inset: 49% 18% auto; }
+.sw-slot[data-slot="banner"]::after { display: none; }
+[data-screen="title"] .sw-background {
+  background-blend-mode: soft-light;
+  background-color: color-mix(in srgb,var(--sw-panel) 65%, #888);
+}
+.sw-slot[data-slot^="log-"] { box-shadow: none; background: none; }
+[data-slot="log-0"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 calc(-100% - 2px);
+  border-radius: var(--radius, 0);
+  background: var(--texture,none),var(--surface);
+  box-shadow: var(--frame),0 8px 18px #0005;
+  z-index: -1;
+}
+[data-slot="log-0"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 9% 0;
+  height: 2px;
+  background: linear-gradient(90deg,transparent,var(--edge),transparent);
+}
+[data-screen="quiz"] [data-slot="log-0"]::before { bottom: 0; }
+[data-screen="quiz"] [data-slot="log-0"]::after { display: none; }
+[data-screen="battle"] .sw-slot[data-slot^="control-"]::before, [data-slot^="choice-"]::before {
+  content: "";
+  position: absolute;
+  inset: 35% auto 35% 12px;
+  width: 5px;
+  background: var(--sw-accent);
+}
+[data-screen="battle"] [data-slot^="control-"][aria-disabled="true"]::before { opacity: 0.25; }
+[data-orientation="portrait"]:is([data-screen="ending"],[data-screen="quiz"]) .sw-background { top: 320px; }
+[data-orientation="portrait"][data-screen="battle"] [data-slot="taunt"]::after { left: 73%; }
+[data-orientation="portrait"][data-style="pokemon"] [data-slot="hero"] { z-index: 1; }
+

@@ -13,10 +13,12 @@ import type { Stage } from '../stage/stage.ts';
 import type { Sprite, Story } from '../story/types.ts';
 import { layoutFixedText, layoutText, type FontCoverage, type Measurer, type Page } from '../text/index.ts';
 import { loadFonts } from '../theme/fonts.ts';
-import { markupContext, type TextRole, type Theme } from '../theme/theme.ts';
+import { markupContext, scaledRole, type TextRole, type Theme } from '../theme/theme.ts';
 import type { AudioManager } from './audio.ts';
-import { GAME_LAYOUT, HUD_BUTTONS, type GameLayout, type HudButton } from './layout.ts';
-import { HUD_LABELS, LOAD_FAILED_NOTICE } from './strings.ts';
+import { combat, inscription } from './combat.ts';
+import { systemMenu } from './menu.ts';
+import { LAYOUTS, type BattleStyle, HUD_BUTTONS, type GameLayout, type HudButton } from './layout.ts';
+import { titleLines, HUD_LABELS, LOAD_FAILED_NOTICE } from './strings.ts';
 import { viewModel, type ViewModel } from './view-model.ts';
 
 /** Half period of the cursor blink. */
@@ -40,6 +42,9 @@ export interface GameViewOptions {
 }
 
 interface Views {
+  readonly combat: ReturnType<typeof combat>;
+  readonly banner: ReturnType<typeof inscription>;
+  readonly menu: ReturnType<typeof systemMenu>;
   readonly background: HTMLElement;
   readonly sprites: HTMLElement;
   readonly story: TextSlotView;
@@ -63,6 +68,8 @@ export class GameView {
   readonly #registry: RuntimeRegistry;
   #theme: Theme;
   #layout: GameLayout;
+  #style: BattleStyle = 'dnd';
+  #menuOpen = false;
   #context: GameContext;
   #state: GameState;
   #views!: Views;
@@ -79,16 +86,18 @@ export class GameView {
     this.#options = options;
     this.#registry = new RuntimeRegistry(options.modules);
     this.#theme = theme;
-    this.#layout = GAME_LAYOUT[options.stage.orientation];
+    this.#layout = LAYOUTS[this.#style][options.stage.orientation];
     this.#context = this.#createContext();
     this.#state = this.#initialState(seed, resume);
     this.#build();
 
     options.stage.onOrientationChange(() => {
-      this.#layout = GAME_LAYOUT[options.stage.orientation];
+      this.#layout = LAYOUTS[this.#style][options.stage.orientation];
       this.#relayout();
     });
     options.clock.subscribe((dtMs, nowMs) => {
+      if (this.#menuOpen) return;
+      this.#views.combat.tick(dtMs);
       this.#apply({ type: 'tick', dtMs });
       this.#views.story.setCursorLit(this.#model.awaitsAdvance && (this.#model.revealing || Math.floor(nowMs / CURSOR_BLINK_MS) % 2 === 0));
     });
@@ -134,6 +143,8 @@ export class GameView {
 
   /** A player input or any other action. Clears the screen's own message. */
   dispatch(action: GameAction): void {
+    this.#views.combat.finish();
+    this.#views.hud.save.setPressed(false);
     this.#options.audio.unlock();
     this.#message = null;
     this.#apply(action);
@@ -241,7 +252,7 @@ export class GameView {
   }
 
   #label(text: string, role: TextRole, color: string, slot: TextSlot): Page {
-    const context = markupContext(this.#theme, role, color, this.#options.coverage);
+    const context = markupContext(this.#theme, scaledRole(role, slot.typeScale), color, this.#options.coverage);
     return layoutFixedText(text, context, slotTextBox(slot), this.#options.measurer);
   }
 
@@ -249,6 +260,8 @@ export class GameView {
   #build(): void {
     const root = this.#options.stage.element;
     root.replaceChildren();
+    root.dataset.style = this.#style;
+    const label = (text: string, slot: TextSlot) => this.#label(text, this.#theme.ui, this.#theme.colors.text, slot);
     applyThemeColors(root, this.#theme);
     const layout = this.#layout;
 
@@ -257,6 +270,8 @@ export class GameView {
     const sprites = document.createElement('div');
     sprites.className = 'sw-sprites';
     root.append(background, sprites);
+    const banner = inscription(root, layout.banner, 'banner', label);
+    const battle = combat(root, layout, label);
 
     const caption = new TextSlotView(root, layout.caption, { name: 'caption', cursor: false });
     const endingTitle = new TextSlotView(root, layout.endingTitle, { name: 'endingTitle', cursor: false });
@@ -266,10 +281,10 @@ export class GameView {
       const card = document.createElement('div');
       card.className = 'sw-card';
       const portrait = this.#options.stage.orientation === 'portrait';
-      card.style.left = (portrait ? 60 + i * 330 : 660 + i * 202) + 'px';
-      card.style.top = (portrait ? 425 : 275) + 'px';
+      card.style.left = (portrait ? 60 + i * 330 : 664 + i * 202) + 'px';
+      card.style.top = (portrait ? 492 : 252) + 'px';
       card.style.width = (portrait ? 300 : 190) + 'px';
-      card.style.height = (portrait ? 305 : 380) + 'px';
+      card.style.height = (portrait ? 430 : 414) + 'px';
       root.append(card);
       return card;
     });
@@ -279,20 +294,55 @@ export class GameView {
     const choices = layout.choices.map((slot, i) => new TextButton(root, slot, `choice-${i}`));
     const hud = Object.fromEntries(HUD_BUTTONS.map((name) => [name, new TextButton(root, layout.hud[name], `hud-${name}`)])) as Record<HudButton, TextButton>;
 
-    this.#views = { background, sprites, story, caption, endingTitle, notice, choices, controls, log, cards, hud };
+    const menu = systemMenu(root, layout, {
+      close: () => this.#menu(),
+      save: key => this.saveTo(key),
+      has: key => this.#options.saves.has(key),
+      load: key => { this.#menu(); this.loadFrom(key); },
+      select: style => { this.#menu(); this.setBattleStyle(style); },
+    }, label);
+    this.#views = { banner, combat: battle, menu, background, sprites, story, caption, endingTitle, notice, choices, controls, log, cards, hud };
     this.#drawn = { pageKey: '', choices: '', log: '', cards: '', title: '', caption: '', notice: '', background: '', sprites: '', hud: '' };
     for (const view of [caption, endingTitle, notice]) view.setShown(false);
     this.#render(false);
+    this.#views.combat.finish();
+    if (this.#menuOpen) this.#setMenu(true);
+  }
+
+  setBattleStyle(style: BattleStyle) {
+    this.#style = style;
+    this.#layout = LAYOUTS[style][this.#options.stage.orientation];
+    this.#build();
+  }
+
+  #menu() {
+    this.#setMenu(!this.#menuOpen);
+  }
+
+  #setMenu(open: boolean) {
+    this.#menuOpen = open;
+    const root = this.#options.stage.element;
+    root.toggleAttribute('data-menu', open);
+    for (const element of root.querySelectorAll<HTMLElement>(':scope > .sw-slot')) element.inert = open;
+    if (open) this.#views.menu.open(this.#style);
+    else {
+      this.#views.menu.hide();
+      this.#views.hud.menu.view.element.focus();
+    }
   }
 
   #hudActions(): Record<HudButton, () => void> {
     const toggle = (key: 'auto' | 'skip'): void => this.dispatch({ type: 'set', settings: { [key]: !this.#state.settings[key] } });
     return {
+      menu: () => this.#menu(),
       back: () => this.dispatch({ type: 'back' }),
       auto: () => toggle('auto'),
       skip: () => toggle('skip'),
       fast: () => this.dispatch({ type: 'set', settings: { speed: this.#state.settings.speed === 'fast' ? 'normal' : 'fast' } }),
-      save: () => this.saveTo(MANUAL_SLOT),
+      save: () => {
+        this.saveTo(MANUAL_SLOT);
+        this.#views.hud.save.setPressed(true);
+      },
       load: () => this.loadFrom(MANUAL_SLOT),
       theme: () => {
         const { themes } = this.#options;
@@ -339,9 +389,17 @@ export class GameView {
     const drawn = this.#drawn;
     const { layout } = this;
 
+    const { run } = this.#state;
+    const root = this.#options.stage.element;
+    const opening = run.scene === this.#options.story.start && run.block === 0 && run.page === 0 && run.phase === 'text';
+    const kind = run.pending?.module ?? (opening ? 'title' : run.phase);
+    if (root.dataset.screen !== kind) root.dataset.screen = kind;
+    views.banner.set(opening ? titleLines(this.#options.story.title) : undefined);
+    views.combat.show(model.screen, afterLoad || model.settings.skip || model.settings.speed === 'fast');
     const background = model.background ?? '';
     if (background !== drawn.background) {
       views.background.style.backgroundImage = model.background === null ? '' : `url("${this.#options.assetUrl(model.background)}")`;
+      root.style.setProperty('--art', views.background.style.backgroundImage || 'none');
       drawn.background = background;
     }
     const sprites = JSON.stringify(model.sprites);
@@ -386,7 +444,7 @@ export class GameView {
       });
       drawn.cards = cards;
     }
-    const title = model.screen?.title ?? model.endingTitle;
+    const title = model.screen?.battle ? null : model.screen?.title ?? model.endingTitle;
     if ((title ?? '') !== drawn.title) {
       this.#showText(views.endingTitle, title, layout.endingTitle);
       drawn.title = title ?? '';
@@ -407,7 +465,7 @@ export class GameView {
       const actions = this.#hudActions();
       for (const name of HUD_BUTTONS) {
         const label = name === 'theme' ? this.#theme.name : HUD_LABELS[name];
-        views.hud[name].show(this.#label(label, this.#theme.ui, this.#theme.colors.text, layout.hud[name]), actions[name]);
+        views.hud[name].showIcon(name, label, actions[name]);
       }
       views.hud.back.setDisabled(!model.canGoBack);
       views.hud.auto.setPressed(model.settings.auto);
@@ -421,9 +479,14 @@ export class GameView {
 
   #onKey(event: KeyboardEvent): void {
     const target = event.target;
+    if (event.key === 'Escape') {
+      this.#menu();
+      return;
+    }
+    if (this.#menuOpen && event.key !== 'Enter' && event.key !== ' ') return;
     if (event.key === 'Enter' || event.key === ' ') {
       if (target instanceof HTMLElement && target.getAttribute('role') === 'button') target.click();
-      else this.dispatch({ type: 'advance' });
+      else if (!this.#menuOpen) this.dispatch({ type: 'advance' });
     } else if (event.key === 'Backspace') {
       this.dispatch({ type: 'back' });
     } else if (/^[1-9]$/.test(event.key)) {

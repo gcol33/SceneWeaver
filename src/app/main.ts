@@ -4,6 +4,7 @@ import { createFontCoverage } from '../font/coverage.ts';
 import { SaveSlots } from '../game/save.ts';
 import { MODULE_RUNTIMES } from '../modules/runtimes.ts';
 import '../render/stage.css';
+import '../render/frames.css';
 import { Stage } from '../stage/stage.ts';
 import { book } from '../theme/fonts.ts';
 import { THEMES } from '../theme/themes.ts';

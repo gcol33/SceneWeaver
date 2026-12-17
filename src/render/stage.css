@@ -19,6 +19,9 @@ body {
   top: 0;
   transform-origin: 0 0;
   background: var(--sw-stage);
+  --surface: color-mix(in srgb, var(--sw-panel) 95%, transparent);
+  --edge: var(--sw-panel-border);
+  --frame: inset 0 0 0 4px var(--edge), inset 0 0 0 9px var(--sw-panel), inset 0 0 0 11px var(--edge);
   user-select: none;
   -webkit-user-select: none;
   -webkit-text-size-adjust: none;
@@ -28,8 +31,11 @@ body {
 /* Decoration is drawn with inset shadows so it never takes layout space. */
 .sw-slot {
   position: absolute;
-  background: var(--sw-panel);
-  box-shadow: inset 0 0 0 4px var(--sw-panel-border);
+  isolation: isolate;
+  border-radius: var(--radius, 0);
+  background: var(--texture, none), var(--surface);
+  box-shadow: var(--frame), 0 9px 22px #0005;
+  color: var(--sw-accent);
 }
 
 .sw-slot[role='button'] {
@@ -37,12 +43,13 @@ body {
 }
 
 .sw-slot[role='button'][aria-pressed='true'] {
-  box-shadow: inset 0 0 0 6px var(--sw-accent);
+  background-color: color-mix(in srgb, var(--sw-panel) 74%, var(--sw-accent));
+  box-shadow: inset 0 -7px var(--sw-accent), var(--frame);
 }
 
 .sw-slot[role='button']:focus-visible {
   outline: 4px solid var(--sw-accent);
-  outline-offset: 4px;
+  outline-offset: -6px;
 }
 
 .sw-slot-text,
@@ -80,6 +87,8 @@ body {
   inset: 0;
   background-position: center;
   background-size: cover;
+  background-position: center 32%;
+  filter: var(--print, none);
 }
 
 .sw-sprite {
@@ -99,7 +108,7 @@ body {
 
 .sw-slot[role='button'][aria-disabled='true'] {
   cursor: default;
-  filter: saturate(0.35) brightness(0.75);
+  filter: saturate(0.45) brightness(0.8);
 }
 
 .sw-card {

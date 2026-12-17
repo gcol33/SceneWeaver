@@ -1,3 +1,4 @@
+import { icon, type icons } from './icons.ts';
 import type { TextSlot } from '../stage/geometry.ts';
 import type { Page } from '../text/index.ts';
 import { TextSlotView } from './text-slot-view.ts';
@@ -28,6 +29,15 @@ export class TextButton {
     this.view.reveal(label.glyphCount);
     this.view.setShown(true);
     this.#onPress = onPress;
+  }
+
+  showIcon(key: keyof typeof icons, name: string, press: () => void): void {
+    const { element } = this.view;
+    if (!element.querySelector('.sw-icon')) icon(element, key);
+    element.setAttribute('aria-label', name);
+    element.title = name;
+    this.view.setShown(true);
+    this.#onPress = press;
   }
 
   hide(): void {
