@@ -1,3 +1,4 @@
+import type { GameState } from '../../src/game/state.ts';
 import { newGame, reduce } from '../../src/game/reducer.ts';
 import { MODULE_RUNTIMES } from '../../src/modules/runtimes.ts';
 import type { Story } from '../../src/story/types.ts';
@@ -31,7 +32,7 @@ const routes: [string, number, string][] = [
   ['credits', 28, '00100000000010040000000000010010111000000004000000400110001000000200000000001000200000011041104110400040000000000012000000020000000000000100020000200000010000001000001101141104004000000000000000000001000100101001000121201240000400400000001000000000'],
 ];
 
-export function playthroughs(story: Story): PlayPath[] {
+export function playthroughs(story: Story, onChoice?: (state: GameState) => void): PlayPath[] {
   const context = testContext(story, { modules: MODULE_RUNTIMES });
   return routes.map(([scene, seed, buttons]) => {
     const choices = [...buttons].map(Number);
@@ -41,6 +42,7 @@ export function playthroughs(story: Story): PlayPath[] {
     visit(state.run.scene);
     state = readToEnd(state, context, visit);
     for (const index of choices) {
+      onChoice?.(state);
       const choice = viewModel(state, context).choices[index];
       if (!choice) throw new Error('Missing button in ' + state.run.scene);
       state = reduce(state, choice.action, context);

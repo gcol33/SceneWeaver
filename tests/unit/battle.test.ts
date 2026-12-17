@@ -199,3 +199,69 @@ describe('seeded battle simulations', () => {
     });
   }
 });
+
+describe('encounter routes', () => {
+  for (const scene of Object.values(story.scenes)) {
+    const action = scene.actions.find(a => a.type === 'start_battle');
+    if (!action) continue;
+    const data = action.data as Encounter;
+    it('can play ' + scene.id + ' through both destinations with menu inputs', () => {
+      const destinations = new Set<string>();
+      for (let seed = 0; seed < 200 && destinations.size < 2; seed++) {
+        const inventory = { ...EMPTY_INVENTORY, skills: ['Smile'] };
+        let state = visit(scene.id, seed, { inventory });
+        for (let i = 0; i < 200; i++) {
+          const f = fight(state);
+          if (f.outcome) {
+            destinations.add(press(state, 'finish').run.scene);
+            break;
+          }
+          if (seed === 0) state = press(press(state, 'skill'), 'short_rest');
+          else if (f.limit === rules.combat.limitChargeMax) state = press(state, 'limit');
+          else if (f.mana >= 3 && !f.enemy.effects.charmed) state = press(press(state, 'skill'), 'charming_smile');
+          else state = press(state, 'attack');
+          expect(fight(state).turn).toBe(f.turn + 1);
+        }
+      }
+      expect(destinations).toEqual(new Set([data.win_target, data.lose_target]));
+    });
+  }
+
+  it('rests through a two-round intent and guards the execution round', () => {
+    const data = encounter('stefan');
+    const f = start(rules, data, null);
+    const intent = rules.enemies.stefan?.intents?.find(i => i.prepTurns === 2);
+    if (!intent) throw new Error('Missing Final Compile');
+    f.intent = { move: intent, remaining: intent.prepTurns };
+    const waiting = turn(f, 'short_rest', rules, data, blankRun(6, {}));
+    expect(waiting.slice.intent?.remaining).toBe(1);
+    expect(waiting.slice.player.hp).toBe(42);
+    const blocked = turn(waiting.slice, 'defend', rules, data, blankRun(waiting.run.rngSeed, {}));
+    expect(blocked.slice).toMatchObject({ player: { hp: 32 }, intent: null });
+    expect(blocked.slice.log[1]).toContain('Final Compile');
+  });
+
+  it('executes a multi-hit intent once and charges limit even when guarded', () => {
+    const data = encounter('agnes_hr');
+    const f = start(rules, data, null);
+    const intent = rules.enemies.agnes_hr?.intents?.find(i => i.skill.hits === 5);
+    if (!intent) throw new Error('Missing Policy Barrage');
+    f.intent = { move: intent, remaining: 1 };
+    const guarded = turn(f, 'defend', rules, data, blankRun(1, {})).slice;
+    expect(guarded.player.hp).toBeGreaterThanOrEqual(32);
+    expect(guarded.player.hp).toBeLessThanOrEqual(37);
+    expect(guarded.limit).toBe(8);
+    expect(guarded.intent).toBeNull();
+    expect(guarded.used.policy_barrage).toBe(1);
+  });
+
+  it('spends Charcoal and carries the changed inventory into the next turn', () => {
+    const inventory = { ...EMPTY_INVENTORY, keyItems: ['Charcoal'] };
+    const state = visit('MICHI_battle', 1, { inventory });
+    const used = press(press(state, 'item'), 'coal_dust');
+    expect(used.run.inventory.keyItems).toEqual([]);
+    expect(state.run.inventory.keyItems).toEqual(['Charcoal']);
+    expect(fight(used).mana).toBe(8);
+    expect(fight(used).itemCooldown).toBe(5);
+  });
+});
