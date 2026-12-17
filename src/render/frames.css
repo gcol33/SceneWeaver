@@ -144,7 +144,8 @@
   pointer-events: none;
 }
 [data-menu] .sw-menu {
-  background: #070718c9;
+  background: #070718da;
+  box-shadow: 0 0 0 1920px #070718da;
   pointer-events: auto;
 }
 [data-slot="banner"] .sw-line:first-child { color: var(--sw-accent); }
@@ -316,4 +317,12 @@
   background: var(--sw-accent);
 }
 [data-orientation="portrait"][data-screen="battle"] [data-slot="taunt"]::after { left: 73%; }
-[data-orientation="portrait"][data-style="pokemon"] [data-slot="hero"] { z-index: 1; }
+[data-screen="tarot"] .sw-background {
+  background-color: #000;
+  background-size: auto 76%;
+  background-position: right -280px bottom;
+}
+[data-orientation="portrait"][data-screen="tarot"] .sw-background {
+  background-position: center 176px;
+  background-size: auto 56%;
+}
