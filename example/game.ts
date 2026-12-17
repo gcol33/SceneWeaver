@@ -3,7 +3,7 @@ import type { Rules } from '../src/modules/battle/rules.ts';
 
 const stats = { hp: 12, ac: 2, attack_bonus: 4, damage: 'd4', type: 'wind', stagger_threshold: 100 };
 const rules: Rules = {
-  playerConfig: { ...stats, name: 'Pip', mana: 4, skills: [{ id: 'gust', name: 'Gust', damage: 5, manaCost: 1 }],
+  playerConfig: { ...stats, name: 'Pip', mana: 4, skills: [{ id: 'gust', name: 'Gust', requiresSkill: 'Gust', damage: 5, manaCost: 1 }],
     limit_break: { name: 'Gale', damage: 10 } },
   enemies: { kite: { ...stats, hp: 2, name: 'Kite', ai: 'random',
     dialogue: { battle_start: ['Catch me!'] }, moves: [{ name: 'Dive', damage: 1 }] } },

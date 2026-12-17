@@ -66,4 +66,3 @@ export function walk(context: GameContext, seed: number, steps: number, roundTri
   }
   return { scenes, phases, steps };
 }
-

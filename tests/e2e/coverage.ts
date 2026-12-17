@@ -30,4 +30,3 @@ export async function covered(page: Page) {
   const black = await paint('black');
   return black.equals(await paint('white'));
 }
-
