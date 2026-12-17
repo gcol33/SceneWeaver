@@ -10,6 +10,48 @@ export class AudioManager {
   #track: string | null = null;
   #lastCue = 0;
   #blocked = false;
+  readonly #effects = new Set<HTMLAudioElement>();
+  #volume = 1;
+  #muted = false;
+  #jingle?: HTMLAudioElement;
+
+  level(volume: number, muted: boolean) {
+    this.#volume = volume;
+    this.#muted = muted;
+    this.#mix();
+  }
+
+  #mix() {
+    this.#music.muted = this.#muted;
+    this.#music.volume = this.#volume * (this.#effects.size ? 0.2 : 1);
+    for (const effect of this.#effects) {
+      effect.muted = this.#muted;
+      effect.volume = effect === this.#jingle ? 0.7 : this.#volume;
+    }
+  }
+
+  effect(file?: string, jingle = false) {
+    if (!file) return;
+    const sound = new Audio(this.#urlOf(file));
+    this.#effects.add(sound);
+    if (jingle) {
+      this.#music.pause();
+      this.#jingle = sound;
+    }
+    const finish = () => { this.#effects.delete(sound); this.#mix(); };
+    this.#mix();
+    sound.onended = sound.onerror = finish;
+    void sound.play().catch(finish);
+  }
+
+  resume() {
+    if (!this.#jingle) return;
+    this.#jingle.pause();
+    this.#effects.delete(this.#jingle);
+    this.#jingle = undefined;
+    this.#mix();
+    if (this.#track) this.#play();
+  }
 
   constructor(urlOf: (asset: string) => string) {
     this.#urlOf = urlOf;
@@ -41,14 +83,14 @@ export class AudioManager {
     }
     const serial = cue?.serial ?? 0;
     if (cue !== null && serial !== this.#lastCue && !silent) {
-      void new Audio(this.#urlOf(cue.file)).play().catch(() => undefined);
+      this.effect(cue.file);
     }
     this.#lastCue = serial;
   }
 
   /** Call on a player input: browsers refuse to start music before the first one. */
   unlock(): void {
-    if (this.#blocked) this.#play();
+    if (this.#blocked && this.#track && !this.#jingle) this.#play();
   }
 
   #play(): void {

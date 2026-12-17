@@ -70,6 +70,11 @@ function advance(state: GameState, context: GameContext): GameState {
 
 function tick(state: GameState, dtMs: number, context: GameContext): GameState {
   if (!(dtMs > 0)) return state;
+  if (context.story.player && state.run.phase === 'choices' && isSkipping(state)
+    && offeredChoices(state.run, sceneOf(context.story, state.run.scene)).length === 1) {
+    const idleMs = state.run.idleMs + dtMs;
+    return idleMs >= SKIP_ADVANCE_MS ? choose(state, 0, context) : { ...state, run: { ...state.run, idleMs } };
+  }
   if (state.run.pending) return context.modules.module(state.run.pending.module)?.tick?.(state, dtMs, context) ?? state;
   if (state.run.phase !== 'text') return state;
   const { run } = state;

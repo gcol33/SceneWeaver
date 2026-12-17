@@ -1,0 +1,151 @@
+import type { GameState } from '../game/state.ts';
+import type { GameAction } from '../game/reducer.ts';
+import type { Fight, Rules } from '../modules/battle/rules.ts';
+import type { GameViewOptions } from './game-view.ts';
+import { button, node } from './player-menu.ts';
+
+interface Prompt {
+  title: string;
+  body?: string;
+  duration?: number;
+  acquire?: boolean;
+  sound?: string;
+  choices?: Record<string, () => void>;
+}
+
+export function playerEvents(options: GameViewOptions, skip: (id: string) => void) {
+  const { audio, story, stage } = options;
+  const panel = node(document.body, 'div');
+  panel.className = 'sw-prompt';
+  panel.hidden = true;
+  const sounds = story.player?.sounds ?? {};
+  const wins = new Set<string>();
+  const queue: Prompt[] = [];
+  let elapsed = 0;
+  let paused = false;
+  let marker: HTMLElement | null = null;
+  let target = 50;
+  let timing: ((grade: number) => void) | null = null;
+  const show = () => {
+    elapsed = 0;
+    panel.replaceChildren();
+    const current = queue[0];
+    panel.hidden = !current;
+    stage.element.inert = !!current;
+    if (!current) return;
+    if (current.sound) audio.effect(sounds[current.sound], current.acquire);
+    const icon = current.body && story.player?.icons?.[current.body];
+    if (icon) node(panel, 'img').src = options.assetUrl(icon);
+    node(panel, 'strong', current.title);
+    if (current.body) node(panel, 'div', current.body);
+    if (current.acquire) node(panel, 'small', 'Click to continue');
+    if (current.choices) for (const [label, select] of Object.entries(current.choices)) {
+      button(panel, label, () => { pop(); select(); });
+    }
+  };
+  function pop() {
+    if (queue.shift()?.acquire) audio.resume();
+    show();
+  }
+  function push(event: Prompt) {
+    if (queue.push(event) === 1) show();
+  }
+  function reset() {
+    paused = false;
+    timing = marker = null;
+    queue.length = 0;
+    audio.resume();
+    show();
+  }
+  const position = () => 100 - Math.abs(100 - (elapsed / 2300 * 100) % 200);
+  function confirm() {
+    if (paused) return;
+    if (timing) {
+      const distance = Math.abs(position() - target);
+      const done = timing;
+      timing = marker = null;
+      pop();
+      done(distance <= 10 ? 2 : distance <= 25 ? 1 : distance <= 40 ? 0 : -1);
+    } else if (queue[0]?.acquire && elapsed >= 2000) pop();
+  }
+  panel.onclick = event => { if (!(event.target instanceof HTMLButtonElement)) confirm(); };
+  function tick(dt: number) {
+    if (!queue.length) return false;
+    if (paused) return true;
+    elapsed += dt;
+    if (marker) {
+      marker.style.left = position() + '%';
+      if (elapsed >= 4600) confirm();
+    } else if (elapsed >= (queue[0]?.duration ?? Infinity)) pop();
+    return true;
+  }
+  function changes(before: GameState, state: GameState, action: GameAction) {
+    const { run } = state;
+    const prev = before.run;
+    if (action.type === 'restart' && action.full) { wins.clear(); reset(); return; }
+    if (action.type === 'back') return;
+    const encounter = (id: string) => story.scenes[id]?.actions.find(a => a.type === 'start_battle' || a.type === 'start_quiz');
+    const module = prev.pending?.module;
+    const left = prev.scene !== run.scene;
+    if (module === 'quiz' || module === 'battle') {
+      const won = left && encounter(prev.scene)?.data.win_target === run.scene;
+      if (won) wins.add(prev.scene);
+      if (module === 'quiz') {
+        if (left) push({ title: won ? 'Quiz Complete!' : 'Quiz Failed', body: won ? 'All answers correct!' : action.type === 'tick' ? "Time's up!" : 'Wrong answer!', duration: 2000, sound: won ? 'victory' : 'failure' });
+        else if (action.type === 'module') push({ title: 'Correct!', duration: 600, sound: 'success' });
+      } else if (!left && action.type === 'module') {
+        const fight = run.modules.battle as Fight;
+        const old = prev.modules.battle as Fight;
+        if (fight.turn !== old.turn) {
+          const cue = action.input === 'defend' ? 'defend' : old.menu === 'item' ? 'item' :
+            fight.log[0].includes('missed') ? 'miss' : action.input === 'attack' ? 'attack' : 'skill';
+          if (fight.rolls[0]) audio.effect(sounds.dice);
+          audio.effect(sounds[cue]);
+          if (fight.outcome) audio.effect(sounds[fight.outcome === 'win' ? 'victory' : 'failure']);
+        }
+      }
+    }
+    const next = run.pending?.module;
+    if (next && next !== module && wins.has(run.scene)) {
+      const id = encounter(run.scene)?.data.win_target;
+      if (typeof id === 'string') push({ title: '', choices: {
+        [next === 'quiz' ? 'Skip Quiz' : 'Skip Battle']: () => skip(id),
+        [next === 'quiz' ? 'Try Again' : 'Fight!!']: () => {},
+      } });
+    }
+    if (prev.inventory === run.inventory) return;
+    for (const kind of ['keyItems', 'skills'] as const) {
+      for (const name of run.inventory[kind]) if (!prev.inventory[kind].includes(name))
+        push({ title: kind === 'skills' ? 'Skill Learned' : 'Key Item Obtained', body: name, acquire: true, sound: 'obtain' });
+    }
+    for (const [name, count] of Object.entries(run.inventory.consumables)) {
+      const gain = count - (prev.inventory.consumables[name] ?? 0);
+      if (gain > 0) push({ title: '+ ' + name + ' x' + gain, duration: 1500 });
+    }
+  }
+  return {
+    changes, reset, tick, confirm,
+    get active() { return queue.length > 0; },
+    pause() {
+      if (paused) { paused = false; pop(); return; }
+      paused = true;
+      queue.unshift({ title: 'PAUSED', body: 'Press P to resume' });
+      show();
+    },
+    timed(state: GameState, input: string, resolve: (grade: number) => void) {
+      const fight = state.run.modules.battle as Fight;
+      const rules = story.content as unknown as Rules;
+      const skill = rules.playerConfig.skills.find(s => s.id === input && !s.consumesItem);
+      if (!skill && input !== 'defend') return false;
+      target = 10 + (state.run.rngSeed % 81);
+      timing = resolve;
+      push({ title: skill ? skill.name : 'PARRY!', body: 'SPACE' });
+      const bar = node(panel, 'div');
+      bar.className = 'sw-timing';
+      bar.style.setProperty('--target', target + '%');
+      marker = node(bar, 'i');
+      marker.dataset.turn = String(fight.turn);
+      return true;
+    },
+  };
+}

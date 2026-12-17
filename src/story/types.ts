@@ -127,6 +127,8 @@ export interface PlayerOptions {
   readonly wakePrefix?: string;
   readonly theme?: string;
   readonly gate?: { password: string; messages: readonly string[] };
+  readonly icons?: Readonly<Record<string, string>>;
+  readonly allies?: Readonly<Record<string, string>>;
   readonly sounds?: Readonly<Record<string, string>>;
 }
 

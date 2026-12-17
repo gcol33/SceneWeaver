@@ -84,6 +84,7 @@ export class RuntimeRegistry {
 
 /** Everything the reducer reads besides the state and the action. All of it is fixed data. */
 export interface GameContext {
+  readonly combat?: { style: string; grade?: number; roll?: number; damage?: number; status?: boolean; terrain?: string };
   readonly story: Story;
   readonly modules: RuntimeRegistry;
   /** The laid-out pages of a story text block under the current theme and orientation. */

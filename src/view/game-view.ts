@@ -16,6 +16,8 @@ import { loadFonts } from '../theme/fonts.ts';
 import { markupContext, scaledRole, type TextRole, type Theme } from '../theme/theme.ts';
 import type { AudioManager } from './audio.ts';
 import { combat, inscription } from './combat.ts';
+import { playerMenu } from './player-menu.ts';
+import { playerEvents } from './events.ts';
 import { systemMenu } from './menu.ts';
 import { battleFrame, gameLayout, type BattleStyle, HUD_BUTTONS, type GameLayout, type HudButton } from './layout.ts';
 import { modulePanels } from './panels.ts';
@@ -70,6 +72,37 @@ export class GameView {
   #layout: GameLayout;
   #style: BattleStyle = 'dnd';
   #menuOpen = false;
+  #browser?: ReturnType<typeof playerMenu>;
+  #events?: ReturnType<typeof playerEvents>;
+  #mode = 'fixed';
+  #lines = 3;
+  #artMs = 0;
+  #zoom = false;
+  #hidden = false;
+  readonly modifiers: NonNullable<GameContext['combat']> = { style: 'dnd' };
+
+  getTextDisplayMode() { return this.#mode; }
+  getFixedLines() { return this.#lines; }
+  setFixedLines(n: number) {
+    if (!Number.isInteger(n) || n < 1 || n > 10) return;
+    this.#lines = n;
+    this.#relayout();
+  }
+  setTextDisplayMode(mode: string) {
+    if (mode !== 'fixed' && mode !== 'expanding') return;
+    this.#mode = mode;
+    this.#relayout();
+  }
+  setZoom(enabled: boolean) {
+    this.#zoom = enabled;
+    localStorage.setItem('zoom:' + this.#options.story.title, String(enabled));
+  }
+
+  visit(scene: string) {
+    const before = this.state;
+    this.load(this.sceneState(scene));
+    this.#events?.changes(before, this.state, { type: 'advance' });
+  }
   #context: GameContext;
   #state: GameState;
   #views!: Views;
@@ -90,6 +123,16 @@ export class GameView {
     this.#context = this.#createContext();
     this.#state = this.#initialState(seed, resume);
     this.#build();
+    if (options.story.player) {
+      this.#zoom = localStorage.getItem('zoom:' + options.story.title) === 'true';
+      this.#browser = playerMenu(this, options, () => this.#menu());
+      this.#events = playerEvents(options, id => {
+        const before = this.state;
+        this.load(enterScene(before, id, this.context));
+        this.saveTo(AUTOSAVE_SLOT);
+        this.#events?.changes(before, this.state, { type: 'advance' });
+      });
+    }
 
     options.stage.onLayoutChange(turned => {
       this.#layout = this.#measure();
@@ -100,12 +143,28 @@ export class GameView {
       }
     });
     options.clock.subscribe((dtMs, nowMs) => {
-      if (this.#menuOpen) return;
+      if (this.#menuOpen || this.#browser?.dialog.open || this.#events?.tick(dtMs)) return;
+      if (options.story.player) {
+        this.#artMs += dtMs;
+        const { background, sprites } = this.#views;
+        const fade = Math.min(1, this.#artMs / 400);
+        sprites.style.opacity = String(fade);
+        background.style.transform = this.#zoom ? 'scale(' + (1.05 - 0.05 * Math.cos(this.#artMs * Math.PI / 15000)) + ')' : '';
+        background.style.opacity = String(this.#state.run.presented ? Math.min(1, this.#artMs / 2500) : fade);
+      }
       this.#views.combat.tick(dtMs);
       this.#apply({ type: 'tick', dtMs });
       this.#views.story.setCursorLit(this.#model.awaitsAdvance && (this.#model.revealing || Math.floor(nowMs / CURSOR_BLINK_MS) % 2 === 0));
     });
-    options.stage.element.addEventListener('click', () => this.dispatch({ type: 'advance' }));
+    options.stage.element.addEventListener('click', e => {
+      if (this.#events && (this.#hidden || (e.target === options.stage.element && this.model.background &&
+        !this.model.background.endsWith('black.svg') && this.model.storyBoxVisible && !this.model.revealing))) {
+        this.#hidden = !this.#hidden;
+        options.stage.element.toggleAttribute('data-art', this.#hidden);
+        return;
+      }
+      this.dispatch({ type: 'advance' });
+    });
     window.addEventListener('keydown', (event) => this.#onKey(event));
   }
 
@@ -162,6 +221,7 @@ export class GameView {
 
   /** Replaces the state, e.g. with a loaded save. The block on screen starts from its first page. */
   load(state: GameState): void {
+    this.#events?.reset();
     this.#state = reduce(state, { type: 'relayout' }, this.#context);
     this.#render(true);
   }
@@ -189,6 +249,7 @@ export class GameView {
     await loadFonts(theme.fonts);
     if (request !== this.#themeRequests) return;
     this.#theme = theme;
+    if (this.#options.story.player) localStorage.setItem('theme:' + this.#options.story.title, themeId);
     this.#relayout();
   }
 
@@ -228,11 +289,14 @@ export class GameView {
   #createContext(): GameContext {
     const { story, measurer, coverage } = this.#options;
     const markup = markupContext(this.#theme, this.#theme.story, this.#theme.colors.text, coverage);
-    const box = slotTextBox(this.#layout.story);
+    const area = slotTextBox(this.#layout.story);
+    const count = this.#mode === 'fixed' ? this.#lines : 10;
+    const box = story.player ? { ...area, maxLines: Math.min(count, area.maxLines) } : area;
     const cache = new Map<string, readonly Page[]>();
     return {
       story,
       modules: this.#registry,
+      combat: this.modifiers,
       pages(source) {
         let pages = cache.get(source);
         if (pages === undefined) {
@@ -259,6 +323,17 @@ export class GameView {
       this.#options.saves.save(AUTOSAVE_SLOT, this.#state);
     }
     this.#render(false);
+    if (before !== this.state) this.#events?.changes(before, this.state, action);
+  }
+
+  #activate(action: GameAction) {
+    if (this.#events?.active) { this.#events.confirm(); return; }
+    if (action.type === 'module' && action.module === 'battle' && typeof action.input === 'string' &&
+      this.#events?.timed(this.state, action.input, grade => {
+        this.modifiers.grade = grade;
+        try { this.dispatch(action); } finally { this.modifiers.grade = undefined; }
+      })) return;
+    this.dispatch(action);
   }
 
   #label(text: string, role: TextRole, color: string, slot: TextSlot): Page {
@@ -322,6 +397,7 @@ export class GameView {
 
   setBattleStyle(style: BattleStyle) {
     this.#style = style;
+    this.modifiers.style = style;
     this.#layout = this.#measure();
     this.#build();
   }
@@ -345,7 +421,7 @@ export class GameView {
   #hudActions(): Record<HudButton, () => void> {
     const toggle = (key: 'auto' | 'skip'): void => this.dispatch({ type: 'set', settings: { [key]: !this.#state.settings[key] } });
     return {
-      menu: () => this.#menu(),
+      menu: () => this.#browser ? this.#browser.open() : this.#menu(),
       back: () => this.dispatch({ type: 'back' }),
       auto: () => toggle('auto'),
       skip: () => toggle('skip'),
@@ -431,6 +507,12 @@ export class GameView {
     const { layout } = this;
     const screenChanged = root.dataset.screen !== kind;
     if (screenChanged) root.dataset.screen = kind;
+    if (afterLoad || screenChanged || drawn.background !== model.background) {
+      this.#artMs = afterLoad ? 2500 : 0;
+      this.#hidden = false;
+      root.removeAttribute('data-art');
+    }
+    root.toggleAttribute('data-read', !!this.#events && run.blockWasRead);
     views.banner.set(opening ? titleLines(this.#options.story.title) : undefined);
     views.combat.show(model.screen, afterLoad || model.settings.skip || model.settings.speed === 'fast');
     const background = model.background ?? '';
@@ -465,7 +547,7 @@ export class GameView {
           const command = model.screen?.buttons[i];
           button.view.element.dataset.action = command?.input ?? '';
           button.setDisabled(command?.disabled === true);
-          button.show(this.#label(choice.label, this.#theme.ui, this.#theme.colors.text, slots[i] as TextSlot), () => this.dispatch(choice.action));
+          button.show(this.#label(choice.label, this.#theme.ui, this.#theme.colors.text, slots[i] as TextSlot), () => this.#activate(choice.action));
         }
       });
       drawn.choices = choices;
@@ -519,6 +601,22 @@ export class GameView {
 
   #onKey(event: KeyboardEvent): void {
     const target = event.target;
+    if (this.#browser?.dialog.open || (target instanceof Element && target.closest('.sw-dev'))) return;
+    if (this.#events && !this.#menuOpen) {
+      const battle = this.state.run.pending?.module === 'battle';
+      if (event.code === 'KeyP' && battle && !event.repeat) { this.#events.pause(); return; }
+      if (this.#events.active) {
+        if (event.code === 'Space' || event.code === 'Enter') { event.preventDefault(); this.#events.confirm(); }
+        return;
+      }
+      const keys: Record<string, string> = { KeyA: 'attack', KeyS: 'skill', KeyD: 'defend', KeyI: 'item', KeyF: 'flee' };
+      if (battle && keys[event.code]) {
+        const index = this.model.screen?.buttons.findIndex(b => b.input === keys[event.code] && !b.disabled);
+        const choice = this.model.choices[index ?? -1];
+        if (choice) this.#activate(choice.action);
+        return;
+      }
+    }
     if (event.key === 'Escape') {
       this.#menu();
       return;
@@ -531,8 +629,8 @@ export class GameView {
       this.dispatch({ type: 'back' });
     } else if (/^[1-9]$/.test(event.key)) {
       const choice = this.#model.choices[Number(event.key) - 1];
-      if (choice === undefined) return;
-      this.dispatch(choice.action);
+      if (choice === undefined || this.model.screen?.buttons[Number(event.key) - 1]?.disabled) return;
+      this.#activate(choice.action);
     } else {
       return;
     }
