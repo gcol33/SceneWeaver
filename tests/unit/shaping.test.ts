@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { readFontFile } from '../../src/font/font-file.ts';
 import { FontBook } from '../../src/text/measure.ts';
-import { BASE } from './helpers.ts';
+import { layoutFixedText } from '../../src/text/index.ts';
+import { BASE, CONTEXT } from './helpers.ts';
 
 function shape(family: string, text: string) {
   const book = new FontBook();
@@ -23,6 +24,15 @@ it('forms real ligatures and retains the original label', () => {
   expect(office.map(c => c.char)).toEqual(['o', 'f', 'fi', 'c', 'e']);
   expect(office[2]?.ink).toHaveLength(1);
   expect(office[2]?.ink[0]?.path).not.toEqual(office[1]?.ink[0]?.path);
+});
+
+it('preserves a hold inside a potential ligature', () => {
+  const book = new FontBook();
+  const url = 'public/fonts/PressStart2P-Regular.ttf';
+  book.add({ ...BASE, url }, readFontFile(readFileSync(url)));
+  const page = layoutFixedText('f{w}i', CONTEXT, { width: 100, maxLines: 1, lineHeight: 20, align: 'start' }, book.measurer);
+  expect(page.glyphCount).toBe(2);
+  expect(page.timeline.holds).toEqual([{ index: 1, atMs: 20 }]);
 });
 
 it('realizes GPOS pair adjustments and unkerned total advances independently', () => {

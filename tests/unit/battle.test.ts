@@ -3,6 +3,7 @@ import { reduce } from '../../src/game/reducer.ts';
 import { deserializeState, serializeState } from '../../src/game/save.ts';
 import { blankRun, EMPTY_INVENTORY, type GameState } from '../../src/game/state.ts';
 import { actions, attackResult, applyStatus, restore, start, turn, type Encounter, type Fight, type Rules } from '../../src/modules/battle/rules.ts';
+import { viewModel } from '../../src/view/view-model.ts';
 import { context, press, story, visit } from '../support/modules.ts';
 
 const rules = story.content as unknown as Rules;
@@ -12,6 +13,40 @@ const encounter = (enemy_id: string): Encounter => ({
 });
 
 describe('Andi battle rules', () => {
+  it('pairs each attack roll with its log and selects speech without advancing the combat seed', () => {
+    const state = visit('AGNES_battle');
+    const foe = rules.enemies.agnes_hr as Rules['enemies'][string];
+    const guard = press(state, 'defend');
+    expect(foe.dialogue.attack_player_defended).toContain(fight(guard).taunt);
+    expect(fight(guard).rolls[0]).toBeNull();
+    const attack = press(state, 'attack');
+    const result = fight(attack);
+    expect(result.rolls).toEqual([13, 20]);
+    result.rolls.forEach((face, i) => expect(result.log[i]).toContain('[' + face + '+'));
+    expect(foe.dialogue.attack_got_hit).toContain(result.taunt);
+    const alternate = structuredClone(rules);
+    const other = alternate.enemies.agnes_hr as Rules['enemies'][string];
+    other.dialogue.attack_got_hit = ['Different words'];
+    const replay = turn(fight(state), 'attack', alternate, encounter('agnes_hr'), state.run);
+    expect(replay.slice.taunt).toBe('Different words');
+    expect(replay.run.rngSeed).toBe(attack.run.rngSeed);
+    expect(replay.slice.rolls).toEqual(result.rolls);
+  });
+
+  it('keeps the most recent available phase cue through a silent phase', () => {
+    const state = visit('STEFAN_battle');
+    const final = structuredClone(state);
+    fight(final).phase = 2;
+    expect(viewModel(final, context).music).toBe('assets/music/BOSS_TIME.mp3');
+    const content = structuredClone(rules);
+    const intense = content.enemies.stefan?.phases?.[1];
+    if (!intense) throw new Error('Missing phase');
+    intense.music = 'assets/music/fight.mp3';
+    const withMusic = { ...context, story: { ...story, content: { ...content } } };
+    expect(viewModel(state, withMusic).music).toBe('assets/music/BOSS_TIME.mp3');
+    expect(viewModel(final, withMusic).music).toBe(intense.music);
+  });
+
   it('initializes the player and applies coffee to the encounter only', () => {
     const regular = fight(visit('AGNES_battle'));
     expect(regular).toMatchObject({
