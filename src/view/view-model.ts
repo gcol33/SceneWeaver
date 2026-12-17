@@ -63,7 +63,7 @@ export function viewModel(state: GameState, context: GameContext): ViewModel {
   }
 
   return {
-    background: scene.background,
+    background: screen?.background ?? scene.background,
     sprites: scene.sprites,
     music: scene.music ?? context.story.defaultMusic,
     page,

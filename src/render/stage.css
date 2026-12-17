@@ -107,8 +107,3 @@ body {
   background: center / contain no-repeat;
   pointer-events: none;
 }
-
-.sw-slot[aria-disabled='true'] {
-  cursor: default;
-  opacity: 0.75;
-}

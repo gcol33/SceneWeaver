@@ -116,6 +116,10 @@ export class GameView {
     return this.#layout;
   }
 
+  get logPages(): readonly Page[] {
+    return this.#views.log.map(view => view.page);
+  }
+
   get context(): GameContext {
     return this.#context;
   }

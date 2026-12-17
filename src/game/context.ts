@@ -26,6 +26,7 @@ export interface ModuleScreen {
   log: [string, string];
   buttons: { label: string; input: string; disabled?: boolean }[];
   cards?: string[];
+  background?: string;
 }
 
 /** The playing half of a module: what its scene actions do and the state it keeps. */

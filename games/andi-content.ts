@@ -66,6 +66,13 @@ export function andiContent(root: string): GameContent {
     label(name);
     memory.text.forEach(line => label(line));
   }
-  for (const skill of (values.playerConfig as { skills: { name: string }[] }).skills) label(skill.name, 'control');
+  for (const enemy of Object.values(values.enemies as Record<string, { phases?: { sprite: string }[] }>)) {
+    for (const phase of enemy.phases?.slice(1) ?? []) assets.push('assets/char/' + phase.sprite);
+  }
+  const { skills } = values.playerConfig as { skills: { id: string; name: string; consumesItem?: boolean }[] };
+  for (const skill of skills) {
+    if (skill.id === 'coal_dust') skill.consumesItem = true;
+    label(skill.name, 'control');
+  }
   return { values, texts, assets };
 }

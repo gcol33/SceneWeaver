@@ -23,6 +23,11 @@ export class TextSlotView {
   /** Caret position for each visible count, 0 to glyphCount. */
   #carets: Caret[] = [];
   #count = 0;
+  #page: Page = { lines: [], glyphCount: 0, timeline: { revealAt: [], holds: [] } };
+
+  get page(): Page {
+    return this.#page;
+  }
 
   constructor(parent: HTMLElement, slot: TextSlot, options: { name: string; cursor: boolean }) {
     const box = slotTextBox(slot);
@@ -61,6 +66,7 @@ export class TextSlotView {
 
   /** Replaces the slot's content with a page, all of it hidden. */
   show(page: Page): void {
+    this.#page = page;
     for (const line of this.#text.querySelectorAll('.sw-line')) line.remove();
     this.#glyphElements = [];
     this.#carets = [];

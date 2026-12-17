@@ -4,6 +4,7 @@ import { checkGlyphs } from '../check/text-check.ts';
 import { createFontCoverage, type FontCoverageData } from '../font/coverage.ts';
 import { FontFileError, readFontFile } from '../font/font-file.ts';
 import { MODULE_SCHEMAS } from '../modules/schemas.ts';
+import type { Story } from '../story/types.ts';
 import type { FontCoverage } from '../text/index.ts';
 import type { Theme } from '../theme/theme.ts';
 import { CHECKED_SLOTS, CHOICE_SLOT_COUNT } from '../view/layout.ts';
@@ -19,6 +20,7 @@ export interface GameContent {
 }
 
 export interface Game {
+  readonly adapt?: (story: Story) => Story;
   readonly content?: (root: string) => GameContent;
   /** Absolute path of the game's folder. */
   readonly root: string;
@@ -78,5 +80,5 @@ export function buildGame(game: Game, themes: readonly Theme[], publicDir: strin
   const glyphProblems: Diagnostic[] = checkGlyphs(texts, themes, coverageOf(themes, fontCoverage));
   const diagnostics = [...compiled.diagnostics, ...glyphProblems];
   const failed = diagnostics.some((diagnostic) => diagnostic.severity === 'error');
-  return { story: failed || !compiled.story ? null : { ...compiled.story, content: content?.values }, diagnostics, texts, assets, fontCoverage };
+  return { story: failed || !compiled.story ? null : { ...(game.adapt ? game.adapt(compiled.story) : compiled.story), content: content?.values }, diagnostics, texts, assets, fontCoverage };
 }

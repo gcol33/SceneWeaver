@@ -41,6 +41,7 @@ describe('viewModel', () => {
       endingTitle: null,
       caption: null,
       notice: null,
+      screen: null,
       canGoBack: false,
       settings: { speed: 'normal', auto: false, skip: false },
     });
