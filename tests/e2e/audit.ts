@@ -1,9 +1,21 @@
 /** What the in-page audit is asked to play. */
 export interface AuditRequest {
-  /** `blocks`: every text block of the fixture. `texts`: the given markup sources. */
-  readonly texts: readonly string[] | 'blocks';
+  /**
+   * `story`: every text block of the story, each from its first page.
+   * `path`: a new game played by taking these choices in order, auditing each
+   * page on the way. A list of strings: these markup sources.
+   */
+  readonly what: 'story' | { readonly path: readonly number[] } | readonly string[];
   /** Clock step per frame in milliseconds. */
   readonly frameMs: number;
+  /**
+   * Per theme id, the largest accepted distance, in stage pixels, between a
+   * glyph and its place in the word as the browser shapes it. Null: the
+   * distance is not measured.
+   */
+  readonly shapingTolerance: Readonly<Record<string, number>> | null;
+  /** Pages (by key) that a path does not audit again. */
+  readonly skipPages?: readonly string[];
 }
 
 export interface AuditReport {
@@ -14,7 +26,17 @@ export interface AuditReport {
   /** Glyph rectangles read and compared, summed over all frames. */
   readonly rectChecks: number;
   readonly failures: string[];
+  /** Words compared with the browser's own shaped text. */
+  readonly words: number;
+  /** Largest distance, in stage pixels, between a glyph and its place in the browser's shaped word. */
+  readonly maxShapingDistance: number;
   readonly truncated: boolean;
+  /** Keys of the pages a path audited. */
+  readonly auditedPages: string[];
+  /** Scenes that were on screen along a path, in order. */
+  readonly scenes: string[];
+  /** Where a path ended. */
+  readonly end: { readonly scene: string; readonly phase: string; readonly pendingModule: string | null } | null;
 }
 
 /**
@@ -26,6 +48,8 @@ export interface AuditReport {
  * - a glyph's rectangle is not where the engine computed it, or its line is
  *   not the engine's line;
  * - a glyph lies outside the text area of its slot;
+ * - a glyph is not where the browser puts it when it shapes the glyph's word
+ *   as one piece of text in the same font, without ligatures;
  * - any glyph rectangle, the slot or its text area changes between frames;
  * - the lines on the first frame differ from the lines on the last;
  * - the visible glyphs are not exactly the first `reveal.count` ones, or that
@@ -35,22 +59,26 @@ export interface AuditReport {
  */
 export function auditInPage(request: AuditRequest): AuditReport {
   const handle = window.sceneweaver;
-  if (handle === undefined) throw new Error('Demo is not running');
-  const { clock, stage, demo } = handle;
+  if (handle === undefined) throw new Error('The game is not running');
+  const { clock, stage, game } = handle;
   clock.pause();
 
   const MAX_FAILURES = 25;
-  /** Screen pixels. Blink places boxes on a 1/64 px grid before the stage transform. */
+  /** Screen pixels. Browsers place boxes on a grid of 1/64 or 1/60 px before the stage transform. */
   const TOLERANCE = 0.05;
   const SETTLE_FRAMES = 3;
 
   const failures: string[] = [];
+  const auditedPages: string[] = [];
+  const scenes: string[] = [];
   let truncated = false;
   let blocks = 0;
   let pages = 0;
   let frames = 0;
   let glyphs = 0;
   let rectChecks = 0;
+  let words = 0;
+  let maxShapingDistance = 0;
 
   const fail = (where: string, message: string): void => {
     if (failures.length < MAX_FAILURES) failures.push(`${where}: ${message}`);
@@ -70,6 +98,8 @@ export function auditInPage(request: AuditRequest): AuditReport {
   const sameRect = (a: readonly number[], b: readonly number[]): boolean =>
     a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
   const near = (a: number, b: number): boolean => Math.abs(a - b) <= TOLERANCE;
+  const revealOf = (): { count: number; held: boolean } => game.state.run.reveal;
+  const advance = (): void => game.dispatch({ type: 'advance' });
 
   /** Line number of each glyph, from the tops the browser reports. */
   const linesFromTops = (rects: Float64Array, count: number): number[] => {
@@ -87,10 +117,49 @@ export function auditInPage(request: AuditRequest): AuditReport {
     return lines;
   };
 
+  const shaped = document.createElement('span');
+  shaped.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:pre;';
+  document.body.append(shaped);
+  const shapedRange = document.createRange();
+
+  /**
+   * Compares a word (glyphs of one style, adjacent on one line) with the
+   * same word shaped by the browser as one text node.
+   */
+  const checkWord = (where: string, word: readonly { readonly char: string; readonly x: number }[], font: string): void => {
+    const tolerance = request.shapingTolerance?.[game.themeId];
+    if (word.length < 2 || tolerance === undefined) return;
+    words++;
+    shaped.style.font = font;
+    // The font shorthand resets the variants, so this is set after it.
+    shaped.style.fontVariantLigatures = 'none';
+    shaped.textContent = word.map((glyph) => glyph.char).join('');
+    const node = shaped.firstChild as Text;
+    const origin = word[0] as (typeof word)[number];
+    let offset = 0;
+    let nativeOrigin = 0;
+    word.forEach((glyph, i) => {
+      shapedRange.setStart(node, offset);
+      shapedRange.setEnd(node, offset + glyph.char.length);
+      offset += glyph.char.length;
+      const rect = shapedRange.getBoundingClientRect();
+      // A glyph kerned by more than its own advance ends left of where it starts.
+      const next = word[i + 1];
+      const left = next !== undefined && next.x < glyph.x ? rect.right : rect.left;
+      if (i === 0) nativeOrigin = left;
+      const distance = Math.abs(left - nativeOrigin - (glyph.x - origin.x));
+      maxShapingDistance = Math.max(maxShapingDistance, distance);
+      if (distance > tolerance) {
+        fail(where, `"${glyph.char}" in "${shaped.textContent}": the engine puts it ${glyph.x - origin.x} after the word start, the browser's shaped word ${left - nativeOrigin}`);
+      }
+    });
+  };
+
+  /** Audits the story page on screen from its first frame to its full reveal. */
   const auditPage = (where: string): void => {
-    const page = demo.pages[demo.position.page];
-    if (page === undefined) throw new Error(`${where}: no page`);
-    const slot = demo.slots.story;
+    const page = game.model.page;
+    if (page === null) throw new Error(`${where}: no page`);
+    const slot = game.layout.story;
     const { scale, offsetX, offsetY } = stage.fit;
     const lineHeight = (slot.height - 2 * slot.paddingY) / slot.lines;
     const elements = [...textElement.querySelectorAll<HTMLElement>('.sw-glyph')];
@@ -138,6 +207,19 @@ export function auditInPage(request: AuditRequest): AuditReport {
         fail(where, `${name}: rect (${left}, ${top}, ${width}, ${height}) leaves text area (${textRect.join(', ')})`);
       }
     }
+    for (const line of page.lines) {
+      let word: (typeof line.glyphs)[number][] = [];
+      for (const glyph of line.glyphs) {
+        const before = word.at(-1);
+        if (before !== undefined && (glyph.char.trim() === '' || glyph.style !== before.style)) {
+          checkWord(where, word, (elements[before.revealIndex] as HTMLElement).style.font);
+          word = [];
+        }
+        if (glyph.char.trim() !== '') word.push(glyph);
+      }
+      const last = word.at(-1);
+      if (last !== undefined) checkWord(where, word, (elements[last.revealIndex] as HTMLElement).style.font);
+    }
     // Blank lines hold no glyph, so engine rows are compared by rank.
     const rows = [...new Set(expected.map((entry) => entry.row))];
     const engineLines = expected.map((entry) => rows.indexOf(entry.row));
@@ -148,7 +230,7 @@ export function auditInPage(request: AuditRequest): AuditReport {
     const moved = new Set<number>();
     const checkFrame = (frame: number): void => {
       frames++;
-      const revealed = demo.reveal.count;
+      const revealed = revealOf().count;
       for (let i = 0; i < count; i++) {
         const element = elements[i] as HTMLElement;
         const rect = element.getBoundingClientRect();
@@ -174,20 +256,20 @@ export function auditInPage(request: AuditRequest): AuditReport {
     };
 
     checkFrame(0);
-    if (demo.reveal.count !== 0) fail(where, `first frame already shows ${demo.reveal.count} glyphs`);
+    if (revealOf().count !== 0) fail(where, `first frame already shows ${revealOf().count} glyphs`);
 
     let frame = 0;
     let previousCount = 0;
     const frameLimit = count * 4 + 600;
-    while (demo.reveal.count < count && frame < frameLimit) {
+    while (revealOf().count < count && frame < frameLimit) {
       clock.step(request.frameMs);
       frame++;
-      if (demo.reveal.held) demo.advance();
-      if (demo.reveal.count < previousCount) fail(where, `frame ${frame}: reveal went back to ${demo.reveal.count}`);
-      previousCount = demo.reveal.count;
+      if (revealOf().held) advance();
+      if (revealOf().count < previousCount) fail(where, `frame ${frame}: reveal went back to ${revealOf().count}`);
+      previousCount = revealOf().count;
       checkFrame(frame);
     }
-    if (demo.reveal.count < count) fail(where, `reveal did not finish within ${frameLimit} frames`);
+    if (revealOf().count < count) fail(where, `reveal did not finish within ${frameLimit} frames`);
     for (let settle = 0; settle < SETTLE_FRAMES; settle++) {
       clock.step(request.frameMs * 20);
       frame++;
@@ -201,32 +283,72 @@ export function auditInPage(request: AuditRequest): AuditReport {
     }
   };
 
-  const auditShownText = (where: string): void => {
+  /** Shows text blocks as a visit of a scene and audits every page of one of them. */
+  const auditBlock = (sceneId: string, sources: readonly string[], block: number, where: string): void => {
+    game.load(game.previewState(sceneId, sources, block));
     blocks++;
-    const pageCount = demo.pages.length;
+    const pageCount = game.context.pages(sources[block] as string).length;
     for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
-      if (demo.position.page !== pageIndex) {
-        fail(where, `expected page ${pageIndex}, demo shows ${demo.position.page}`);
+      if (game.state.run.page !== pageIndex) {
+        fail(where, `expected page ${pageIndex}, the game shows ${game.state.run.page}`);
         return;
       }
       auditPage(`${where} page ${pageIndex + 1}/${pageCount}`);
-      if (pageIndex + 1 < pageCount) demo.advance();
+      if (pageIndex + 1 < pageCount) advance();
     }
   };
 
-  if (request.texts === 'blocks') {
-    demo.blockCounts.forEach((blockCount, scene) => {
-      for (let block = 0; block < blockCount; block++) {
-        demo.showBlock(scene, block);
-        auditShownText(`scene ${scene} block ${block}`);
+  /** Reads the text on screen to its end: audits each page not seen before, then moves on. */
+  const readText = (skip: Set<string>): void => {
+    const STEP_LIMIT = 10_000;
+    for (let step = 0; step < STEP_LIMIT && game.state.run.phase === 'text'; step++) {
+      const key = `${stage.orientation}|${game.model.pageKey}`;
+      if (!skip.has(key) && revealOf().count === 0) {
+        skip.add(key);
+        auditedPages.push(key);
+        const { scene, block, page } = game.state.run;
+        auditPage(`scene ${scene} block ${block} page ${page}`);
       }
-    });
+      const sceneBefore = game.state.run.scene;
+      advance();
+      if (game.state.run.scene !== sceneBefore) scenes.push(game.state.run.scene);
+    }
+    if (game.state.run.phase === 'text') throw new Error(`Text of scene ${game.state.run.scene} did not end`);
+  };
+
+  let end: AuditReport['end'] = null;
+  const { story } = game.context;
+  if (request.what === 'story') {
+    for (const scene of Object.values(story.scenes)) {
+      scene.variants.forEach((variant, v) => {
+        variant.forEach((_, block) => auditBlock(scene.id, variant, block, `scene ${scene.id} variant ${v} block ${block}`));
+      });
+      scene.flavors.forEach((flavor, i) => auditBlock(scene.id, [flavor.text], 0, `scene ${scene.id} flavour ${i}`));
+    }
+  } else if (Array.isArray(request.what)) {
+    (request.what as readonly string[]).forEach((source, i) => auditBlock(story.start, [source], 0, `text ${i}`));
   } else {
-    request.texts.forEach((source, i) => {
-      demo.showText(source);
-      auditShownText(`text ${i}`);
-    });
+    const skip = new Set(request.skipPages ?? []);
+    // The clock ran between page load and now; show the first block from its start again.
+    game.load(game.state);
+    const visit = (): void => {
+      scenes.push(game.state.run.scene);
+      readText(skip);
+    };
+    visit();
+    for (const index of (request.what as { path: readonly number[] }).path) {
+      const button = stage.element.querySelector<HTMLElement>(`[data-slot="choice-${index}"]`);
+      if (button === null || button.dataset.shown !== 'true') {
+        fail(`scene ${game.state.run.scene}`, `choice ${index} is not on offer in phase ${game.state.run.phase}`);
+        break;
+      }
+      button.click();
+      visit();
+    }
+    const { scene, phase, pending } = game.state.run;
+    end = { scene, phase, pendingModule: pending?.module ?? null };
   }
 
-  return { blocks, pages, frames, glyphs, rectChecks, failures, truncated };
+  shaped.remove();
+  return { blocks, pages, frames, glyphs, rectChecks, failures, words, maxShapingDistance, truncated, auditedPages, scenes, end };
 }

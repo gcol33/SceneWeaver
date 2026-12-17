@@ -1,5 +1,5 @@
 /**
- * Records the same text block in the old Andi game and in the SceneWeaver demo.
+ * Records the same text block in the old Andi game and in SceneWeaver.
  *
  * In the old game the typewriter rewrites the paragraph on every character, so
  * a word that starts at the end of a line moves to the next line once it has
@@ -71,17 +71,19 @@ await record(browser, 'old-andi-word-jump', async (page) => {
 });
 
 await record(browser, 'new-sceneweaver-same-block', async (page) => {
-  await page.goto(`${newDemo.url}/?theme=70s&scene=${sceneId}&block=0`);
+  await page.goto(`${newDemo.url}/?theme=70s&fresh=1`);
   await page.waitForFunction(() => window.sceneweaver !== undefined);
-  const pageCount = await page.evaluate(() => window.sceneweaver?.demo.pages.length ?? 0);
+  const pageCount = await page.evaluate((scene) => {
+    const { game } = window.sceneweaver as NonNullable<typeof window.sceneweaver>;
+    const blocks = game.context.story.scenes[scene]?.variants[0] ?? [];
+    game.load(game.previewState(scene, blocks, 0));
+    return game.context.pages(blocks[0] as string).length;
+  }, sceneId);
   for (let index = 0; index < pageCount; index++) {
-    await page.waitForFunction(() => {
-      const demo = window.sceneweaver?.demo;
-      return demo !== undefined && demo.reveal.count === demo.pages[demo.position.page]?.glyphCount;
-    });
+    await page.waitForFunction(() => window.sceneweaver?.game.model.revealing === false);
     if (index + 1 < pageCount) {
       await page.waitForTimeout(TAIL_MS);
-      await page.evaluate(() => window.sceneweaver?.demo.advance());
+      await page.evaluate(() => window.sceneweaver?.game.dispatch({ type: 'advance' }));
     }
   }
 });
