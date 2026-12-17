@@ -81,6 +81,11 @@ export class Demo {
     return this.#themes.map((theme) => theme.id);
   }
 
+  /** Ids of the scenes that have text, in play order. */
+  get sceneIds(): string[] {
+    return this.#scenes.map((scene) => scene.id);
+  }
+
   /** Number of text blocks of each scene that has any. */
   get blockCounts(): number[] {
     return this.#scenes.map((scene) => scene.blocks.length);

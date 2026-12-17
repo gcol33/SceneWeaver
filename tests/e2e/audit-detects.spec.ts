@@ -22,6 +22,8 @@ async function auditWithSabotage(page: Page, sabotage: () => void): Promise<stri
   await page.evaluate(`window.__sabotage = ${sabotage.toString()}`);
   await page.evaluate(() => {
     let steps = 0;
+    // Paused first, so only the audit's own steps are counted.
+    window.sceneweaver?.clock.pause();
     window.sceneweaver?.clock.subscribe(() => {
       if (++steps === 10) (window as unknown as { __sabotage: () => void }).__sabotage();
     });

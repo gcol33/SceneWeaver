@@ -19,8 +19,15 @@ async function main(): Promise<void> {
 
   const clock = new Clock();
   const stage = new Stage(host);
-  const initialTheme = new URLSearchParams(location.search).get('theme') ?? (THEMES[0]?.id as string);
+  const params = new URLSearchParams(location.search);
+  const initialTheme = params.get('theme') ?? (THEMES[0]?.id as string);
   const demo = await Demo.start(stage, clock, createCanvasMeasurer(), fixture.scenes, THEMES, initialTheme);
+  const sceneId = params.get('scene');
+  if (sceneId !== null) {
+    const sceneIndex = demo.sceneIds.indexOf(sceneId);
+    if (sceneIndex === -1) throw new Error(`Unknown scene "${sceneId}"`);
+    demo.showBlock(sceneIndex, Number(params.get('block') ?? 0));
+  }
   driveWithAnimationFrames(clock);
   window.sceneweaver = { clock, stage, demo };
 }
