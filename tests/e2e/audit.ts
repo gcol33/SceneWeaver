@@ -95,7 +95,12 @@ export function auditInPage(request: AuditRequest): AuditReport {
       const marker = panel.querySelector<HTMLElement>('.sw-timing i');
       if (marker) {
         const target = Number(marker.dataset.target);
-        clock.step((target > 50 ? target - 32 : target + 32) * 23);
+        const zone = Number(marker.dataset.zone);
+        for (let frame = 0; frame < 250; frame++) {
+          clock.step(10);
+          const distance = Math.abs(parseFloat(marker.style.left) - target) / zone;
+          if (frame >= 30 && distance > 25 && distance < 40) break;
+        }
         panel.click();
       } else if (panel.querySelector('button')) {
         panel.querySelectorAll('button')[1]?.click();

@@ -88,7 +88,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
       hero: rules.playerConfig.name + '  ' + player.hp + '/' + player.max + ' HP' + (pokemon || expedition ? '' : '   ' + mana + ' MP'),
       foe: (phase?.name ?? foe.name) + '  ' + enemy.hp + '/' + enemy.max + ' HP',
       health: [player.hp / player.max, enemy.hp / enemy.max] as [number, number],
-      mana: mana / rules.playerConfig.mana, stagger: enemy.stagger / foe.stagger_threshold,
+      mana: expedition ? fight.ap / 6 : pokemon ? 0 : mana / rules.playerConfig.mana, stagger: enemy.stagger / foe.stagger_threshold,
     };
     const buttons = controls(fight, menu, entries);
     if (outcome) {

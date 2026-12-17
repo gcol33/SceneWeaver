@@ -79,6 +79,7 @@ export function combat(root: HTMLElement, layout: GameLayout, label: Label, asse
       const b = screen?.battle;
       if (!b && !previous) return;
       status.textContent = b?.status ?? '';
+      if (b) status.title = b.status ?? '';
       ally.textContent = b?.allyName ?? '';
       ally.style.backgroundImage = b?.ally ? 'url("' + assetUrl(b.ally) + '")' : '';
       hero.set(b?.hero);

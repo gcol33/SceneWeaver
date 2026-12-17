@@ -1,3 +1,4 @@
+import { COUNTDOWN, gradeAt, markerPosition, RESULT_DELAY, START_DELAY, timingMessage, ZONES } from '../modules/battle/timing.ts';
 import type { GameState } from '../game/state.ts';
 import type { GameAction } from '../game/reducer.ts';
 import type { Fight, Rules } from '../modules/battle/rules.ts';
@@ -26,6 +27,8 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
   let pausePanel: HTMLElement | null = null;
   let marker: HTMLElement | null = null;
   let target = 50;
+  let zone = 1;
+  let countdown: HTMLElement | null = null;
   let timing: ((grade: number) => void) | null = null;
   const show = () => {
     elapsed = 0;
@@ -63,15 +66,16 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
     audio.resume();
     show();
   }
-  const position = () => 100 - Math.abs(100 - (elapsed / 2300 * 100) % 200);
   function confirm() {
     if (paused) return;
     if (timing) {
-      const distance = Math.abs(position() - target);
+      if (elapsed < START_DELAY) return;
+      const grade = gradeAt(elapsed, target, zone);
       const done = timing;
       timing = marker = null;
       pop();
-      done(distance <= 10 ? 2 : distance <= 25 ? 1 : distance <= 40 ? 0 : -1);
+      done(grade);
+      push({ title: timingMessage(grade, zone < 1), duration: RESULT_DELAY });
     } else if (queue[0]?.acquire && elapsed >= 2000) pop();
   }
   panel.onclick = event => { if (!(event.target instanceof HTMLButtonElement)) confirm(); };
@@ -80,8 +84,9 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
     if (!queue.length) return false;
     elapsed += dt;
     if (marker) {
-      marker.style.left = position() + '%';
-      if (elapsed >= 4600) confirm();
+      marker.style.left = markerPosition(elapsed) + '%';
+      if (countdown) countdown.textContent = String(Math.ceil((COUNTDOWN - Math.max(0, elapsed - START_DELAY)) / 1000));
+      if (elapsed >= COUNTDOWN + START_DELAY) confirm();
     } else if (elapsed >= (queue[0]?.duration ?? Infinity)) pop();
     return true;
   }
@@ -180,12 +185,16 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
       if (!skill && input !== 'defend') return false;
       target = 10 + (state.run.rngSeed % 81);
       timing = resolve;
-      push({ title: skill ? skill.name : 'PARRY!', body: 'SPACE' });
+      zone = skill ? 1 : 0.7;
+      push({ title: skill ? skill.name.toUpperCase() + '!' : 'DEFEND!', body: 'SPACE' });
+      countdown = node(panel, 'output', String(COUNTDOWN / 1000));
       const bar = node(panel, 'div');
       bar.className = 'sw-timing';
       bar.style.setProperty('--target', target + '%');
+      for (const [name, width] of Object.entries(ZONES)) bar.style.setProperty('--' + name, width * zone + '%');
       marker = node(bar, 'i');
       marker.dataset.target = String(target);
+      marker.dataset.zone = String(zone);
       return true;
     },
   };

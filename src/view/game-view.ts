@@ -98,6 +98,7 @@ export class GameView {
   }
   setZoom(enabled: boolean) {
     this.#zoom = enabled;
+    if (!enabled) this.#views.background.style.transform = '';
     localStorage.setItem('zoom:' + this.#options.story.title, String(enabled));
   }
 
@@ -158,9 +159,10 @@ export class GameView {
         this.#artMs += dtMs;
         const { background, sprites } = this.#views;
         const fade = Math.min(1, this.#artMs / 400);
-        sprites.style.opacity = String(fade);
-        background.style.transform = this.#zoom ? 'scale(' + (1.05 - 0.05 * Math.cos(this.#artMs * Math.PI / 15000)) + ')' : '';
-        background.style.setProperty('--sw-fade', String(this.#state.run.presented ? Math.min(1, this.#artMs / 2500) : fade));
+        if (this.#artMs - dtMs <= 400) sprites.style.opacity = String(fade);
+        if (this.#zoom) background.style.transform = 'scale(' + (1.05 - 0.05 * Math.cos(this.#artMs * Math.PI / 15000)) + ')';
+        const duration = this.#state.run.presented ? 2500 : 400;
+        if (this.#artMs - dtMs <= duration) background.style.setProperty('--sw-fade', String(Math.min(1, this.#artMs / duration)));
       }
       this.#views.combat.tick(dtMs);
       this.#apply({ type: 'tick', dtMs });
@@ -233,6 +235,7 @@ export class GameView {
   dispatch(action: GameAction): void {
     this.#options.stage.element.removeAttribute('data-intro');
     this.#options.stage.element.removeAttribute('data-result');
+    this.#resultMs = 0;
     this.#views.combat.finish();
     this.#views.hud.save.setPressed(false);
     this.#options.audio.unlock();
