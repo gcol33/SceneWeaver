@@ -10,8 +10,8 @@ import {
   type FontCoverage,
   type Measurer,
 } from '../text/index.ts';
-import { markupContext, type Theme } from '../theme/theme.ts';
-import { CHECKED_SLOTS, GAME_LAYOUT } from '../view/layout.ts';
+import { markupContext, scaledRole, type Theme } from '../theme/theme.ts';
+import { CHECKED_SLOTS, GAME_LAYOUT, LAYOUTS } from '../view/layout.ts';
 
 function describe(text: StoryText): string {
   return text.scene === null ? text.what : `scene "${text.scene}", ${text.what}`;
@@ -29,9 +29,9 @@ function codePointName(codePoint: number): string {
  * Turns one text into atoms under one theme, or reports why it cannot be:
  * markup the theme does not know, or a character none of its fonts has.
  */
-function prepare(text: StoryText, theme: Theme, coverage: FontCoverage, problems: Diagnostic[]): Atom[] | null {
+function prepare(text: StoryText, theme: Theme, coverage: FontCoverage, problems: Diagnostic[], scale = 1): Atom[] | null {
   try {
-    return prepareText(text.text, markupContext(theme, theme[text.role], theme.colors.text, coverage));
+    return prepareText(text.text, markupContext(theme, scaledRole(theme[text.role], scale), theme.colors.text, coverage));
   } catch (error) {
     if (error instanceof MissingGlyphError) {
       problems.push({
@@ -80,10 +80,20 @@ export function checkFit(texts: readonly StoryText[], theme: Theme, coverage: Fo
     if (text.slot === null) continue;
     const slotOf = CHECKED_SLOTS[text.slot];
     if (slotOf === undefined) throw new Error(`No slot named "${text.slot}" for ${describe(text)}`);
-    const atoms = prepare(text, theme, coverage, []);
-    if (atoms === null) continue;
+    const shapes = new Map<number, Atom[] | null>();
     for (const orientation of Object.keys(GAME_LAYOUT) as Orientation[]) {
-      const box = slotTextBox(slotOf(GAME_LAYOUT[orientation]));
+      const slot = slotOf(GAME_LAYOUT[orientation]);
+      const box = slotTextBox(slot);
+      const scale = slot.typeScale ?? 1;
+      for (const variant of Object.values(LAYOUTS)) {
+        const other = slotOf(variant[orientation]);
+        if (other.typeScale !== slot.typeScale || JSON.stringify(slotTextBox(other)) !== JSON.stringify(box)) {
+          throw new Error('Battle styles must share text metrics for ' + text.slot);
+        }
+      }
+      if (!shapes.has(scale)) shapes.set(scale, prepare(text, theme, coverage, [], scale));
+      const atoms = shapes.get(scale);
+      if (!atoms) continue;
       const pages = layoutAtoms(atoms, box, measurer);
       if (!text.paged && pages.length > 1) {
         const lines = pages.reduce((sum, page) => sum + page.lines.length, 0);

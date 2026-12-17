@@ -37,6 +37,7 @@ export function fitStage(viewport: Size): StageFit {
 
 /** A rectangle on the stage that holds text, in virtual pixels. Themes cannot change it. */
 export interface TextSlot {
+  readonly typeScale?: number;
   readonly x: number;
   readonly y: number;
   readonly width: number;

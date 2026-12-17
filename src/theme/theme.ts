@@ -51,6 +51,10 @@ export interface Theme {
   readonly cps: number;
 }
 
+export function scaledRole(role: TextRole, scale = 1): TextRole {
+  return scale === 1 ? role : { ...role, sizePx: role.sizePx * scale };
+}
+
 /** The markup context for one text role of a theme, in a given colour. */
 export function markupContext(theme: Theme, role: TextRole, color: string, coverage: FontCoverage): MarkupContext {
   return {

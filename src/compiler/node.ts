@@ -77,7 +77,7 @@ export function buildGame(game: Game, themes: readonly Theme[], publicDir: strin
   for (const file of content?.assets ?? []) {
     if (!diskFiles(game.root).exists(file)) throw new Error('Missing module asset ' + file);
   }
-  const texts = [...compiled.texts, ...content?.texts ?? [], ...engineTexts(MODULE_SCHEMAS.map((module) => module.id), themes)];
+  const texts = [...compiled.texts, ...content?.texts ?? [], ...engineTexts(MODULE_SCHEMAS.map((module) => module.id), themes, game.config.title)];
   const glyphProblems: Diagnostic[] = checkGlyphs(texts, themes, coverageOf(themes, fontCoverage));
   const diagnostics = [...compiled.diagnostics, ...glyphProblems];
   const failed = diagnostics.some((diagnostic) => diagnostic.severity === 'error');

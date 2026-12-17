@@ -22,7 +22,10 @@ it('fits dynamic module text from every route and the fully equipped battle menu
       if (!text) return;
       unique.set(slot + '|' + text, { text, slot, role: 'ui', scene, file: scene, paged: false, line: 0, what: slot });
     };
-    add(screen.title, ENDING_TITLE_SLOT);
+    add(screen.title, screen.battle ? 'round' : ENDING_TITLE_SLOT);
+    if (screen.battle) {
+      for (const key of ['hero', 'foe', 'taunt'] as const) add(screen.battle[key], key);
+    }
     screen.log.forEach(message => add(message, 'log'));
     screen.buttons.forEach(button => add(button.label, 'control'));
   };
