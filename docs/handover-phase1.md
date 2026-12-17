@@ -93,7 +93,7 @@ string), reveal timeline and reducer, clock, stage fit, slot geometry.
 
 ## Old against new, recorded
 
-`docs/media/`, made by `npm run media` (scene `ANNA_battle`, first block, 1280x720):
+[docs/media/](https://github.com/gcol33/andi-escape-from-rennweg/tree/master/docs/media), made by `npm run media` (scene `ANNA_battle`, first block, 1280x720):
 
 - `old-andi-word-jump.webm` / `.gif`: the old game. Measured while recording
   (`old-andi-word-jump.txt`): 2.79 s after page load, when the "n" of "growing"
