@@ -68,3 +68,36 @@ body {
   background: var(--sw-cursor);
   pointer-events: none;
 }
+
+.sw-background,
+.sw-sprite {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.sw-background {
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+}
+
+.sw-sprite {
+  background-position: bottom center;
+  background-size: contain;
+}
+
+/* A slot's box is fixed; only what it shows and whether it is seen changes. */
+.sw-slot[data-shown='false'] {
+  visibility: hidden;
+}
+
+.sw-slot[data-shown='false'] .sw-glyph,
+.sw-slot[data-shown='false'] .sw-cursor {
+  visibility: hidden !important;
+}
+
+.sw-slot[role='button'][aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.45;
+}

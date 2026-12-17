@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_SLOTS } from '../../src/demo/layout.ts';
 import { STAGE_SIZE, fitStage, slotTextBox, type Orientation, type TextSlot } from '../../src/stage/geometry.ts';
+import { GAME_LAYOUT } from '../../src/view/layout.ts';
 
 describe('fitStage', () => {
   it('fills a 16:9 window exactly', () => {
@@ -31,23 +31,27 @@ describe('slotTextBox', () => {
   });
 });
 
-describe('demo slots', () => {
-  it.each(['landscape', 'portrait'] as Orientation[])('lie inside the %s stage without overlapping', (orientation) => {
+describe('game screen slots', () => {
+  it.each(['landscape', 'portrait'] as Orientation[])('lie inside the %s stage, and those shown together do not overlap', (orientation) => {
     const stage = STAGE_SIZE[orientation];
-    const slots = DEMO_SLOTS[orientation];
-    const all = [slots.log, slots.story, ...slots.themeButtons];
+    const layout = GAME_LAYOUT[orientation];
+    const hud = Object.values(layout.hud);
+    const all = [layout.story, layout.endingTitle, layout.caption, layout.notice, ...layout.choices, ...hud];
     for (const slot of all) {
       expect(slot.x).toBeGreaterThanOrEqual(0);
       expect(slot.y).toBeGreaterThanOrEqual(0);
       expect(slot.x + slot.width).toBeLessThanOrEqual(stage.width);
       expect(slot.y + slot.height).toBeLessThanOrEqual(stage.height);
     }
-    for (const a of all) {
-      for (const b of all) {
-        if (a === b) continue;
-        const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
-        expect(apart).toBe(true);
-      }
+    const apart = (a: TextSlot, b: TextSlot): boolean =>
+      a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+    const together: TextSlot[][] = [
+      [layout.story, layout.endingTitle, ...layout.choices, ...hud],
+      [layout.notice, ...layout.choices, ...hud],
+      [layout.caption, layout.endingTitle, ...layout.choices, ...hud],
+    ];
+    for (const group of together) {
+      for (const a of group) for (const b of group) if (a !== b) expect(apart(a, b)).toBe(true);
     }
   });
 });

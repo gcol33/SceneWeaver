@@ -1,0 +1,58 @@
+import { fontCoverage, story } from 'virtual:sceneweaver/game';
+import { Clock, driveWithAnimationFrames } from '../clock/clock.ts';
+import { createFontCoverage } from '../font/coverage.ts';
+import { SaveSlots } from '../game/save.ts';
+import { MODULE_RUNTIMES } from '../modules/runtimes.ts';
+import '../render/stage.css';
+import { Stage } from '../stage/stage.ts';
+import { createCanvasMeasurer } from '../text/index.ts';
+import { THEMES } from '../theme/themes.ts';
+import { AudioManager } from '../view/audio.ts';
+import { GameView } from '../view/game-view.ts';
+
+declare global {
+  interface Window {
+    /** Handles for the console and for browser tests; set once the game is running. */
+    sceneweaver?: { clock: Clock; stage: Stage; game: GameView; audio: AudioManager };
+  }
+}
+
+/** Game assets are served and built under this folder next to the page. */
+function assetUrl(asset: string): string {
+  return `game/${asset}`;
+}
+
+/**
+ * URL parameters: `theme` picks the theme, `seed` fixes the random numbers of
+ * a new game, `fresh` starts a new game instead of resuming the autosave.
+ */
+async function main(): Promise<void> {
+  const host = document.getElementById('app');
+  if (host === null) throw new Error('Missing #app element');
+  const params = new URLSearchParams(location.search);
+
+  const clock = new Clock();
+  const stage = new Stage(host);
+  const audio = new AudioManager(assetUrl);
+  const game = await GameView.start(
+    {
+      stage,
+      clock,
+      measurer: createCanvasMeasurer(),
+      story,
+      modules: MODULE_RUNTIMES,
+      themes: THEMES,
+      coverage: createFontCoverage(THEMES.flatMap((theme) => theme.fonts), fontCoverage),
+      saves: new SaveSlots(localStorage, story),
+      audio,
+      assetUrl,
+    },
+    params.get('theme') ?? (THEMES[0]?.id as string),
+    params.has('seed') ? Number(params.get('seed')) : Date.now() >>> 0,
+    !params.has('fresh'),
+  );
+  driveWithAnimationFrames(clock);
+  window.sceneweaver = { clock, stage, game, audio };
+}
+
+void main();

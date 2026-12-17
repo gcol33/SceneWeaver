@@ -94,6 +94,11 @@ export class TextSlotView {
     this.#moveCursor();
   }
 
+  /** Shows or hides the whole slot in place; a hidden slot keeps its box and its page. */
+  setShown(shown: boolean): void {
+    this.element.dataset.shown = String(shown);
+  }
+
   /** Shows or hides the cursor for its blink phase. */
   setCursorLit(lit: boolean): void {
     if (this.#cursor !== null) this.#cursor.style.opacity = lit ? '1' : '0';

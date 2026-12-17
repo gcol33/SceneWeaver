@@ -1,0 +1,398 @@
+import type { Clock } from '../clock/clock.ts';
+import type { GameContext } from '../game/context.ts';
+import { RuntimeRegistry, type ModuleRuntime } from '../game/context.ts';
+import { enterScene } from '../game/flow.ts';
+import { newGame, reduce, type GameAction } from '../game/reducer.ts';
+import { AUTOSAVE_SLOT, SaveError, type SaveSlots } from '../game/save.ts';
+import type { GameState } from '../game/state.ts';
+import { TextButton } from '../render/text-button.ts';
+import { TextSlotView } from '../render/text-slot-view.ts';
+import { applyThemeColors } from '../render/theme-colors.ts';
+import { slotTextBox, STAGE_SIZE, type TextSlot } from '../stage/geometry.ts';
+import type { Stage } from '../stage/stage.ts';
+import type { Sprite, Story } from '../story/types.ts';
+import { layoutFixedText, layoutText, type FontCoverage, type Measurer, type Page } from '../text/index.ts';
+import { loadFonts } from '../theme/fonts.ts';
+import { markupContext, type TextRole, type Theme } from '../theme/theme.ts';
+import type { AudioManager } from './audio.ts';
+import { GAME_LAYOUT, HUD_BUTTONS, type GameLayout, type HudButton } from './layout.ts';
+import { HUD_LABELS, LOAD_FAILED_NOTICE } from './strings.ts';
+import { viewModel, type ViewModel } from './view-model.ts';
+
+/** Half period of the cursor blink. */
+const CURSOR_BLINK_MS = 400;
+
+/** The slot the HUD's save and load buttons use. */
+const MANUAL_SLOT = '1';
+
+export interface GameViewOptions {
+  readonly stage: Stage;
+  readonly clock: Clock;
+  readonly measurer: Measurer;
+  readonly story: Story;
+  readonly modules: readonly ModuleRuntime[];
+  readonly themes: readonly Theme[];
+  readonly coverage: FontCoverage;
+  readonly saves: SaveSlots;
+  readonly audio: AudioManager;
+  /** URL of a game asset from its path in the story. */
+  readonly assetUrl: (asset: string) => string;
+}
+
+interface Views {
+  readonly background: HTMLElement;
+  readonly sprites: HTMLElement;
+  readonly story: TextSlotView;
+  readonly caption: TextSlotView;
+  readonly endingTitle: TextSlotView;
+  readonly notice: TextSlotView;
+  readonly choices: readonly TextButton[];
+  readonly hud: Readonly<Record<HudButton, TextButton>>;
+}
+
+/**
+ * The game screen. It owns the current state, feeds inputs and clock ticks to
+ * the reducer, and makes the stage show the view model of the state. It
+ * decides nothing about the game: every change of state goes through `reduce`.
+ */
+export class GameView {
+  readonly #options: GameViewOptions;
+  readonly #registry: RuntimeRegistry;
+  #theme: Theme;
+  #layout: GameLayout;
+  #context: GameContext;
+  #state: GameState;
+  #views!: Views;
+  #model!: ViewModel;
+  #themeRequests = 0;
+  /** A message of the screen itself, shown until the next input. */
+  #message: string | null = null;
+  /** Why the last save could not be loaded, for the console and tests. */
+  #lastError: string | null = null;
+  /** What is currently drawn, to redraw only what changed. */
+  #drawn = { pageKey: '', choices: '', title: '', caption: '', notice: '', background: '', sprites: '', hud: '' };
+
+  private constructor(options: GameViewOptions, theme: Theme, seed: number, resume: boolean) {
+    this.#options = options;
+    this.#registry = new RuntimeRegistry(options.modules);
+    this.#theme = theme;
+    this.#layout = GAME_LAYOUT[options.stage.orientation];
+    this.#context = this.#createContext();
+    this.#state = this.#initialState(seed, resume);
+    this.#build();
+
+    options.stage.onOrientationChange(() => {
+      this.#layout = GAME_LAYOUT[options.stage.orientation];
+      this.#relayout();
+    });
+    options.clock.subscribe((dtMs, nowMs) => {
+      this.#apply({ type: 'tick', dtMs });
+      this.#views.story.setCursorLit(this.#model.awaitsAdvance && (this.#model.revealing || Math.floor(nowMs / CURSOR_BLINK_MS) % 2 === 0));
+    });
+    options.stage.element.addEventListener('click', () => this.dispatch({ type: 'advance' }));
+    window.addEventListener('keydown', (event) => this.#onKey(event));
+  }
+
+  /** Loads the theme's fonts, then shows the game: the autosave if `resume` and there is one, else a new game. */
+  static async start(options: GameViewOptions, themeId: string, seed: number, resume: boolean): Promise<GameView> {
+    const theme = options.themes.find((candidate) => candidate.id === themeId);
+    if (theme === undefined) throw new Error(`Unknown theme "${themeId}"`);
+    await loadFonts(theme.fonts);
+    return new GameView(options, theme, seed, resume);
+  }
+
+  get state(): GameState {
+    return this.#state;
+  }
+
+  get model(): ViewModel {
+    return this.#model;
+  }
+
+  get layout(): GameLayout {
+    return this.#layout;
+  }
+
+  get context(): GameContext {
+    return this.#context;
+  }
+
+  get themeId(): string {
+    return this.#theme.id;
+  }
+
+  get lastError(): string | null {
+    return this.#lastError;
+  }
+
+  /** A player input or any other action. Clears the screen's own message. */
+  dispatch(action: GameAction): void {
+    this.#options.audio.unlock();
+    this.#message = null;
+    this.#apply(action);
+  }
+
+  /** Replaces the state, e.g. with a loaded save. The block on screen starts from its first page. */
+  load(state: GameState): void {
+    this.#state = reduce(state, { type: 'relayout' }, this.#context);
+    this.#render(true);
+  }
+
+  /** The state of entering a scene from the current one, as a choice leading there would, for previews and tests. */
+  sceneState(sceneId: string): GameState {
+    return enterScene({ ...this.#state, history: [] }, sceneId, this.#context);
+  }
+
+  /** A state that shows the given text blocks as a visit of a scene, for previews and tests. */
+  previewState(sceneId: string, blocks: readonly string[], block: number): GameState {
+    if (blocks[block] === undefined) throw new Error(`No text block ${block} among the ${blocks.length} given`);
+    const entered = enterScene({ ...this.#state, history: [] }, sceneId, { ...this.#context, modules: new RuntimeRegistry([]) });
+    return { ...entered, run: { ...entered.run, blocks, block, phase: 'text', pending: null, nextAction: 0 } };
+  }
+
+  /**
+   * Switches theme. Nothing on screen changes until the new fonts are loaded;
+   * a switch overtaken by a later one is dropped.
+   */
+  async setTheme(themeId: string): Promise<void> {
+    const theme = this.#options.themes.find((candidate) => candidate.id === themeId);
+    if (theme === undefined) throw new Error(`Unknown theme "${themeId}"`);
+    const request = ++this.#themeRequests;
+    await loadFonts(theme.fonts);
+    if (request !== this.#themeRequests) return;
+    this.#theme = theme;
+    this.#relayout();
+  }
+
+  saveTo(slot: string): void {
+    this.#options.saves.save(slot, this.#state);
+  }
+
+  /** Loads a slot. A save that cannot be used leaves the game as it is and shows a message. */
+  loadFrom(slot: string): void {
+    try {
+      const loaded = this.#options.saves.load(slot);
+      if (loaded !== null) this.load(loaded);
+    } catch (error) {
+      if (!(error instanceof SaveError)) throw error;
+      this.#lastError = error.message;
+      console.error(error.message);
+      this.#message = LOAD_FAILED_NOTICE;
+      this.#render(false);
+    }
+  }
+
+  #initialState(seed: number, resume: boolean): GameState {
+    if (resume) {
+      try {
+        const saved = this.#options.saves.load(AUTOSAVE_SLOT);
+        if (saved !== null) return reduce(saved, { type: 'relayout' }, this.#context);
+      } catch (error) {
+        if (!(error instanceof SaveError)) throw error;
+        this.#lastError = error.message;
+        console.error(error.message);
+        this.#message = LOAD_FAILED_NOTICE;
+      }
+    }
+    return newGame(this.#context, seed);
+  }
+
+  #createContext(): GameContext {
+    const { story, measurer, coverage } = this.#options;
+    const markup = markupContext(this.#theme, this.#theme.story, this.#theme.colors.text, coverage);
+    const box = slotTextBox(this.#layout.story);
+    const cache = new Map<string, readonly Page[]>();
+    return {
+      story,
+      modules: this.#registry,
+      pages(source) {
+        let pages = cache.get(source);
+        if (pages === undefined) {
+          pages = layoutText(source, markup, box, measurer);
+          cache.set(source, pages);
+        }
+        return pages;
+      },
+    };
+  }
+
+  /** Theme or orientation changed: new pages for all text, every view rebuilt, the block on screen restarted. */
+  #relayout(): void {
+    this.#context = this.#createContext();
+    this.#state = reduce(this.#state, { type: 'relayout' }, this.#context);
+    this.#build();
+  }
+
+  #apply(action: GameAction): void {
+    const before = this.#state;
+    this.#state = reduce(before, action, this.#context);
+    if (this.#state === before && action.type === 'tick') return;
+    if (this.#state.run.scene !== before.run.scene || this.#state.run.phase !== before.run.phase) {
+      this.#options.saves.save(AUTOSAVE_SLOT, this.#state);
+    }
+    this.#render(false);
+  }
+
+  #label(text: string, role: TextRole, color: string, slot: TextSlot): Page {
+    const context = markupContext(this.#theme, role, color, this.#options.coverage);
+    return layoutFixedText(text, context, slotTextBox(slot), this.#options.measurer);
+  }
+
+  /** Creates every view of the screen for the current theme and layout, then draws the state. */
+  #build(): void {
+    const root = this.#options.stage.element;
+    root.replaceChildren();
+    applyThemeColors(root, this.#theme);
+    const layout = this.#layout;
+
+    const background = document.createElement('div');
+    background.className = 'sw-background';
+    const sprites = document.createElement('div');
+    sprites.className = 'sw-sprites';
+    root.append(background, sprites);
+
+    const caption = new TextSlotView(root, layout.caption, { name: 'caption', cursor: false });
+    const endingTitle = new TextSlotView(root, layout.endingTitle, { name: 'endingTitle', cursor: false });
+    const story = new TextSlotView(root, layout.story, { name: 'story', cursor: true });
+    const notice = new TextSlotView(root, layout.notice, { name: 'notice', cursor: false });
+    const choices = layout.choices.map((slot, i) => new TextButton(root, slot, `choice-${i}`));
+    const hud = Object.fromEntries(HUD_BUTTONS.map((name) => [name, new TextButton(root, layout.hud[name], `hud-${name}`)])) as Record<HudButton, TextButton>;
+
+    this.#views = { background, sprites, story, caption, endingTitle, notice, choices, hud };
+    this.#drawn = { pageKey: '', choices: '', title: '', caption: '', notice: '', background: '', sprites: '', hud: '' };
+    for (const view of [caption, endingTitle, notice]) view.setShown(false);
+    this.#render(false);
+  }
+
+  #hudActions(): Record<HudButton, () => void> {
+    const toggle = (key: 'auto' | 'skip'): void => this.dispatch({ type: 'set', settings: { [key]: !this.#state.settings[key] } });
+    return {
+      back: () => this.dispatch({ type: 'back' }),
+      auto: () => toggle('auto'),
+      skip: () => toggle('skip'),
+      fast: () => this.dispatch({ type: 'set', settings: { speed: this.#state.settings.speed === 'fast' ? 'normal' : 'fast' } }),
+      save: () => this.saveTo(MANUAL_SLOT),
+      load: () => this.loadFrom(MANUAL_SLOT),
+      theme: () => {
+        const { themes } = this.#options;
+        const next = themes[(themes.indexOf(this.#theme) + 1) % themes.length] as Theme;
+        void this.setTheme(next.id);
+      },
+    };
+  }
+
+  #showText(view: TextSlotView, text: string | null, slot: TextSlot): void {
+    view.setShown(text !== null);
+    if (text === null) return;
+    const page = this.#label(text, this.#theme.ui, this.#theme.colors.text, slot);
+    view.show(page);
+    view.reveal(page.glyphCount);
+  }
+
+  #drawSprites(sprites: readonly Sprite[]): void {
+    const { spriteAnchor, spriteBox } = this.#layout;
+    const size = STAGE_SIZE[this.#options.stage.orientation];
+    this.#views.sprites.replaceChildren(
+      ...sprites.map((sprite, i) => {
+        const element = document.createElement('div');
+        element.className = 'sw-sprite';
+        const centreX = sprite.x !== null ? sprite.x * size.width : spriteAnchor.x + (i - (sprites.length - 1) / 2) * spriteBox.width;
+        const bottomY = sprite.y !== null ? sprite.y * size.height : spriteAnchor.y;
+        Object.assign(element.style, {
+          left: `${centreX - spriteBox.width / 2}px`,
+          top: `${bottomY - spriteBox.height}px`,
+          width: `${spriteBox.width}px`,
+          height: `${spriteBox.height}px`,
+          backgroundImage: `url("${this.#options.assetUrl(sprite.file)}")`,
+        });
+        return element;
+      }),
+    );
+  }
+
+  /** Makes the screen show the current state, touching only what differs from what is drawn. */
+  #render(afterLoad: boolean): void {
+    const model = viewModel(this.#state, this.#context);
+    this.#model = model;
+    const views = this.#views;
+    const drawn = this.#drawn;
+    const { layout } = this;
+
+    const background = model.background ?? '';
+    if (background !== drawn.background) {
+      views.background.style.backgroundImage = model.background === null ? '' : `url("${this.#options.assetUrl(model.background)}")`;
+      drawn.background = background;
+    }
+    const sprites = JSON.stringify(model.sprites);
+    if (sprites !== drawn.sprites) {
+      this.#drawSprites(model.sprites);
+      drawn.sprites = sprites;
+    }
+
+    views.story.setShown(model.storyBoxVisible);
+    if (model.pageKey !== drawn.pageKey) {
+      views.story.show(model.page ?? { lines: [], glyphCount: 0, timeline: { revealAt: [], holds: [] } });
+      drawn.pageKey = model.pageKey;
+    }
+    views.story.reveal(model.revealCount);
+
+    const choices = JSON.stringify(model.choices);
+    if (choices !== drawn.choices) {
+      views.choices.forEach((button, i) => {
+        const choice = model.choices[i];
+        if (choice === undefined) button.hide();
+        else button.show(this.#label(choice.label, this.#theme.ui, this.#theme.colors.text, layout.choices[i] as TextSlot), () => this.dispatch(choice.action));
+      });
+      drawn.choices = choices;
+    }
+
+    const title = model.endingTitle ?? '';
+    if (title !== drawn.title) {
+      this.#showText(views.endingTitle, model.endingTitle, layout.endingTitle);
+      drawn.title = title;
+    }
+    const caption = model.caption ?? '';
+    if (caption !== drawn.caption) {
+      this.#showText(views.caption, model.caption, layout.caption);
+      drawn.caption = caption;
+    }
+    const noticeText = this.#message ?? model.notice;
+    if ((noticeText ?? '') !== drawn.notice) {
+      this.#showText(views.notice, noticeText, layout.notice);
+      drawn.notice = noticeText ?? '';
+    }
+
+    const hud = `${this.#theme.id}|${JSON.stringify(model.settings)}|${model.canGoBack}`;
+    if (hud !== drawn.hud) {
+      const actions = this.#hudActions();
+      for (const name of HUD_BUTTONS) {
+        const label = name === 'theme' ? this.#theme.name : HUD_LABELS[name];
+        views.hud[name].show(this.#label(label, this.#theme.ui, this.#theme.colors.text, layout.hud[name]), actions[name]);
+      }
+      views.hud.back.setDisabled(!model.canGoBack);
+      views.hud.auto.setPressed(model.settings.auto);
+      views.hud.skip.setPressed(model.settings.skip);
+      views.hud.fast.setPressed(model.settings.speed === 'fast');
+      drawn.hud = hud;
+    }
+
+    this.#options.audio.sync(model.music, this.#state.sound, afterLoad);
+  }
+
+  #onKey(event: KeyboardEvent): void {
+    const target = event.target;
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (target instanceof HTMLElement && target.getAttribute('role') === 'button') target.click();
+      else this.dispatch({ type: 'advance' });
+    } else if (event.key === 'Backspace') {
+      this.dispatch({ type: 'back' });
+    } else if (/^[1-9]$/.test(event.key)) {
+      const choice = this.#model.choices[Number(event.key) - 1];
+      if (choice === undefined) return;
+      this.dispatch(choice.action);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  }
+}
