@@ -399,7 +399,7 @@ export class GameView {
     const background = model.background ?? '';
     if (background !== drawn.background) {
       views.background.style.backgroundImage = model.background === null ? '' : `url("${this.#options.assetUrl(model.background)}")`;
-      root.style.setProperty('--art', views.background.style.backgroundImage || 'none');
+      root.style.setProperty('--art', background ? 'url("' + new URL(this.#options.assetUrl(background), document.baseURI).href + '")' : 'none');
       drawn.background = background;
     }
     const sprites = JSON.stringify(model.sprites);
@@ -425,7 +425,9 @@ export class GameView {
         const choice = model.choices[i];
         if (!choice) button.hide();
         else {
-          button.setDisabled(model.screen?.buttons[i]?.disabled === true);
+          const command = model.screen?.buttons[i];
+          button.view.element.dataset.action = command?.input ?? '';
+          button.setDisabled(command?.disabled === true);
           button.show(this.#label(choice.label, this.#theme.ui, this.#theme.colors.text, slots[i] as TextSlot), () => this.dispatch(choice.action));
         }
       });

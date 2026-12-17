@@ -51,5 +51,6 @@ export class TextButton {
 
   setDisabled(disabled: boolean): void {
     this.view.element.setAttribute('aria-disabled', String(disabled));
+    this.view.element.tabIndex = disabled ? -1 : 0;
   }
 }

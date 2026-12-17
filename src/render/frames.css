@@ -218,16 +218,12 @@
 }
 [data-orientation="portrait"] .sw-background {
   inset: 148px 0 auto;
-  height: 780px;
+  height: 1040px;
   background-size: contain;
-  background-position: center;
-  background-color: var(--sw-stage);
+  background-position: center top;
 }
 [data-orientation="portrait"][data-screen="battle"] .sw-background {
-  top: 396px;
-  height: 480px;
-  background-size: cover;
-  background-position: center 14%;
+  background-position: center 222px;
 }
 [data-orientation="portrait"][data-screen="memory"]::before { background: none; }
 [data-orientation="portrait"] .sw-meter { bottom: 19px; }
@@ -293,7 +289,32 @@
   background: var(--sw-accent);
 }
 [data-screen="battle"] [data-slot^="control-"][aria-disabled="true"]::before { opacity: 0.25; }
-[data-orientation="portrait"]:is([data-screen="ending"],[data-screen="quiz"]) .sw-background { top: 320px; }
+[data-orientation="portrait"]:is([data-screen="ending"],[data-screen="quiz"]) .sw-background { background-position: center 170px; }
+[data-orientation="portrait"][data-screen="title"] .sw-background { background-color: transparent; background-blend-mode: normal; }
+[data-orientation="portrait"] .sw-slot[data-slot="banner"] { background: var(--surface); box-shadow: var(--frame); }
+[data-orientation="portrait"][data-screen="battle"] .sw-background { mask-image: linear-gradient(transparent 180px,black 244px,black 664px,transparent 818px); }
+[data-orientation="portrait"] .sw-background { mask-image: linear-gradient(black 74%,transparent); }
+[data-orientation="portrait"] .sw-slot[data-slot^="mode-"][aria-pressed="true"] { outline: 5px solid var(--sw-accent); outline-offset: -10px; }
+[data-screen="battle"] [data-slot^="control-"][data-action="attack"] { --command: #d93838; }
+[data-screen="battle"] [data-slot^="control-"][data-action="defend"] { --command: #2874df; }
+[data-screen="battle"] [data-slot^="control-"][data-action="item"] { --command: #d5970b; }
+[data-screen="battle"] [data-slot^="control-"][data-action="skill"] { --command: #943bd5; }
+[data-screen="battle"] [data-slot^="control-"][data-action="limit"] { --command: #e15399; }
+[data-screen="battle"] [data-slot^="control-"][data-action="summon"] { --command: #2a9974; }
+[data-screen="battle"] .sw-slot[data-slot^="control-"]::before { background: var(--command,var(--sw-accent)); }
+[data-style="pokemon"][data-screen="battle"] .sw-slot[data-slot^="control-"]:not(:hover,:focus-visible) {
+  border-radius: 48px;
+  background-color: color-mix(in srgb,var(--sw-panel) 65%,var(--command,var(--sw-accent)));
+  box-shadow: inset 0 0 0 4px var(--edge), inset 0 -12px #0002, 0 6px #10101e;
+}
+[data-style="exp33"][data-screen="battle"] .sw-slot[data-slot^="control-"]::before {
+  width: 14px;
+  height: 14px;
+  left: 18px;
+  top: calc(50% - 7px);
+  transform: rotate(45deg);
+  background: var(--sw-accent);
+}
 [data-orientation="portrait"][data-screen="battle"] [data-slot="taunt"]::after { left: 73%; }
 [data-orientation="portrait"][data-style="pokemon"] [data-slot="hero"] { z-index: 1; }
 

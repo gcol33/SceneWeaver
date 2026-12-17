@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { present, screens, windows } from '../support/screens.ts';
 import { openGame } from './game.ts';
 
@@ -48,7 +48,9 @@ for (const viewport of windows) {
         game.load(game.state);
       });
       await page.evaluate(record);
-      await slot(target).hover({ position: { x: 2, y: 2 } });
+      const box = await slot(target).boundingBox();
+      if (!box) throw new Error('Missing target ' + target);
+      await slot(target).hover({ position: { x: 2, y: Math.floor(box.height / 2) } });
       await page.mouse.move(2, 2, { steps: 5 });
       await slot(target).click();
       if (fighting) {
@@ -66,7 +68,8 @@ for (const viewport of windows) {
         await slot('file-2').click();
       }
       await page.keyboard.press('Tab');
-      await page.waitForFunction(() => window.samples >= 16);
+      const settled = await page.evaluate(() => window.samples);
+      await page.waitForFunction(n => window.samples >= n + 4, settled);
       expect(await page.evaluate(() => window.shifts)).toEqual([]);
     });
   }
