@@ -14,7 +14,7 @@ Read in `andi-escape-from-rennweg` (2026-12-17):
 | The blinking cursor is an inline `::after` with a margin (`style.css:441`); it takes width and vanishes at the end, so the last line can re-wrap | Overlays (cursor, highlights, effects) are drawn on top of laid-out glyphs and take no layout space |
 | Pages are measured in a hidden copy on `<body>` with hand-copied styles (`pagination.js:33-62`); theme rules on `#story-output` do not reach it | Measurement and drawing read one style object; there is no second copy of any style |
 | `engine.js` and the text module each measure, paginate, format bold and listen to resize (`engine.js:4237-4336`) | One text pipeline, one owner; everything else calls it |
-| Font size in `vw`, re-pagination on every resize | Layout happens in a fixed virtual resolution; a resize only changes one scale factor |
+| Font size in `vw`, re-pagination on every resize | Text slots keep fixed virtual dimensions. The stage scales and positions them on resize |
 | Fonts load with `font-display: swap`, nothing waits for them | No layout before the theme's fonts are loaded; a font load triggers a relayout of the whole page and is never seen mid-reveal |
 
 ## How established engines do it
@@ -38,9 +38,17 @@ scenes/*.md ──compile──▶ story.json ──▶ State machine ──▶ 
 
 ### 1. Stage
 
-- The game lives in a stage of fixed virtual size: 1920x1080 landscape, 1080x1920 portrait.
-- All layout uses virtual pixels. The stage is scaled to the window by one CSS
-  `transform: scale(s)`; nothing inside it reads the window size.
+- Landscape uses a 1920×1080 stage. Portrait uses a width of 1080 and a minimum
+  height of 1920. On tall phones the illustration uses the additional height
+  between the toolbar and bottom controls. The save menu stays centred.
+- The stage measures the viewport inside the device's safe area and applies one
+  CSS scale transform. A slot's vertical anchor is a fraction of stage height
+  plus an offset in virtual pixels. The renderer and the layout model use the
+  same anchor, so a change in height preserves the current reveal.
+- The game can provide a horizontal focus for each illustration. Battle art
+  also specifies the eye line, left extent of the pose and preferred widths.
+  The layout uses these to place the fighter beside the speech tail on desktop
+  and above the bubble on phones.
 - Consequence: a page of text breaks identically on every screen of the same orientation,
   so pagination can be computed and checked at build time.
 
