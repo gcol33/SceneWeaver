@@ -1,14 +1,17 @@
+import type { Encounter } from './schema.ts';
+import { CHOICE_SLOT_COUNT } from '../../story/slots.ts';
 import type { GameContext, ModuleScreen } from '../../game/context.ts';
 import { sceneOf } from '../../story/types.ts';
 import { interactive } from '../interactive.ts';
-import { actions, restore, start, turn, type Encounter, type Fight, type Rules } from './rules.ts';
+import { actions, restore, start, turn, type Fight, type Rules } from './rules.ts';
 
 const rulesOf = (context: GameContext) => context.story.content as unknown as Rules;
 type Button = ModuleScreen['buttons'][number];
 
 function controls(fight: Fight, menu: Button[], entries: Record<string, Button[]>) {
   const buttons = fight.menu === 'main' ? menu : [...(entries[fight.menu] ?? []), { label: 'Back', input: 'main' }];
-  return Array.from({ length: 6 }, (_, index) => buttons[index] ?? { label: '', input: '', disabled: true });
+  if (buttons.length > CHOICE_SLOT_COUNT) throw new Error('Battle menu exceeds the control grid');
+  return Array.from({ length: CHOICE_SLOT_COUNT }, (_, index) => buttons[index] ?? { label: '', input: '', disabled: true });
 }
 
 export const battleRuntime = interactive<Fight | null, Encounter>({
@@ -52,7 +55,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
       const wait = input === 'defend' ? fight.guardCooldown : input === 'item' ? fight.itemCooldown : 0;
       return { input, label: choice.label + (wait ? ' (' + wait + ')' : ''), disabled: !!wait || entries[input]?.length === 0 };
     });
-    menu.push({ input: 'limit', label: 'Overdrive ' + limit + '/10', disabled: limit < 10 },
+    menu.push({ input: 'limit', label: rules.playerConfig.limit_break.name + ' ' + limit + '/' + rules.combat.limitChargeMax, disabled: limit < rules.combat.limitChargeMax },
       { input: 'summon', label: 'Summon', disabled: entries.summon?.every(b => b.disabled) });
     const warning = intent ? '   ' + intent.move.skill.name + ' in ' + intent.remaining : '';
     const title = 'Andi ' + player.hp + '/' + player.max + ' HP / ' + mana + ' MP     -     ' +

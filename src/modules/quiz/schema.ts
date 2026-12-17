@@ -1,8 +1,8 @@
-import { f } from '../../compiler/fields.ts';
+import { f, type InferFields } from '../../compiler/fields.ts';
 import type { ModuleSchema } from '../../compiler/module-schema.ts';
 
 /** Timed multiple-choice quizzes. */
-export const quizSchema: ModuleSchema = {
+export const quizSchema = {
   id: 'quiz',
   actions: {
     start_quiz: {
@@ -24,4 +24,6 @@ export const quizSchema: ModuleSchema = {
     },
   },
   choiceAnnotations: {},
-};
+} satisfies ModuleSchema;
+
+export type Quiz = InferFields<typeof quizSchema.actions.start_quiz>;

@@ -1,8 +1,8 @@
-import { f } from '../../compiler/fields.ts';
+import { f, type InferFields } from '../../compiler/fields.ts';
 import type { ModuleSchema } from '../../compiler/module-schema.ts';
 
 /** Tarot readings that hint at what the player has not found yet. */
-export const tarotSchema: ModuleSchema = {
+export const tarotSchema = {
   id: 'tarot',
   actions: {
     draw_tarot: {
@@ -12,4 +12,6 @@ export const tarotSchema: ModuleSchema = {
     },
   },
   choiceAnnotations: {},
-};
+} satisfies ModuleSchema;
+
+export type Tarot = InferFields<typeof tarotSchema.actions.draw_tarot>;

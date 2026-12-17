@@ -8,7 +8,7 @@ import { context, press, story, visit } from '../support/modules.ts';
 const rules = story.content as unknown as Rules;
 const fight = (state: GameState) => state.run.modules.battle as Fight;
 const encounter = (enemy_id: string): Encounter => ({
-  enemy_id, enemy_hp_modifier: 1, win_target: 'win', lose_target: 'loss', flee_target: null,
+  enemy_id, terrain: 'none', enemy_hp_modifier: 1, win_target: 'win', lose_target: 'loss', flee_target: null,
 });
 
 describe('Andi battle rules', () => {
@@ -122,6 +122,21 @@ describe('Andi battle rules', () => {
     expect(press(loaded, 'attack')).toEqual(press(state, 'attack'));
     expect(serializeState(state, story)).toBe(saved);
     expect(reduce(state, { type: 'restart', full: false }, context).run.modules.battle).toBeNull();
+  });
+
+  it('applies terrain and passive modifiers through the same attack resolution', () => {
+    const data = encounter('anna');
+    const f = start(rules, data, null);
+    f.player.hp = 20;
+    f.enemy.hp = 20;
+    applyStatus(rules, f.enemy, { type: 'stun' });
+    const run = blankRun(1, {});
+    const active: Rules = { ...rules, playerConfig: { ...rules.playerConfig, passives: ['resilience', 'vampiric', 'sharp_mind'] } };
+    const next = turn(f, 'attack', active, { ...data, terrain: 'holy_ground' }, run).slice;
+    expect(next.player.hp).toBe(22 + Math.floor((21 - next.enemy.hp) * 0.2));
+    expect(next.log[0]).toContain('+4]');
+    expect(next.limit).toBe(5);
+    expect(turn(f, 'attack', active, { ...data, terrain: 'darkness' }, run).slice.log[0]).toContain('+2]');
   });
 
   it('reads the elemental, combat, terrain, passive and limit tables as game data', () => {

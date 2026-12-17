@@ -1,3 +1,4 @@
+import type { Encounter } from './schema.ts';
 import { nextRandom } from '../../game/rng.ts';
 import { applyEffect, hasFlag, hasItem } from '../../game/rules.ts';
 import type { RunState } from '../../game/state.ts';
@@ -18,6 +19,8 @@ export interface Move {
   isBuff?: boolean;
   statusEffect?: Status;
   critBonus?: number;
+  attackBonus?: number;
+  selfHeal?: number;
 }
 
 interface Skill extends Move {
@@ -50,6 +53,7 @@ interface Stats {
   damage: string;
   type: string;
   stagger_threshold: number;
+  passives?: string[];
 }
 
 interface Phase {
@@ -69,8 +73,9 @@ interface Enemy extends Stats {
   super_moves?: Move[];
 }
 
-interface Summon extends Stats {
+interface Summon extends Pick<Stats, 'name' | 'hp' | 'attack_bonus' | 'damage'> {
   id: string;
+  damageType: string;
   moves: Move[];
   duration: number;
   canProtect: boolean;
@@ -101,7 +106,29 @@ interface Item {
   appliesStatus?: string | Status;
 }
 
+interface Terrain {
+  healPerTurn?: number;
+  typeBonus?: Record<string, number>;
+  statusChanceBonus?: Record<string, number>;
+  accuracyPenalty?: number;
+}
+
+type Passive = 'attackBonus' | 'acBonus' | 'lifesteal' | 'damageReduction' | 'healPerTurn' | 'manaPerTurn';
+
 export interface Rules {
+  combat: {
+    defendCooldown: number;
+    defendStaggerReduction: number;
+    critMultiplier: number;
+    minDamage: number;
+    fleeThreshold: number;
+    limitChargeMax: number;
+    limitChargeOnHit: number;
+    limitChargeOnTakeDamage: number;
+  };
+  ai: { aggroHealThreshold: number; healThreshold: number };
+  terrainTypes: Record<string, Terrain>;
+  passiveTypes: Record<string, Partial<Record<Passive, number>>>;
   playerConfig: Stats & { mana: number; skills: Skill[]; limit_break: Move };
   enemies: Record<string, Enemy>;
   summonDefinitions: Record<string, Summon>;
@@ -110,13 +137,7 @@ export interface Rules {
   battleItems: Record<string, Item>;
 }
 
-export interface Encounter {
-  enemy_id: string;
-  enemy_hp_modifier: number;
-  win_target: string;
-  lose_target: string;
-  flee_target: string | null;
-}
+export type { Encounter } from './schema.ts';
 
 type Conditions = Record<string, { turns: number; stacks: number }>;
 
@@ -179,8 +200,11 @@ export function attackResult(roll: number, bonus: number, ac: number, critBonus 
 
 export function applyStatus(rules: Rules, who: Fighter, status: Status) {
   const effect = rules.statusEffects[status.type] as Effect;
-  const stacks = effect.stacks ? 1 + (who.effects[status.type]?.stacks ?? 0) : 1;
-  who.effects[status.type] = { stacks, turns: status.duration ?? effect.duration };
+  const previous = who.effects[status.type];
+  const stacks = effect.stacks ? 1 + (previous?.stacks ?? 0) : 1;
+  const duration = status.duration ?? effect.duration;
+  const turns = effect.stacks ? Math.max(previous?.turns ?? 0, duration) : duration;
+  who.effects[status.type] = { stacks, turns };
 }
 
 export function actions(rules: Rules, run: RunState) {
@@ -204,10 +228,10 @@ export function restore(fight: Fight, rules: Rules, amount: number | null): Figh
   return next;
 }
 
-function chooseMove(enemy: Enemy, fight: Fight, random: () => number): Move {
+function chooseMove(enemy: Enemy, fight: Fight, random: () => number, ai: Rules['ai']): Move {
   const moves = fight.phase && enemy.super_moves ? [...enemy.moves, ...enemy.super_moves] : enemy.moves;
   const aggressive = enemy.ai === 'aggressive';
-  const low = fight.enemy.hp / fight.enemy.max < (aggressive ? 0.25 : enemy.ai === 'defensive' ? 0.5 : 0.3);
+  const low = fight.enemy.hp / fight.enemy.max < (aggressive ? ai.aggroHealThreshold : enemy.ai === 'defensive' ? 0.5 : ai.healThreshold);
   const healing = moves.find(m => m.isHeal);
   if (low && healing) return healing;
   if (aggressive) {
@@ -221,8 +245,12 @@ function chooseMove(enemy: Enemy, fight: Fight, random: () => number): Move {
 export function turn(current: Fight, input: string, rules: Rules, data: Encounter, run: RunState) {
   const fight = structuredClone(current);
   const { player, enemy, buffs } = fight;
-  const hero = rules.playerConfig;
+  const { playerConfig: hero, combat } = rules;
+  const terrain = rules.terrainTypes[data.terrain];
+  if (!terrain) throw new Error('Unknown terrain ' + data.terrain);
   const boss = rules.enemies[data.enemy_id] as Enemy;
+  const passive = (who: Fighter, key: Passive) => (who === player ? hero : boss).passives
+    ?.reduce((sum, id) => sum + (rules.passiveTypes[id]?.[key] ?? 0), 0) ?? 0;
   let rngSeed = run.rngSeed;
   let inventory = run.inventory;
   const random = () => {
@@ -234,6 +262,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
   const gain = (amount: number) => { fight.mana = Math.min(hero.mana, fight.mana + amount); };
   let defending = false;
   const hit = (who: Fighter, amount: number, charge = true) => {
+    if (charge && amount > 0) amount = Math.max(combat.minDamage, amount - passive(who, 'damageReduction'));
     const ally = fight.summon;
     if (who === player && ally && amount >= who.hp && rules.summonDefinitions[ally.id]?.canProtect) {
       ally.hp -= amount;
@@ -241,33 +270,40 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
       return 'Intern intercepted ' + amount;
     }
     who.hp = Math.max(0, who.hp - amount);
-    if (charge && amount > 0) fight.limit = Math.min(10, fight.limit + (who === player ? 8 : 5));
+    if (charge && amount > 0) {
+      fight.limit = Math.min(combat.limitChargeMax, fight.limit +
+        (who === player ? combat.limitChargeOnTakeDamage : combat.limitChargeOnHit));
+      const source = who === player ? enemy : player;
+      heal(source, Math.floor(amount * passive(source, 'lifesteal')));
+    }
     return amount + ' damage';
   };
   const status = (who: Fighter, effect: Status) => {
     if (who === player && buffs.immune.includes(effect.type)) return '';
-    if (random() >= (effect.chance ?? 1)) return '';
+    if (random() >= (effect.chance ?? 1) + (terrain.statusChanceBonus?.[effect.type] ?? 0)) return '';
     applyStatus(rules, who, effect);
     return ' + ' + effect.type;
   };
   const modifier = (who: Fighter, key: 'attackBonus' | 'acBonus' | 'damageBonus') =>
     Object.keys(who.effects).reduce((sum, type) => sum + (rules.statusEffects[type]?.[key] ?? 0), 0);
-  const strike = (attacker: Stats, move: Move, target: Fighter, automatic = false) => {
+  const strike = (attacker: Pick<Stats, 'type' | 'damage' | 'attack_bonus'>, move: Move, target: Fighter, automatic = false) => {
     const outgoing = target === enemy;
     const source = outgoing ? player : enemy;
     const defense = outgoing ? boss : hero;
-    const ac = defense.ac + modifier(target, 'acBonus') + (outgoing ? 0 : buffs.ac);
-    const bonus = attacker.attack_bonus + modifier(source, 'attackBonus') + (outgoing ? buffs.attack : 0);
+    const ac = defense.ac + passive(target, 'acBonus') + modifier(target, 'acBonus') + (outgoing ? 0 : buffs.ac);
+    const bonus = attacker.attack_bonus + modifier(source, 'attackBonus') + (outgoing ? buffs.attack : 0)
+      + passive(source, 'attackBonus') + (move.attackBonus ?? 0) - (terrain.accuracyPenalty ?? 0);
     const die = automatic ? 0 : roll('d20');
     const { critical, hit: lands } = attackResult(die, bonus, ac, move.critBonus);
     const label = move.name + (automatic ? '' : ' [' + die + '+' + bonus + ']');
     if (!automatic && !lands) return label + ' missed' + (die === 1 ? status(source, { type: 'confusion', duration: 1 }) : '');
-    const multiplier = rules.typeChart[move.type ?? attacker.type]?.[defense.type] ?? 1;
+    const type = move.type ?? attacker.type;
+    const multiplier = (rules.typeChart[type]?.[defense.type] ?? 1) * (terrain.typeBonus?.[type] ?? 1);
     const damage: number[] = [];
     for (let i = 0; i < (move.hits ?? 1); i++) {
       const base = roll(move.damage ?? attacker.damage) + modifier(source, 'damageBonus');
-      const scale = (critical ? 2 : 1) * (!outgoing && defending ? 0.5 : 1);
-      damage.push(multiplier ? Math.max(1, Math.floor(base * scale * multiplier)) : 0);
+      const scale = (critical ? combat.critMultiplier : 1) * (!outgoing && defending ? 0.5 : 1);
+      damage.push(multiplier ? Math.max(combat.minDamage, Math.floor(base * scale * multiplier)) : 0);
     }
     const result = hit(target, damage.reduce((a, b) => a + b), input !== 'limit');
     let extra = move.statusEffect ? status(target, move.statusEffect) : '';
@@ -286,6 +322,8 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
   };
   const act = (who: Fighter, action: () => string) => {
     const messages: string[] = [];
+    heal(who, (terrain.healPerTurn ?? 0) + passive(who, 'healPerTurn'));
+    if (who === player) gain(passive(who, 'manaPerTurn'));
     let blocked = false;
     const effects = Object.entries(who.effects);
     const coal = who.effects.coaled ? rules.statusEffects.coaled?.burnMultiplier : 1;
@@ -317,15 +355,21 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     if (input === 'attack') return strike(hero, { name: 'Attack' }, enemy);
     if (input === 'limit') {
       fight.limit = 0;
-      return strike(hero, hero.limit_break, enemy, true);
+      const message = strike(hero, hero.limit_break, enemy, true);
+      heal(player, hero.limit_break.selfHeal ?? 0);
+      return message;
     }
     if (input === 'defend') {
       defending = true;
-      fight.guardCooldown = 3;
-      player.stagger = Math.max(0, player.stagger - 15);
+      fight.guardCooldown = combat.defendCooldown + 1;
+      player.stagger = Math.max(0, player.stagger - combat.defendStaggerReduction);
       return 'Defending. Half damage this round.';
     }
-    if (input === 'flee') { fight.outcome = 'flee'; return 'Escaped.'; }
+    if (input === 'flee') {
+      if (roll('d20') < combat.fleeThreshold) return 'Escape failed.';
+      fight.outcome = 'flee';
+      return 'Escaped.';
+    }
     const ally = rules.summonDefinitions[input];
     if (ally) {
       fight.summon = { id: ally.id, hp: ally.hp, turns: ally.duration };
@@ -347,6 +391,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     fight.mana -= skill.manaCost;
     if (skill.restoreMana) { gain(skill.restoreMana); return skill.name + ' +' + skill.restoreMana + ' MP'; }
     if (skill.requiresItem && skill.consumesItem) consume(skill.requiresItem);
+    if (skill.isBuff && skill.statusEffect) return skill.name + status(player, skill.statusEffect);
     if (!skill.isHeal) return strike(hero, skill, enemy);
     const amount = roll(skill.healAmount ?? 0);
     heal(player, amount);
@@ -383,7 +428,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
       }
     }
     if (phase?.intents_only) return phase.name + ' is recovering.';
-    const move = chooseMove(boss, fight, random);
+    const move = chooseMove(boss, fight, random, rules.ai);
     if (move.isHeal) {
       const amount = roll(move.healAmount ?? 0);
       heal(enemy, amount);
@@ -398,7 +443,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
   if (ally && enemy.hp && player.hp) {
     const definition = rules.summonDefinitions[ally.id] as Summon;
     const move = definition.moves[Math.floor(random() * definition.moves.length)] as Move;
-    fight.log[0] += '. ' + strike(definition, move, enemy);
+    fight.log[0] += '. ' + strike({ ...definition, type: definition.damageType }, move, enemy);
   }
   boss.phases?.forEach((phase, i) => {
     if (enemy.hp <= phase.hp_threshold * enemy.max) fight.phase = Math.max(i, fight.phase);

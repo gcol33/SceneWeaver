@@ -1,11 +1,5 @@
+import type { Quiz } from './schema.ts';
 import { interactive } from '../interactive.ts';
-
-interface Quiz {
-  questions: { question: string; answers: { text: string; correct: boolean }[] }[];
-  time_per_question: number;
-  win_target: string;
-  lose_target: string;
-}
 
 interface Progress {
   index: number;

@@ -32,7 +32,8 @@ export function interactive<S, D>(spec: Interaction<S, D>): ModuleRuntime {
     const next = update(state, change);
     return change.target ? enterScene(next, change.target, context) : next;
   };
-  const screen = (state: GameState, context: GameContext) => spec.screen(slice(state), data(state, context), state.run, context);
+  const screen = (state: GameState, context: GameContext) =>
+    spec.screen(slice(state), data(state, context), state.run, context);
   return {
     id, screen,
     initialSlice: previous => spec.initial(previous as S | undefined),

@@ -1,3 +1,4 @@
+import type { Tarot } from './schema.ts';
 import { randomIndex } from '../../game/rng.ts';
 import { hasItem } from '../../game/rules.ts';
 import { interactive, proceed } from '../interactive.ts';
@@ -17,7 +18,7 @@ interface Reading {
   hint: string;
 }
 
-export const tarotRuntime = interactive<Reading, { ready_target: string; target: string }>({
+export const tarotRuntime = interactive<Reading, Tarot>({
   id: 'tarot',
   action: 'draw_tarot',
   initial: () => ({ cards: [], revealed: 0, hint: '' }),

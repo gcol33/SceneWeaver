@@ -1,8 +1,5 @@
 import type { Orientation, TextSlot } from '../stage/geometry.ts';
-import { CAPTION_SLOT, CHOICE_SLOT, ENDING_TITLE_SLOT, STORY_SLOT } from '../story/slots.ts';
-
-/** Number of choice buttons the game screen has. A scene can never offer more at once. */
-export const CHOICE_SLOT_COUNT = 6;
+import { CAPTION_SLOT, CHOICE_SLOT_COUNT, CHOICE_SLOT, ENDING_TITLE_SLOT, STORY_SLOT } from '../story/slots.ts';
 
 /** The controls along the top edge, in order. */
 export const HUD_BUTTONS = ['back', 'auto', 'skip', 'fast', 'save', 'load', 'theme'] as const;
@@ -44,7 +41,7 @@ function column(count: number, x: number, y: number, width: number, height: numb
 }
 
 function controls(x: number, y: number, width: number, height: number, gap: number): TextSlot[] {
-  return [0, 1].flatMap(col => column(3, x + col * (width + gap), y, width, height, 20, 2));
+  return [0, 1].flatMap(col => column(CHOICE_SLOT_COUNT / 2, x + col * (width + gap), y, width, height, 20, 2));
 }
 
 function hudRow(x: number, y: number, width: number, gap: number, perRow: number): Record<HudButton, TextSlot> {

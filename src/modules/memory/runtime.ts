@@ -1,3 +1,4 @@
+import type { Memory } from './schema.ts';
 import { interactive, proceed } from '../interactive.ts';
 
 interface Recap {
@@ -6,7 +7,7 @@ interface Recap {
   line: number;
 }
 
-export const memoryRuntime = interactive<Recap, { fallback: string }>({
+export const memoryRuntime = interactive<Recap, Memory>({
   id: 'memory',
   action: 'memory_chain',
   initial: previous => ({ remembered: previous?.remembered ?? [], queue: [], line: 0 }),

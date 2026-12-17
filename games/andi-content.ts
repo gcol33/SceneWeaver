@@ -48,6 +48,11 @@ export function andiContent(root: string): GameContent {
     visit(source);
     for (const name of names) if (!values[name]) throw new Error(file + ' missing ' + name);
   };
+  collect('tuning.js', 'TUNING');
+  const { combat, ai } = (values.TUNING as { battle: { combat: unknown; ai: unknown } }).battle;
+  values.combat = combat;
+  values.ai = ai;
+  delete values.TUNING;
   collect('enemies.js', 'enemies');
   collect('summons.js', 'summonDefinitions');
   collect('player.js', 'playerConfig');
