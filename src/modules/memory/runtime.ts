@@ -25,7 +25,7 @@ export const memoryRuntime = interactive<Recap, Memory>({
     const [first, second] = (memories[name] as { text: [string, string] }).text;
     const cards = story.content?.tarotCards as { hasItem?: string; hasSkill?: string; image: string }[];
     const card = cards.find(c => c.hasItem === name || c.hasSkill === name);
-    return { title: name, cards: card ? ['', 'assets/tarot/' + card.image] : [], log: [first, line ? second : ''], buttons: [proceed] };
+    return { title: name, cards: card ? ['', card.image] : [], log: [first, line ? second : ''], buttons: [proceed] };
   },
   select(slice, _input, data) {
     if (!slice.line) return { slice: { ...slice, line: 1 } };

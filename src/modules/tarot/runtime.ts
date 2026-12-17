@@ -38,12 +38,12 @@ export const tarotRuntime = interactive<Reading, Tarot>({
     const cards = Array.from({ length: 3 }, () => draw(spread));
     return { slice: { cards, revealed: 0, hint: primary.hint }, run: { rngSeed } };
   },
-  screen({ cards, revealed, hint }) {
+  screen({ cards, revealed, hint }, _data, _run, { story }) {
     const current = cards[revealed - 1];
     return {
       title: 'Tarot',
-      cards: cards.map((card, index) => 'assets/tarot/' + (index < revealed ? card.image : 'card_back.svg')),
-      log: revealed > cards.length ? ['Franz', hint] : [current?.name ?? 'Three cards lie face down.', current?.flavor ?? ''],
+      cards: cards.map((card, index) => index < revealed ? card.image : story.content?.cardBack as string),
+      log: revealed > cards.length ? [story.content?.reader as string, hint] : [current?.name ?? 'Three cards lie face down.', current?.flavor ?? ''],
       buttons: [revealed < cards.length ? { label: 'Reveal card', input: 'next' } : proceed],
     };
   },

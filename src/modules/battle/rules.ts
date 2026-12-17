@@ -29,6 +29,7 @@ interface Skill extends Move {
   restoreMana?: number;
   requiresItem?: string;
   requiresFlag?: string;
+  requiresSkill?: string;
   consumesItem?: boolean;
   clearsStatus?: boolean;
   appliesSelfStatus?: Status;
@@ -222,8 +223,8 @@ export function applyStatus(rules: Rules, who: Fighter, status: Status) {
 export function actions(rules: Rules, run: RunState) {
   const skills = rules.playerConfig.skills.filter(skill =>
     (!skill.requiresItem || hasItem(run.inventory, skill.requiresItem)) &&
-    (!skill.requiresFlag || hasFlag(run, skill.requiresFlag) ||
-      (skill.requiresFlag === 'can_smile' && run.inventory.skills.includes('Smile'))));
+    (!skill.requiresFlag || hasFlag(run, skill.requiresFlag)) &&
+    (!skill.requiresSkill || run.inventory.skills.includes(skill.requiresSkill)));
   const items = Object.values(rules.battleItems).filter(item => hasItem(run.inventory, item.name) &&
     !skills.some(skill => skill.requiresItem === item.name));
   return { skills, items };
@@ -282,7 +283,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     if (who === player && ally && amount >= who.hp && rules.summonDefinitions[ally.id]?.canProtect) {
       ally.hp -= amount;
       if (ally.hp <= 0) fight.summon = null;
-      return 'Intern intercepted ' + amount;
+      return rules.summonDefinitions[ally.id]?.name + ' intercepted ' + amount;
     }
     who.hp = Math.max(0, who.hp - amount);
     if (charge && amount > 0) {
@@ -345,10 +346,11 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     if (who === player) gain(passive(who, 'manaPerTurn'));
     let blocked = false;
     const effects = Object.entries(who.effects);
-    const coal = who.effects.coaled ? rules.statusEffects.coaled?.burnMultiplier : 1;
+    const burnMultiplier = Object.keys(who.effects).reduce((scale, id) =>
+      scale * (rules.statusEffects[id]?.burnMultiplier ?? 1), 1);
     for (const [type, condition] of effects) {
       const effect = rules.statusEffects[type] as Effect;
-      const damage = (effect.damagePerTurn ?? 0) * condition.stacks * (type === 'burn' ? coal ?? 1 : 1);
+      const damage = (effect.damagePerTurn ?? 0) * condition.stacks * (type === 'burn' ? burnMultiplier : 1);
       if (damage) messages.push(type + ' ' + hit(who, damage, false));
       if (effect.manaPerTurn && who === player) gain(effect.manaPerTurn);
       if (effect.healPerTurn) heal(who, effect.healPerTurn);

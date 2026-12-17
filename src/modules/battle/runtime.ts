@@ -46,7 +46,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
     };
     for (const skill of skills) {
       entries[skill.consumesItem ? 'item' : 'skill']?.push({
-        label: skill.name + (skill.id === 'coal_dust' ? ' (uses Charcoal)' : '') + (skill.manaCost ? ' ' + skill.manaCost + ' MP' : ''),
+        label: skill.name + (skill.consumesItem && skill.requiresItem ? ' (uses ' + skill.requiresItem + ')' : '') + (skill.manaCost ? ' ' + skill.manaCost + ' MP' : ''),
         input: skill.id, disabled: mana < skill.manaCost,
       });
     }
@@ -60,7 +60,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
     const title = intent ? intent.move.skill.name + ' in ' + intent.remaining : 'Round ' + fight.turn;
     const battle = {
       turn: fight.turn, taunt: fight.taunt ?? '', rolls: fight.rolls ?? [null, null],
-      hero: 'Andi  ' + player.hp + '/' + player.max + ' HP   ' + mana + ' MP',
+      hero: rules.playerConfig.name + '  ' + player.hp + '/' + player.max + ' HP   ' + mana + ' MP',
       foe: (phase?.name ?? foe.name) + '  ' + enemy.hp + '/' + enemy.max + ' HP',
       health: [player.hp / player.max, enemy.hp / enemy.max] as [number, number],
       mana: mana / rules.playerConfig.mana, stagger: enemy.stagger / foe.stagger_threshold,
@@ -71,7 +71,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
       buttons[0] = { label: outcome === 'win' ? 'Victory' : outcome === 'lose' ? 'Defeat' : 'Continue', input: 'finish' };
     }
     return { title, battle, log, buttons, music: foe.phases?.slice(0, fight.phase + 1).findLast(p => p.music)?.music,
-      background: phase && fight.phase > 0 ? 'assets/char/' + phase.sprite : undefined };
+      background: phase && fight.phase > 0 ? phase.sprite : undefined };
   },
   select(fight, input, data, run, context) {
     if (!fight) throw new Error('Missing battle state');

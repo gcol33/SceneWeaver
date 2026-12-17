@@ -34,7 +34,6 @@ function theme(id: string, name: string, body: FontSource, size: number, label: 
   };
 }
 
-/** Themes of the Andi game ported to design tokens. */
 export const THEMES: readonly Theme[] = [
   {
     id: 'nes',
