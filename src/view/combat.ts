@@ -1,4 +1,4 @@
-﻿import type { ModuleScreen } from '../game/context.ts';
+import type { ModuleScreen } from '../game/context.ts';
 import { TextSlotView } from '../render/text-slot-view.ts';
 import type { TextSlot } from '../stage/geometry.ts';
 import type { Page } from '../text/index.ts';

@@ -317,4 +317,3 @@
 }
 [data-orientation="portrait"][data-screen="battle"] [data-slot="taunt"]::after { left: 73%; }
 [data-orientation="portrait"][data-style="pokemon"] [data-slot="hero"] { z-index: 1; }
-

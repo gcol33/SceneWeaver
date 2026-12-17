@@ -1,4 +1,4 @@
-﻿/** Monochrome toolbar symbols use the active theme's ink. */
+/** Monochrome toolbar symbols use the active theme's ink. */
 export const icons = {
   back: 'M10 5 3 12l7 7M3 12h11q6 0 7 6',
   auto: 'M6 4v16l14-8z',
