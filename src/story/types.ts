@@ -109,7 +109,16 @@ export interface Scene {
   readonly caption: string | null;
 }
 
+export interface Artwork {
+  /** Horizontal focus as a fraction of image width. */
+  readonly focus: number;
+  /** Eye line and leftmost gesture in image widths. Preferred widths use stage pixels. */
+  readonly fighter?: { eyeLine: number; leftEdge: number; portrait: number; landscape: number };
+  readonly group?: boolean;
+}
+
 export interface Story {
+  readonly artwork?: Readonly<Record<string, Artwork>>;
   readonly content?: Readonly<Record<string, unknown>>;
   readonly formatVersion: number;
   readonly title: string;
