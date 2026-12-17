@@ -14,6 +14,7 @@ export interface AuditRequest {
 }
 
 export interface AuditReport {
+  readonly messages: number;
   readonly blocks: number;
   readonly pages: number;
   readonly frames: number;
@@ -67,6 +68,7 @@ export function auditInPage(request: AuditRequest): AuditReport {
   const auditedPages: string[] = [];
   const scenes: string[] = [];
   let truncated = false;
+  let messages = 0;
   let blocks = 0;
   let pages = 0;
   let frames = 0;
@@ -79,12 +81,6 @@ export function auditInPage(request: AuditRequest): AuditReport {
     if (failures.length < MAX_FAILURES) failures.push(`${where}: ${message}`);
     else truncated = true;
   };
-
-  const slotElement = stage.element.querySelector<HTMLElement>('[data-slot="story"]');
-  const textElement = slotElement?.querySelector<HTMLElement>('.sw-slot-text');
-  if (slotElement === null || slotElement === undefined || textElement === null || textElement === undefined) {
-    throw new Error('Story slot is not on the stage');
-  }
 
   const rectOf = (element: Element): [number, number, number, number] => {
     const rect = element.getBoundingClientRect();
@@ -151,10 +147,15 @@ export function auditInPage(request: AuditRequest): AuditReport {
   };
 
   /** Audits the story page on screen from its first frame to its full reveal. */
-  const auditPage = (where: string): void => {
-    const page = game.model.page;
-    if (page === null) throw new Error(`${where}: no page`);
-    const slot = game.layout.story;
+  const auditPage = (where: string, log?: number): void => {
+    const page = log === undefined ? game.model.page : game.logPages[log];
+    const slot = log === undefined ? game.layout.story : game.layout.log[log];
+    const name = log === undefined ? 'story' : 'log-' + log;
+    const slotElement = stage.element.querySelector<HTMLElement>('[data-slot="' + name + '"]');
+    const textElement = slotElement?.querySelector<HTMLElement>('.sw-slot-text');
+    if (!page || !slot || !slotElement || !textElement) throw new Error(where + ': missing page or slot');
+    if (slotElement.dataset.shown !== 'true') fail(where, name + ' hidden');
+    if (log !== undefined) messages++;
     const { scale, offsetX, offsetY } = stage.fit;
     const lineHeight = (slot.height - 2 * slot.paddingY) / slot.lines;
     const elements = [...textElement.querySelectorAll<HTMLElement>('.sw-glyph')];
@@ -229,7 +230,7 @@ export function auditInPage(request: AuditRequest): AuditReport {
     const moved = new Set<number>();
     const checkFrame = (frame: number): void => {
       frames++;
-      const revealed = revealOf().count;
+      const revealed = log === undefined ? revealOf().count : count;
       for (let i = 0; i < count; i++) {
         const element = elements[i] as HTMLElement;
         const rect = element.getBoundingClientRect();
@@ -255,6 +256,13 @@ export function auditInPage(request: AuditRequest): AuditReport {
     };
 
     checkFrame(0);
+    if (log !== undefined) {
+      for (let frame = 1; frame <= SETTLE_FRAMES; frame++) {
+        clock.step(request.frameMs);
+        checkFrame(frame);
+      }
+      return;
+    }
     if (revealOf().count !== 0) fail(where, `first frame already shows ${revealOf().count} glyphs`);
 
     let frame = 0;
@@ -333,10 +341,14 @@ export function auditInPage(request: AuditRequest): AuditReport {
     const visit = (): void => {
       scenes.push(game.state.run.scene);
       readText(skip);
+      game.model.screen?.log.forEach((value, i) => {
+        if (value) auditPage(game.state.run.scene + ' log ' + i + ': ' + value, i);
+      });
     };
     visit();
     for (const index of (request.what as { path: readonly number[] }).path) {
-      const button = stage.element.querySelector<HTMLElement>(`[data-slot="choice-${index}"]`);
+      const prefix = game.model.screen ? 'control' : 'choice';
+      const button = stage.element.querySelector<HTMLElement>(`[data-slot="${prefix}-${index}"]`);
       if (button === null || button.dataset.shown !== 'true') {
         fail(`scene ${game.state.run.scene}`, `choice ${index} is not on offer in phase ${game.state.run.phase}`);
         break;
@@ -349,5 +361,5 @@ export function auditInPage(request: AuditRequest): AuditReport {
   }
 
   shaped.remove();
-  return { blocks, pages, frames, glyphs, rectChecks, failures, words, maxShapingDistance, truncated, auditedPages, scenes, end };
+  return { messages, blocks, pages, frames, glyphs, rectChecks, failures, words, maxShapingDistance, truncated, auditedPages, scenes, end };
 }

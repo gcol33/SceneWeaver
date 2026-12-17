@@ -5,13 +5,12 @@ import { enterScene } from '../../src/game/flow.ts';
 import { newGame } from '../../src/game/reducer.ts';
 import { validateState } from '../../src/game/validate.ts';
 import { MODULE_RUNTIMES } from '../../src/modules/runtimes.ts';
-import { MODULE_SCHEMAS } from '../../src/modules/schemas.ts';
 import type { Story } from '../../src/story/types.ts';
 import { THEMES } from '../../src/theme/themes.ts';
 import { testContext } from '../support/context.ts';
 import { explore, readToEnd } from '../support/explore.ts';
-import { andiSceneClasses, SCENES_WAITING_FOR_MODULES } from '../support/andi.ts';
-import { standIn } from '../support/stand-ins.ts';
+import { MODULE_SCENES } from '../support/andi.ts';
+import { playthroughs } from '../support/routes.ts';
 
 const build = buildGame(andiGame, THEMES, 'public');
 const story = build.story as Story;
@@ -22,7 +21,7 @@ describe('the Andi game', () => {
     expect(build.diagnostics.filter((diagnostic) => diagnostic.severity === 'error')).toEqual([]);
     expect(build.story).not.toBeNull();
     expect(Object.keys(story.scenes)).toHaveLength(139);
-    expect(build.assets).toHaveLength(70);
+    expect(build.assets).toHaveLength(82);
   });
 
   it('has exactly the known warnings', () => {
@@ -49,33 +48,34 @@ describe('the Andi game', () => {
     );
   });
 
-  it('the scenes that wait for a module are exactly the listed ones', () => {
+  it('all twenty module scenes have registered runtimes', () => {
     const have = new Set(MODULE_RUNTIMES.map((module) => module.id));
     const waiting: Record<string, string[]> = {};
     for (const scene of Object.values(story.scenes)) {
       for (const action of scene.actions) {
-        if (have.has(action.module)) continue;
+        expect(have.has(action.module)).toBe(true);
+        if (action.module === 'core') continue;
         const list = (waiting[action.module] ??= []);
         if (!list.includes(scene.id)) list.push(scene.id);
       }
     }
     for (const list of Object.values(waiting)) list.sort();
-    expect(waiting).toEqual(SCENES_WAITING_FOR_MODULES);
+    expect(waiting).toEqual(MODULE_SCENES);
     expect(Object.values(waiting).flat()).toHaveLength(20);
   });
 
   it('every scene can be entered and read to its end: choices, an ending, a module notice, or another scene', () => {
-    const context = testContext(story);
+    const context = testContext(story, { modules: MODULE_RUNTIMES });
     const base = newGame(context, 1);
     const outcomes: Record<string, number> = {};
-    const classes = andiSceneClasses(story);
+
     for (const id of Object.keys(story.scenes)) {
       const state = readToEnd(enterScene(base, id, context), context);
       expect(validateState(state, story), id).toEqual([]);
       const outcome = state.run.scene !== id ? 'routed on' : state.run.phase;
       outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
       if (state.run.scene !== id) continue;
-      expect(state.run.phase === 'module', id).toBe(classes.waiting.has(id));
+      if (state.run.pending) expect(context.modules.module(state.run.pending.module)?.screen?.(state, context).buttons.length).toBeGreaterThan(0);
       if (state.run.phase === 'choices') expect(state.run.presented ?? story.scenes[id]?.choices, id).not.toHaveLength(0);
     }
     expect(Object.values(outcomes).reduce((sum, count) => sum + count, 0)).toBe(139);
@@ -102,12 +102,9 @@ describe('the Andi game', () => {
     expect(reached.size).toBe(40);
   });
 
-  it('with stand-ins for the missing modules, one run from the start reaches 104 scenes and every stop is an ending', () => {
-    const have = new Set(MODULE_RUNTIMES.map((module) => module.id));
-    const modules = [...MODULE_RUNTIMES, ...MODULE_SCHEMAS.filter((schema) => !have.has(schema.id)).map(standIn)];
-    const { paths, reached } = explore(testContext(story, { modules }), SEEDS, { detail: 'full', playAgain: false });
-    expect(paths.map((path) => path.stop.kind)).toEqual(paths.map(() => 'ending'));
-    expect(paths).toHaveLength(15);
-    expect(reached.size).toBe(104);
+  it('replays every ending through real modules', () => {
+    const paths = playthroughs(story);
+    const endings = Object.values(story.scenes).filter(scene => scene.ending).map(scene => scene.id);
+    expect(paths.map(p => p.stop.scene).sort()).toEqual(endings.sort());
   });
 });

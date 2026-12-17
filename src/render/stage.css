@@ -99,7 +99,7 @@ body {
 
 .sw-slot[role='button'][aria-disabled='true'] {
   cursor: default;
-  opacity: 0.45;
+  filter: saturate(0.35) brightness(0.75);
 }
 
 .sw-card {

@@ -21,7 +21,7 @@ export const quizRuntime = interactive<Progress, Quiz>({
   screen({ index, remaining, seen }, quiz) {
     const current = quiz.questions[index] as Quiz['questions'][number];
     return {
-      title: 'Question ' + (index + 1) + ' / ' + quiz.questions.length + '     ' + Math.ceil(remaining / 1000) + ' s',
+      title: 'Question ' + (index + 1) + ' / ' + quiz.questions.length + '   -   ' + Math.ceil(remaining / 1000) + ' s',
       log: [current.question, ''],
       buttons: current.answers.map((answer, i) => ({
         label: (seen.includes(current.question) && answer.correct ? '? ' : '') + answer.text, input: String(i),

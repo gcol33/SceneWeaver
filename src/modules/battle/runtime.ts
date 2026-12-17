@@ -55,7 +55,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
     menu.push({ input: 'limit', label: 'Overdrive ' + limit + '/10', disabled: limit < 10 },
       { input: 'summon', label: 'Summon', disabled: entries.summon?.every(b => b.disabled) });
     const warning = intent ? '   ' + intent.move.skill.name + ' in ' + intent.remaining : '';
-    const title = 'Andi ' + player.hp + '/' + player.max + ' HP   ' + mana + ' MP   ' +
+    const title = 'Andi ' + player.hp + '/' + player.max + ' HP / ' + mana + ' MP     -     ' +
       (phase?.name ?? foe.name) + ' ' + enemy.hp + '/' + enemy.max + ' HP' + warning;
     const buttons = controls(fight, menu, entries);
     if (outcome) {

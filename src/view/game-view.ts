@@ -266,7 +266,7 @@ export class GameView {
       const card = document.createElement('div');
       card.className = 'sw-card';
       const portrait = this.#options.stage.orientation === 'portrait';
-      card.style.left = (portrait ? 60 + i * 330 : 1160 + i * 202) + 'px';
+      card.style.left = (portrait ? 60 + i * 330 : 660 + i * 202) + 'px';
       card.style.top = (portrait ? 425 : 275) + 'px';
       card.style.width = (portrait ? 300 : 190) + 'px';
       card.style.height = (portrait ? 305 : 380) + 'px';
