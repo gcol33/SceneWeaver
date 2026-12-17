@@ -21,6 +21,7 @@ describe('fitStage', () => {
     expect(fit.orientation).toBe('portrait');
     expect(fit.scale).toBeCloseTo(390 / 1080);
     expect(fit.offsetX).toBe(0);
+    expect(fit.offsetY).toBe(0);
   });
 });
 

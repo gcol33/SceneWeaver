@@ -7,7 +7,7 @@ export interface Size {
   readonly height: number;
 }
 
-/** The virtual resolution of the stage. All layout is in these pixels. */
+/** Minimum virtual resolution. Tall portrait stages extend the artwork between fixed slots. */
 export const STAGE_SIZE: Readonly<Record<Orientation, Size>> = {
   landscape: { width: 1920, height: 1080 },
   portrait: { width: 1080, height: 1920 },
@@ -22,7 +22,7 @@ export interface StageFit {
   readonly offsetY: number;
 }
 
-/** Largest centred stage that fits a viewport; portrait when the viewport is taller than wide. */
+/** Portrait uses the full height. Landscape keeps a centred 16:9 canvas. */
 export function fitStage(viewport: Size): StageFit {
   const orientation: Orientation = viewport.height > viewport.width ? 'portrait' : 'landscape';
   const stage = STAGE_SIZE[orientation];
@@ -31,12 +31,14 @@ export function fitStage(viewport: Size): StageFit {
     orientation,
     scale,
     offsetX: (viewport.width - stage.width * scale) / 2,
-    offsetY: (viewport.height - stage.height * scale) / 2,
+    offsetY: orientation === 'portrait' ? 0 : (viewport.height - stage.height * scale) / 2,
   };
 }
 
 /** A rectangle on the stage that holds text, in virtual pixels. Themes cannot change it. */
 export interface TextSlot {
+  /** Position relative to a fraction of the stage height, in virtual pixels. */
+  readonly anchor?: { fraction: number; offset: number };
   readonly typeScale?: number;
   readonly x: number;
   readonly y: number;

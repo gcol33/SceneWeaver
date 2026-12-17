@@ -17,7 +17,8 @@ import { markupContext, scaledRole, type TextRole, type Theme } from '../theme/t
 import type { AudioManager } from './audio.ts';
 import { combat, inscription } from './combat.ts';
 import { systemMenu } from './menu.ts';
-import { LAYOUTS, type BattleStyle, HUD_BUTTONS, type GameLayout, type HudButton } from './layout.ts';
+import { battleFrame, gameLayout, type BattleStyle, HUD_BUTTONS, type GameLayout, type HudButton } from './layout.ts';
+import { modulePanels } from './panels.ts';
 import { titleLines, HUD_LABELS, LOAD_FAILED_NOTICE } from './strings.ts';
 import { viewModel, type ViewModel } from './view-model.ts';
 
@@ -52,8 +53,7 @@ interface Views {
   readonly endingTitle: TextSlotView;
   readonly notice: TextSlotView;
   readonly choices: readonly TextButton[];
-  readonly controls: TextButton[];
-  readonly log: TextSlotView[];
+  readonly panels: ReturnType<typeof modulePanels>;
   readonly cards: HTMLElement[];
   readonly hud: Readonly<Record<HudButton, TextButton>>;
 }
@@ -86,14 +86,18 @@ export class GameView {
     this.#options = options;
     this.#registry = new RuntimeRegistry(options.modules);
     this.#theme = theme;
-    this.#layout = LAYOUTS[this.#style][options.stage.orientation];
+    this.#layout = this.#measure();
     this.#context = this.#createContext();
     this.#state = this.#initialState(seed, resume);
     this.#build();
 
-    options.stage.onOrientationChange(() => {
-      this.#layout = LAYOUTS[this.#style][options.stage.orientation];
-      this.#relayout();
+    options.stage.onLayoutChange(turned => {
+      this.#layout = this.#measure();
+      if (turned) this.#relayout();
+      else {
+        this.#drawSprites(this.#model.sprites);
+        this.#frameArt();
+      }
     });
     options.clock.subscribe((dtMs, nowMs) => {
       if (this.#menuOpen) return;
@@ -121,12 +125,18 @@ export class GameView {
     return this.#model;
   }
 
+  #measure() {
+    const { stage } = this.#options;
+    return gameLayout(stage.orientation, this.#style, stage.height);
+  }
+
   get layout(): GameLayout {
-    return this.#layout;
+    const key = this.#views.panels.current.key;
+    return key === 'battle' ? this.#layout : { ...this.#layout, ...this.#layout.panels[key] };
   }
 
   get logPages(): readonly Page[] {
-    return this.#views.log.map(view => view.page);
+    return this.#views.panels.current.log.map(view => view.page);
   }
 
   get context(): GameContext {
@@ -277,20 +287,21 @@ export class GameView {
     const endingTitle = new TextSlotView(root, layout.endingTitle, { name: 'endingTitle', cursor: false });
     const story = new TextSlotView(root, layout.story, { name: 'story', cursor: true });
     const notice = new TextSlotView(root, layout.notice, { name: 'notice', cursor: false });
-    const cards = Array.from({ length: 3 }, (_, i) => {
+    const portrait = this.#options.stage.orientation === 'portrait';
+    const cards = Array.from({ length: portrait ? 4 : 3 }, (_, i) => {
       const card = document.createElement('div');
       card.className = 'sw-card';
-      const portrait = this.#options.stage.orientation === 'portrait';
-      card.style.left = (portrait ? 60 + i * 330 : 664 + i * 202) + 'px';
-      card.style.top = (portrait ? 492 : 252) + 'px';
-      card.style.width = (portrait ? 300 : 190) + 'px';
-      card.style.height = (portrait ? 430 : 414) + 'px';
+      if (i === 3) card.classList.add('sw-memory-card');
+      else {
+        card.style.left = (portrait ? 60 + i * 330 : 664 + i * 202) + 'px';
+        card.style.top = portrait ? 'calc(100% - 1020px)' : '252px';
+        card.style.width = (portrait ? 300 : 190) + 'px';
+        card.style.height = (portrait ? 430 : 414) + 'px';
+      }
       root.append(card);
       return card;
     });
-    const log = layout.log.map((slot, i) => new TextSlotView(root, slot, { name: 'log-' + i, cursor: false }));
-    log.forEach(view => view.setShown(false));
-    const controls = layout.controls.map((slot, i) => new TextButton(root, slot, 'control-' + i));
+    const panels = modulePanels(root, layout);
     const choices = layout.choices.map((slot, i) => new TextButton(root, slot, `choice-${i}`));
     const hud = Object.fromEntries(HUD_BUTTONS.map((name) => [name, new TextButton(root, layout.hud[name], `hud-${name}`)])) as Record<HudButton, TextButton>;
 
@@ -301,7 +312,7 @@ export class GameView {
       load: key => { this.#menu(); this.loadFrom(key); },
       select: style => { this.#menu(); this.setBattleStyle(style); },
     }, label);
-    this.#views = { banner, combat: battle, menu, background, sprites, story, caption, endingTitle, notice, choices, controls, log, cards, hud };
+    this.#views = { banner, combat: battle, menu, background, sprites, story, caption, endingTitle, notice, choices, panels, cards, hud };
     this.#drawn = { pageKey: '', choices: '', log: '', cards: '', title: '', caption: '', notice: '', background: '', sprites: '', hud: '' };
     for (const view of [caption, endingTitle, notice]) view.setShown(false);
     this.#render(false);
@@ -311,7 +322,7 @@ export class GameView {
 
   setBattleStyle(style: BattleStyle) {
     this.#style = style;
-    this.#layout = LAYOUTS[style][this.#options.stage.orientation];
+    this.#layout = this.#measure();
     this.#build();
   }
 
@@ -362,13 +373,14 @@ export class GameView {
 
   #drawSprites(sprites: readonly Sprite[]): void {
     const { spriteAnchor, spriteBox } = this.#layout;
-    const size = STAGE_SIZE[this.#options.stage.orientation];
+    const { stage } = this.#options;
+    const size = STAGE_SIZE[stage.orientation];
     this.#views.sprites.replaceChildren(
       ...sprites.map((sprite, i) => {
         const element = document.createElement('div');
         element.className = 'sw-sprite';
         const centreX = sprite.x !== null ? sprite.x * size.width : spriteAnchor.x + (i - (sprites.length - 1) / 2) * spriteBox.width;
-        const bottomY = sprite.y !== null ? sprite.y * size.height : spriteAnchor.y;
+        const bottomY = sprite.y !== null ? sprite.y * stage.height : spriteAnchor.y;
         Object.assign(element.style, {
           left: `${centreX - spriteBox.width / 2}px`,
           top: `${bottomY - spriteBox.height}px`,
@@ -381,22 +393,47 @@ export class GameView {
     );
   }
 
+  #frameArt(): void {
+    const { stage, story } = this.#options;
+    const art = story.artwork?.[this.#model.background ?? ''];
+    const root = stage.element;
+    const portrait = stage.orientation === 'portrait';
+    root.toggleAttribute('data-group', !!art?.group);
+    const focus = art?.focus ?? 0.5;
+    root.style.setProperty('--focus', `clamp(100%, ${focus * 100}% + ${(0.5 - focus) * 1080}px, 0px)`);
+    if (!this.#model.screen?.battle) return;
+    const { left, top, width, tail, start, end } = battleFrame(this.#layout, art);
+    root.style.setProperty('--tail', tail + 'px');
+    const fade = portrait ? 0 : art?.group ? 60 : 160;
+    root.style.setProperty('--fade-left', left + 'px');
+    root.style.setProperty('--fade-right', left + width + 'px');
+    root.style.setProperty('--fade-width', fade + 'px');
+    root.style.setProperty('--fighter-width', width + 'px');
+    root.style.setProperty('--fighter-position', left + 'px ' + top + 'px');
+    root.style.setProperty('--art-top', Math.max(start - 48, top) + 'px');
+    root.style.setProperty('--art-bottom', end + 'px');
+  }
+
   /** Makes the screen show the current state, touching only what differs from what is drawn. */
   #render(afterLoad: boolean): void {
     const model = viewModel(this.#state, this.#context);
     this.#model = model;
     const views = this.#views;
     const drawn = this.#drawn;
+    if (views.panels.select(model.screen)) drawn.choices = drawn.log = '';
+    const panel = views.panels.current;
     const { layout } = this;
 
     const { run } = this.#state;
     const root = this.#options.stage.element;
     const opening = run.scene === this.#options.story.start && run.block === 0 && run.page === 0 && run.phase === 'text';
     const kind = run.pending?.module ?? (opening ? 'title' : run.phase);
-    if (root.dataset.screen !== kind) root.dataset.screen = kind;
+    const screenChanged = root.dataset.screen !== kind;
+    if (screenChanged) root.dataset.screen = kind;
     views.banner.set(opening ? titleLines(this.#options.story.title) : undefined);
     views.combat.show(model.screen, afterLoad || model.settings.skip || model.settings.speed === 'fast');
     const background = model.background ?? '';
+    if (screenChanged || background !== drawn.background) this.#frameArt();
     if (background !== drawn.background) {
       views.background.style.backgroundImage = model.background === null ? '' : `url("${this.#options.assetUrl(model.background)}")`;
       root.style.setProperty('--art', background ? 'url("' + new URL(this.#options.assetUrl(background), document.baseURI).href + '")' : 'none');
@@ -418,8 +455,8 @@ export class GameView {
     const choices = JSON.stringify([model.choices, model.screen?.buttons]);
     if (choices !== drawn.choices) {
       const [active, inactive, slots] = model.screen
-        ? [views.controls, views.choices, layout.controls] as const
-        : [views.choices, views.controls, layout.choices] as const;
+        ? [panel.controls, views.choices, layout.controls] as const
+        : [views.choices, panel.controls, layout.choices] as const;
       inactive.forEach(button => button.hide());
       active.forEach((button, i) => {
         const choice = model.choices[i];
@@ -435,13 +472,14 @@ export class GameView {
     }
     const log = JSON.stringify(model.screen?.log ?? null);
     if (log !== drawn.log) {
-      views.log.forEach((view, i) => this.#showText(view, model.screen?.log[i] ?? null, layout.log[i] as TextSlot));
+      panel.log.forEach((view, i) => this.#showText(view, model.screen?.log[i] ?? null, layout.log[i] as TextSlot));
       drawn.log = log;
     }
     const cards = JSON.stringify(model.screen?.cards ?? null);
     if (cards !== drawn.cards) {
       views.cards.forEach((element, i) => {
-        const path = model.screen?.cards?.[i];
+        const memory = kind === 'memory' && views.cards.length === 4;
+        const path = memory ? (i === 3 ? model.screen?.cards?.[1] : undefined) : model.screen?.cards?.[i];
         element.style.backgroundImage = path ? 'url("' + this.#options.assetUrl(path) + '")' : '';
       });
       drawn.cards = cards;

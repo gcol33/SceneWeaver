@@ -1,4 +1,5 @@
-import type { Orientation, TextSlot } from '../stage/geometry.ts';
+import { STAGE_SIZE, type Orientation, type TextSlot } from '../stage/geometry.ts';
+import type { Artwork } from '../story/types.ts';
 import { CAPTION_SLOT, CHOICE_SLOT_COUNT, CHOICE_SLOT, ENDING_TITLE_SLOT, STORY_SLOT } from '../story/slots.ts';
 
 export const HUD_BUTTONS = ['back', 'auto', 'skip', 'fast', 'save', 'load', 'theme', 'menu'] as const;
@@ -24,45 +25,85 @@ function hud(p: boolean) {
   return Object.fromEntries(entries) as Record<HudButton, TextSlot>;
 }
 
-function layout(p: boolean, style: BattleStyle) {
+export function gameLayout(orientation: Orientation, style: BattleStyle, height = STAGE_SIZE[orientation].height) {
+  const p = orientation === 'portrait';
+  const anchored = (cell: TextSlot, fraction = 1): TextSlot => {
+    if (!p) return cell;
+    const offset = cell.y - STAGE_SIZE.portrait.height * fraction;
+    return { ...cell, y: height * fraction + offset, anchor: { fraction, offset } };
+  };
+  const bottom = (cell: TextSlot) => anchored(cell);
+  const middle = (cell: TextSlot) => anchored(cell, 0.5);
   const duel = style === 'pokemon';
   const expedition = style === 'exp33';
   const left = expedition ? 50 : 934;
   const logX = expedition ? 1040 : 50;
   const plate = (right: boolean) => p
-    ? { ...slot(right ? 556 : 40, 164, 484, 140, 2, 20, 18), typeScale: 1.5 }
+    ? { ...slot(right ? 556 : 40, 160, 484, 138, 2, 20, 18), typeScale: 1.5 }
     : slot(right ? 1300 : 50, right && duel ? 566 : 110, 570, 106);
   const hero = plate(duel);
   const foe = plate(!duel);
-  const story = p ? slot(40, 1380, 1000, 500, 7, 32, 26) : slot(160, 808, 1600, 230, 3, 32, 25);
+  const story = p ? bottom(slot(40, 1508, 1000, 372, 5, 32, 26)) : slot(160, 808, 1600, 230, 3, 32, 25);
+  const controls = p ? grid(slot(40, 1448, 490, 132, 2), CHOICE_SLOT_COUNT, 2, 510, 150)
+    .map(cell => ({ ...bottom(cell), typeScale: 1.22 }))
+    : grid(slot(left, 714, 459, 98, 2, 18), CHOICE_SLOT_COUNT, 2, 477, 114);
+  const messages = (y: number) => p ? grid(slot(40, y, 1000, 184, 4, 28, 8), 2, 1, 0, 186)
+    .map(cell => ({ ...bottom(cell), typeScale: 1.42 }))
+    : grid(slot(logX, 714, 830, 162, 4), 2, 1, 0, 164);
+  const log = messages(1056);
+  const actions = (rows: number) => p ? grid(slot(40, 1898 - rows * 150, 1000, 132, 2), rows, 1, 0, 150)
+    .map(cell => ({ ...bottom(cell), typeScale: 1.55 })) : controls;
   return {
+    orientation, height,
     story: { ...story, align: 'start' as const },
     notice: story,
-    choices: p ? grid(slot(40, 1240, 1000, 120, 2), CHOICE_SLOT_COUNT, 1, 0, -134).map(cell => ({ ...cell, typeScale: 1.5 }))
+    choices: p ? grid(slot(40, 1368, 1000, 120, 2), CHOICE_SLOT_COUNT, 1, 0, -134).map(cell => ({ ...bottom(cell), typeScale: 1.5 }))
       : grid(slot(360, 718, 1200, 68), CHOICE_SLOT_COUNT, 1, 0, -82),
-    controls: p ? grid(slot(40, 1444, 490, 132, 2), CHOICE_SLOT_COUNT, 2, 510, 150).map(cell => ({ ...cell, typeScale: 1.22 }))
-      : grid(slot(left, 714, 459, 98, 2, 18), CHOICE_SLOT_COUNT, 2, 477, 114),
-    log: p ? grid(slot(40, 978, 1000, 220, 4), 2, 1, 0, 222).map(cell => ({ ...cell, typeScale: 1.42 }))
-      : grid(slot(logX, 714, 830, 162, 4), 2, 1, 0, 164),
+    controls, log,
+    panels: {
+      battle: { controls, log },
+      quiz: { controls: actions(3), log: messages(1242) },
+      cards: { controls: actions(1), log: messages(1356) },
+    },
     endingTitle: p ? { ...slot(40, 162, 1000, 150, 2), typeScale: 1.6 } : slot(160, 104, 1600, 92),
-    caption: p ? slot(40, 1500, 1000, 208, 2) : slot(160, 900, 1600, 112),
+    caption: p ? bottom(slot(40, 1580, 1000, 208, 2)) : slot(160, 900, 1600, 112),
     hud: hud(p),
     hero, foe,
-    round: p ? { ...slot(216, 318, 648, 100, 2), typeScale: 1.38 } : slot(650, 20, 620, 86, 2),
-    taunt: p ? { ...slot(40, 800, 1000, 156, 3), typeScale: 1.4 } : slot(duel ? 230 : 510, 552, 900, 126, 3),
-    dice: grid(p ? slot(72, 462, 134, 134, 1, 4) : slot(86, 330, 134, 134, 1, 4), 2, 2, p ? 802 : 1614, 0)
-      .map(cell => ({ ...cell, typeScale: 2.4 })),
-    banner: { ...(p ? slot(40, 916, 1000, 284, 2) : slot(160, 306, 1600, 322, 2)), typeScale: p ? 2.45 : 3.8 },
-    files: grid(slot(p ? 58 : 478, p ? 590 : 314, 308, p ? 158 : 94, 2, 12), 9, 3, 328, p ? 178 : 114).map(cell => ({ ...cell, typeScale: p ? 1.5 : 1 })),
-    modes: grid(slot(p ? 58 : 478, p ? 1220 : 736, 308, p ? 158 : 94, 2, 12), 3, 3, 328, 0).map(cell => ({ ...cell, typeScale: p ? 1.5 : 1 })),
-    spriteAnchor: p ? { x: 540, y: 1200 } : { x: 960, y: 808 },
+    round: p ? { ...slot(216, 314, 648, 98, 2), typeScale: 1.38 } : slot(650, 20, 620, 86, 2),
+    taunt: p ? { ...bottom(slot(40, 878, 1000, 158, 3, 36)), typeScale: 1.4 } : slot(50, 284, 570, 192, 4, 36, 16),
+    dice: grid(p ? slot(106, 312, 102, 102, 1, 4) : slot(86, 514, 134, 134, 1, 4), 2, 2, p ? 766 : 386, 0)
+      .map(cell => ({ ...cell, typeScale: p ? 1.96 : 2.4 })),
+    banner: { ...(p ? bottom(slot(40, 1204, 1000, 284, 2)) : slot(160, 306, 1600, 322, 2)), typeScale: p ? 2.45 : 3.8 },
+    files: grid(slot(p ? 58 : 478, p ? 590 : 314, 308, p ? 158 : 94, 2, 12), 9, 3, 328, p ? 178 : 114).map(cell => ({ ...middle(cell), typeScale: p ? 1.5 : 1 })),
+    modes: grid(slot(p ? 58 : 478, p ? 1220 : 736, 308, p ? 158 : 94, 2, 12), 3, 3, 328, 0).map(cell => ({ ...middle(cell), typeScale: p ? 1.5 : 1 })),
+    spriteAnchor: p ? { x: 540, y: height / 2 + 240 } : { x: 960, y: 808 },
     spriteBox: p ? { width: 800, height: 720 } : { width: 760, height: 720 },
   };
 }
 
-export type GameLayout = ReturnType<typeof layout>;
+export type GameLayout = ReturnType<typeof gameLayout>;
+
+/** Place the eyes opposite the speech tail and leave space for hands and held objects. */
+export function battleFrame({ orientation, height, round, taunt }: GameLayout, art?: Artwork) {
+  const { fighter, focus = 0.5 } = art ?? {};
+  const portrait = orientation === 'portrait';
+  const start = portrait ? round.y + round.height : 0;
+  const end = portrait ? taunt.y : height;
+  const room = end - start;
+  const stage = STAGE_SIZE[orientation];
+  const width = portrait ? Math.max(stage.width, (fighter?.portrait ?? 1080) * Math.min(1, room / 820))
+    : fighter?.landscape ?? 1200;
+  const tail = portrait ? 36 : 76;
+  const clear = taunt.x + taunt.width + tail + 24;
+  const left = portrait ? Math.min(0, Math.max(stage.width - width, stage.width / 2 - width * focus))
+    : Math.max(clear - width * (fighter?.leftEdge ?? 0), 1140 - width * focus);
+  const eyes = portrait ? start + Math.max(246, room * 0.35) : taunt.y + taunt.height / 2;
+  const top = eyes - width * (fighter?.eyeLine ?? 0.2);
+  return { left, top, width, tail, start, end };
+}
+
 export const LAYOUTS = Object.fromEntries((Object.keys(BATTLE_STYLES) as BattleStyle[]).map(style =>
-  [style, { landscape: layout(false, style), portrait: layout(true, style) }])) as Record<BattleStyle, Record<Orientation, GameLayout>>;
+  [style, { landscape: gameLayout('landscape', style), portrait: gameLayout('portrait', style) }])) as Record<BattleStyle, Record<Orientation, GameLayout>>;
 export const GAME_LAYOUT = LAYOUTS.dnd;
 
 export const CHECKED_SLOTS: Readonly<Record<string, (layout: GameLayout) => TextSlot>> = {

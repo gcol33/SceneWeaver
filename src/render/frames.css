@@ -177,10 +177,19 @@
 [data-slot="taunt"]::after {
   content: "";
   position: absolute;
-  bottom: 99%;
-  left: 65%;
-  border: 20px solid transparent;
-  border-bottom-color: var(--edge);
+  top: calc(50% - 24px);
+  left: calc(100% - 4px);
+  width: var(--tail);
+  height: 48px;
+  background: var(--edge);
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
+[data-orientation="portrait"] [data-slot="taunt"]::after {
+  top: calc(2px - var(--tail));
+  left: calc(50% - 24px);
+  width: 48px;
+  height: var(--tail);
+  clip-path: polygon(0 100%,50% 0,100% 100%);
 }
 [data-screen="battle"][data-style="pokemon"] :is([data-slot="hero"],[data-slot="foe"]) {
   border-radius: 60px 10px;
@@ -210,21 +219,34 @@
   background: repeating-radial-gradient(circle,#fff6 0 2px,transparent 3px 60px);
 }
 .sw-card { filter: drop-shadow(0 6px 10px #0007); }
-.sw-stage[data-orientation="portrait"]::before {
+.sw-stage:is([data-orientation="portrait"],[data-screen="battle"])::before {
   content: "";
   position: absolute;
-  inset: -35% 0;
+  inset: -60px;
   background: linear-gradient(#06081b44,#06081b99),var(--art) center / cover;
   filter: blur(28px);
 }
 [data-orientation="portrait"] .sw-background {
-  inset: 148px 0 auto;
-  height: 1040px;
-  background-size: contain;
-  background-position: center top;
+  background-position: var(--focus) 148px;
+  background-size: auto calc(100% - 520px);
+  mask-image: linear-gradient(black calc(100% - 540px),transparent calc(100% - 372px));
 }
-[data-orientation="portrait"][data-screen="battle"] .sw-background {
-  background-position: center 222px;
+[data-orientation="portrait"]:is([data-screen="ending"],[data-screen="quiz"]) .sw-background {
+  background-position: var(--focus) 312px;
+  background-size: auto calc(100% - 800px);
+}
+[data-orientation="portrait"][data-group] .sw-background {
+  background-size: 100% auto;
+  background-position: center 320px;
+}
+.sw-stage[data-screen="battle"] .sw-background {
+  background-position: var(--fighter-position);
+  background-size: var(--fighter-width) auto;
+  mask-image: linear-gradient(transparent var(--art-top),black calc(var(--art-top) + 48px),
+    black var(--art-bottom),transparent calc(var(--art-bottom) + 52px)),
+    linear-gradient(to right,transparent var(--fade-left),black calc(var(--fade-left) + var(--fade-width)),
+      black calc(var(--fade-right) - var(--fade-width)),transparent var(--fade-right));
+  mask-composite: intersect;
 }
 [data-orientation="portrait"][data-screen="memory"]::before { background: none; }
 [data-orientation="portrait"] .sw-meter { bottom: 19px; }
@@ -290,11 +312,8 @@
   background: var(--sw-accent);
 }
 [data-screen="battle"] [data-slot^="control-"][aria-disabled="true"]::before { opacity: 0.25; }
-[data-orientation="portrait"]:is([data-screen="ending"],[data-screen="quiz"]) .sw-background { background-position: center 170px; }
 [data-orientation="portrait"][data-screen="title"] .sw-background { background-color: transparent; background-blend-mode: normal; }
 [data-orientation="portrait"] .sw-slot[data-slot="banner"] { background: var(--surface); box-shadow: var(--frame); }
-[data-orientation="portrait"][data-screen="battle"] .sw-background { mask-image: linear-gradient(transparent 180px,black 244px,black 664px,transparent 818px); }
-[data-orientation="portrait"] .sw-background { mask-image: linear-gradient(black 74%,transparent); }
 [data-orientation="portrait"] .sw-slot[data-slot^="mode-"][aria-pressed="true"] { outline: 5px solid var(--sw-accent); outline-offset: -10px; }
 [data-screen="battle"] [data-slot^="control-"][data-action="attack"] { --command: #d93838; }
 [data-screen="battle"] [data-slot^="control-"][data-action="defend"] { --command: #2874df; }
@@ -316,13 +335,15 @@
   transform: rotate(45deg);
   background: var(--sw-accent);
 }
-[data-orientation="portrait"][data-screen="battle"] [data-slot="taunt"]::after { left: 73%; }
 [data-screen="tarot"] .sw-background {
   background-color: #000;
   background-size: auto 76%;
   background-position: right -280px bottom;
 }
 [data-orientation="portrait"][data-screen="tarot"] .sw-background {
-  background-position: center 176px;
-  background-size: auto 56%;
+  background-position: center 312px;
+  background-size: auto calc(100% - 1190px);
+}
+.sw-memory-card {
+  inset: 410px 120px 670px;
 }

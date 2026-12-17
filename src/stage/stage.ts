@@ -1,14 +1,13 @@
 import { fitStage, STAGE_SIZE, type Orientation, type StageFit } from './geometry.ts';
 
 /**
- * The fixed-resolution surface the game is drawn on. It is the only code that
- * reads the window size: it turns it into one scale transform and an
- * orientation. Everything placed inside `element` uses virtual pixels.
+ * Only the stage reads the viewport. Text metrics stay fixed in virtual pixels.
  */
 export class Stage {
   readonly element: HTMLElement;
   readonly #host: HTMLElement;
-  readonly #orientationListeners = new Set<(orientation: Orientation) => void>();
+  readonly #listeners = new Set<(turned: boolean) => void>();
+  #height = 0;
   #fit: StageFit;
 
   constructor(host: HTMLElement) {
@@ -20,10 +19,12 @@ export class Stage {
     this.#apply();
     window.addEventListener('resize', () => {
       const previous = this.#fit.orientation;
+      const height = this.#height;
       this.#fit = this.#measure();
       this.#apply();
-      if (this.#fit.orientation !== previous) {
-        for (const listener of this.#orientationListeners) listener(this.#fit.orientation);
+      const turned = this.#fit.orientation !== previous;
+      if (turned || this.#height !== height) {
+        for (const listener of this.#listeners) listener(turned);
       }
     });
   }
@@ -36,8 +37,12 @@ export class Stage {
     return this.#fit;
   }
 
-  onOrientationChange(listener: (orientation: Orientation) => void): void {
-    this.#orientationListeners.add(listener);
+  get height(): number {
+    return this.#height;
+  }
+
+  onLayoutChange(listener: (turned: boolean) => void): void {
+    this.#listeners.add(listener);
   }
 
   #measure(): StageFit {
@@ -49,7 +54,8 @@ export class Stage {
     const size = STAGE_SIZE[orientation];
     this.element.dataset.orientation = orientation;
     this.element.style.width = `${size.width}px`;
-    this.element.style.height = `${size.height}px`;
+    this.#height = orientation === 'portrait' && scale > 0 ? this.#host.clientHeight / scale : size.height;
+    this.element.style.height = `${this.#height}px`;
     this.element.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
   }
 }

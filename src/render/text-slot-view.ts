@@ -38,7 +38,7 @@ export class TextSlotView {
     this.element.dataset.slot = options.name;
     Object.assign(this.element.style, {
       left: `${slot.x}px`,
-      top: `${slot.y}px`,
+      top: slot.anchor ? `calc(${100 * slot.anchor.fraction}% + ${slot.anchor.offset}px)` : `${slot.y}px`,
       width: `${slot.width}px`,
       height: `${slot.height}px`,
     });
