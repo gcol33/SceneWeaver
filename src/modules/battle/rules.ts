@@ -340,6 +340,10 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     }
     return label + (critical ? ' critical' : '') + ' ' + result + extra;
   };
+  const appendMessage = (line: string, message: string) => {
+    if (!line) return message;
+    return line + ('.!?'.includes(line.slice(-1)) ? ' ' : '. ') + message;
+  };
   const act = (who: Fighter, action: () => string) => {
     const messages: string[] = [];
     heal(who, (terrain.healPerTurn ?? 0) + passive(who, 'healPerTurn'));
@@ -366,7 +370,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
       if (who.hp > 0) messages.push(action());
     }
     for (const [type, condition] of effects) if (--condition.turns === 0 && who.effects[type] === condition) Reflect.deleteProperty(who.effects, type);
-    return messages.join('. ');
+    return messages.reduce(appendMessage, '');
   };
   const consume = (item: string) => {
     fight.itemCooldown = 6;
@@ -467,7 +471,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
   if (ally && enemy.hp && player.hp) {
     const definition = rules.summonDefinitions[ally.id] as Summon;
     const move = definition.moves[Math.floor(random() * definition.moves.length)] as Move;
-    fight.log[0] += '. ' + strike({ ...definition, type: definition.damageType }, move, enemy);
+    fight.log[0] = appendMessage(fight.log[0], strike({ ...definition, type: definition.damageType }, move, enemy));
   }
   boss.phases?.forEach((phase, i) => {
     if (enemy.hp <= phase.hp_threshold * enemy.max) fight.phase = Math.max(i, fight.phase);
