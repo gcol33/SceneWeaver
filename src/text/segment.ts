@@ -37,6 +37,7 @@ const NO_LINE_START = /^[,.!?;:)\]}%'"’”»…、。，．！？：；）］�
 /** Characters that may not end a line. */
 const NO_LINE_END = /[([{'"‘“«$£€#（［｛「『【〈《〔]$/u;
 const LETTER = /^\p{L}/u;
+const LETTER_OR_DIGIT = /^[\p{L}\p{N}]/u;
 const LETTER_OR_DIGIT_END = /[\p{L}\p{N}]$/u;
 const EM_DASH = '\u2014';
 /** Hyphen and en dash: a line may end after them. */
@@ -53,14 +54,15 @@ export function canBreakBetween(beforePrevious: string | null, previous: string,
   if (previous === EM_DASH || next === EM_DASH) return previous !== next;
   if (BREAK_AFTER_DASH.test(previous)) return true;
   if (previous === '-') {
-    return beforePrevious !== null && LETTER_OR_DIGIT_END.test(beforePrevious) && LETTER.test(next);
+    return beforePrevious !== null && LETTER_OR_DIGIT_END.test(beforePrevious) && LETTER_OR_DIGIT.test(next);
   }
   if (previous === '/') return LETTER.test(next);
   return false;
 }
 
 /**
- * Flattens tokens into atoms: grapheme clusters with their style and timing,
+ * Flattens tokens into atoms: grapheme clusters with their style and timing
+ * (text is first put in composed normal form, so "e" + combining acute is "é"),
  * whitespace runs collapsed to one space, no space at the start or end of a
  * line the author forced, and a break opportunity marked wherever a line may
  * end without a space.
@@ -102,7 +104,7 @@ export function segmentTokens(tokens: readonly Token[]): Atom[] {
       previous = null;
       beforePrevious = null;
     } else {
-      for (const { segment } of graphemes.segment(token.text)) {
+      for (const { segment } of graphemes.segment(token.text.normalize('NFC'))) {
         if (segment === ZERO_WIDTH_SPACE) {
           pendingZeroWidthBreak = previous !== null;
         } else if (BREAKING_SPACE.test(segment) && !NON_BREAKING_SPACE.test(segment)) {

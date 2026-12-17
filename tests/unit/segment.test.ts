@@ -37,13 +37,17 @@ describe('segmentTokens', () => {
   it('keeps an emoji sequence, a flag and a combining mark as one glyph each', () => {
     const family = '👨‍👩‍👧';
     const flag = '🇦🇹';
-    const combined = 'e\u0301';
+    const combined = 'x\u0301';
     const glyphs = atoms(`${family}${flag}${combined}`).map((atom) => atom.char);
     expect(glyphs).toEqual([family, flag, combined]);
   });
 
-  it('allows a break after a hyphen between letters only', () => {
-    expect(shape('well-known -5 x-1 a--b')).toBe('well-|known␣-5␣x-1␣a--b');
+  it('composes a letter and its combining mark into the one character fonts have a glyph for', () => {
+    expect(atoms('u\u0308ber').map((atom) => atom.char)).toEqual(['\u00FC', 'b', 'e', 'r']);
+  });
+
+  it('allows a break after a hyphen that stands between letters or digits', () => {
+    expect(shape('well-known -5 x-1 TI-84 a--b a-(b)')).toBe('well-|known␣-5␣x-|1␣TI-|84␣a--b␣a-(b)');
   });
 
   it('allows a break on either side of an em dash but not between two', () => {

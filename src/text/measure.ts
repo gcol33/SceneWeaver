@@ -25,13 +25,15 @@ export function createCachedMeasurer(measure: (font: string, text: string) => nu
 
 /**
  * Measures with `canvas.measureText`, which shapes text with the same font
- * machinery the browser draws with but never touches page layout.
+ * machinery the browser draws with but never touches page layout. The canvas
+ * is an element that is never attached to the document; every browser engine
+ * has it, which is not true of `OffscreenCanvas`.
  *
  * The fonts named in the shorthand must be loaded before the first call:
  * widths are cached and a late font would leave stale entries.
  */
 export function createCanvasMeasurer(): Measurer {
-  const context = new OffscreenCanvas(1, 1).getContext('2d');
+  const context = document.createElement('canvas').getContext('2d');
   if (context === null) throw new Error('2D canvas context is unavailable');
   let currentFont = '';
   return createCachedMeasurer((font, text) => {

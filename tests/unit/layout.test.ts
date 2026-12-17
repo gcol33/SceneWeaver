@@ -77,17 +77,21 @@ describe('layoutText', () => {
     expect(page.lines[2]?.y).toBe(40);
   });
 
-  it('positions glyphs with the kerning of their word and reports their own width', () => {
+  it('kerning between two glyphs moves the second of them; each glyph reports its own width', () => {
     const glyphs = first(layout('AVA', 100)).lines[0]?.glyphs ?? [];
     expect(glyphs.map((glyph) => [glyph.char, glyph.x, glyph.w])).toEqual([
       ['A', 0, 10],
-      ['V', 10, 10],
+      ['V', 8, 10],
       ['A', 18, 10],
     ]);
   });
 
+  it('a line fits by its kerned advance', () => {
+    expect(lineTexts(first(layout('xx AV', 48)))).toEqual(['xx AV']);
+    expect(lineTexts(first(layout('xx AV', 47)))).toEqual(['xx', 'AV']);
+  });
+
   it('keeps a kerned last glyph inside the box', () => {
-    expect(lineTexts(first(layout('xx AV', 48)))).toEqual(['xx', 'AV']);
     for (const width of [18, 19, 20, 28, 29, 30]) {
       for (const line of first(layout('AV AV AV', width)).lines) {
         const last = line.glyphs.at(-1);
@@ -179,5 +183,32 @@ describe('layoutFixedText', () => {
 
   it('fails for text that needs more lines than the slot has', () => {
     expect(() => layoutFixedText('aaa bbb ccc', CONTEXT, box, fakeMeasurer())).toThrow(TextOverflowError);
+  });
+});
+
+describe('centred boxes', () => {
+  it('centre the block of lines between top and bottom', () => {
+    const box = { width: 100, lineHeight: 20, maxLines: 4, align: 'center' as const };
+    const ys = (source: string): number[] => (layoutText(source, CONTEXT, box, fakeMeasurer())[0] as Page).lines.map((line) => line.y);
+    expect(ys('one')).toEqual([30]);
+    expect(ys('one\ntwo')).toEqual([20, 40]);
+    expect(ys('a\nb\nc\nd')).toEqual([0, 20, 40, 60]);
+  });
+
+  it('boxes aligned to the start begin at the top', () => {
+    const box = { width: 100, lineHeight: 20, maxLines: 4, align: 'start' as const };
+    expect((layoutText('one', CONTEXT, box, fakeMeasurer())[0] as Page).lines.map((line) => line.y)).toEqual([0]);
+  });
+});
+
+describe('widths reported as 32-bit floats', () => {
+  it('a line that fills the box exactly fits although its measured parts sum to slightly more', () => {
+    // 20.8 rounded up in the seventh digit, as a float width can be.
+    const cell = 20.8000002;
+    const measurer = { width: (_font: string, text: string): number => [...text.replaceAll('\u200C', '')].length * cell };
+    const box = { width: 936, lineHeight: 20, maxLines: 4, align: 'start' as const };
+    const text = `${'a'.repeat(41)} now`;
+    expect(41 * cell + cell + 3 * cell).toBeGreaterThan(936);
+    expect(lineTexts(layoutText(text, CONTEXT, box, measurer)[0] as Page)).toEqual([text]);
   });
 });

@@ -8,7 +8,11 @@ export interface TextBox {
   readonly lineHeight: number;
   /** Lines per page. */
   readonly maxLines: number;
-  /** Where a line sits in the box when it is narrower than the box. */
+  /**
+   * Where text sits in the box when it is smaller than the box. `start`: lines
+   * begin at the left edge, the first line at the top. `center`: each line is
+   * centred, and so is the block of lines between top and bottom.
+   */
   readonly align: 'start' | 'center';
 }
 
@@ -68,14 +72,31 @@ interface RunMetrics {
   readonly xs: number[];
   /** Width of each glyph measured on its own. */
   readonly ws: number[];
-  /** Advance of the run up to and including each glyph. */
+  /** Advance of the run up to and including each glyph, which is the right edge of that glyph's box. */
   readonly ends: number[];
 }
 
 /**
+ * Zero-width non-joiner, put between the graphemes of a string that is
+ * measured. Every grapheme is drawn on its own, so a ligature such as "fi"
+ * can never be drawn; without the non-joiner the measured string would form
+ * it and the letters after it would sit one glyph too far left. Kerning is
+ * still applied across it.
+ */
+const LIGATURE_BREAK = '\u200C';
+
+/**
+ * How far a line may exceed the box and still fit, in pixels. Browsers report
+ * text widths as 32-bit floats, so a line that fills the box exactly (45
+ * cells of 20.8 px in a 936 px box) can sum to a few millionths more.
+ */
+const FIT_SLACK = 0.001;
+
+/**
  * Measures a run of adjacent glyphs as the text it forms. Consecutive glyphs of
- * one style are measured as growing prefixes of their joined string, so each
- * glyph sits where kerning inside the word puts it.
+ * one style are measured as growing prefixes of their joined string. A glyph's
+ * box ends where the prefix that ends with it ends, so kerning between two
+ * glyphs moves the second of them, as it does in shaped text.
  */
 function measureRun(glyphs: readonly Atom[], measurer: Measurer): RunMetrics {
   const xs: number[] = [];
@@ -92,19 +113,19 @@ function measureRun(glyphs: readonly Atom[], measurer: Measurer): RunMetrics {
       chunkStyle = glyph.style;
     }
     const font = fontShorthand(glyph.style);
-    xs.push(advance);
-    ws.push(measurer.width(font, glyph.char));
-    chunkText += glyph.char;
+    const w = measurer.width(font, glyph.char);
+    chunkText += chunkText === '' ? glyph.char : LIGATURE_BREAK + glyph.char;
     advance = chunkStart + measurer.width(font, chunkText);
+    xs.push(advance - w);
+    ws.push(w);
     ends.push(advance);
   }
   return { xs, ws, ends };
 }
 
-/** Right edge of the glyph boxes of a run cut after `count` glyphs. */
+/** Right edge of a run cut after `count` glyphs. */
 function extentOf(run: RunMetrics, count: number): number {
-  const last = count - 1;
-  return Math.max(run.ends[last] as number, (run.xs[last] as number) + (run.ws[last] as number));
+  return run.ends[count - 1] as number;
 }
 
 /**
@@ -164,7 +185,7 @@ function breakLines(atoms: readonly Atom[], width: number, measurer: Measurer): 
     while (rest.length > 0) {
       const run = measureRun(rest, measurer);
       const lead = pendingSpace === null ? 0 : spaceWidth(pendingSpace);
-      const available = width - cursor - lead;
+      const available = width - cursor - lead + FIT_SLACK;
       if (extentOf(run, rest.length) <= available) {
         commit(rest, run, rest.length);
         return;
@@ -182,7 +203,7 @@ function breakLines(atoms: readonly Atom[], width: number, measurer: Measurer): 
           continue;
         }
         cut = 1;
-        while (cut < rest.length && extentOf(run, cut + 1) <= width) cut++;
+        while (cut < rest.length && extentOf(run, cut + 1) <= width + FIT_SLACK) cut++;
       }
       commit(rest, run, cut);
       endLine();
@@ -215,6 +236,7 @@ function buildPage(lines: readonly Placed[][], box: TextBox): Page {
   const revealAt: number[] = [];
   const holds: RevealHold[] = [];
   let timeMs = 0;
+  const top = box.align === 'center' ? ((box.maxLines - lines.length) * box.lineHeight) / 2 : 0;
   const pageLines = lines.map((placedLine, row): Line => {
     const lastPlaced = placedLine.at(-1);
     const lineWidth = lastPlaced === undefined ? 0 : lastPlaced.x + lastPlaced.w;
@@ -227,7 +249,7 @@ function buildPage(lines: readonly Placed[][], box: TextBox): Page {
       revealAt.push(timeMs);
       return { x: offset + placed.x, w: placed.w, char: placed.atom.char, style: placed.atom.style, revealIndex };
     });
-    return { y: row * box.lineHeight, x: offset, width: lineWidth, glyphs };
+    return { y: top + row * box.lineHeight, x: offset, width: lineWidth, glyphs };
   });
   return { lines: pageLines, glyphCount: revealAt.length, timeline: { revealAt, holds } };
 }
