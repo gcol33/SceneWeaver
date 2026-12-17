@@ -1,6 +1,6 @@
 import { expectSeparate } from '../support/geometry.ts';
 import { describe, expect, it } from 'vitest';
-import { STAGE_SIZE, fitStage, slotTextBox, type Orientation } from '../../src/stage/geometry.ts';
+import { STAGE_SIZE, fitStage, slotTextBox, type Orientation, type TextSlot } from '../../src/stage/geometry.ts';
 import { GAME_LAYOUT, gameLayout } from '../../src/view/layout.ts';
 
 describe('fitStage', () => {
