@@ -370,6 +370,7 @@ export class GameView {
   #build(): void {
     const root = this.#options.stage.element;
     root.replaceChildren();
+    if (this.#browser) root.append(this.#browser.toolbar);
     root.dataset.style = this.#style;
     const label = (text: string, slot: TextSlot) => this.#label(text, this.#theme.ui, this.#theme.colors.text, slot);
     applyThemeColors(root, this.#theme);
@@ -544,6 +545,7 @@ export class GameView {
       this.#hidden = false;
       root.removeAttribute('data-art');
     }
+    root.toggleAttribute('data-advance', model.awaitsAdvance && !model.revealing && model.storyBoxVisible);
     root.toggleAttribute('data-read', !!this.#events && run.blockWasRead);
     views.banner.set(opening ? titleLines(this.#options.story.title) : undefined);
     views.combat.show(model.screen, afterLoad || model.settings.skip || model.settings.speed === 'fast');
@@ -634,7 +636,7 @@ export class GameView {
 
   #onKey(event: KeyboardEvent): void {
     const target = event.target;
-    if (this.#browser?.dialog.open || (target instanceof Element && target.closest('.sw-dev'))) return;
+    if (this.#browser?.dialog.open || (target instanceof Element && target.closest('.sw-dev,.sw-reading-tools'))) return;
     if (this.#events && !this.#menuOpen) {
       const battle = this.state.run.pending?.module === 'battle';
       if (event.code === 'KeyP' && battle && !event.repeat) { this.#events.pause(); return; }

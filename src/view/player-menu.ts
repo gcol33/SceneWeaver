@@ -43,6 +43,38 @@ export function playerMenu(game: GameView, options: GameViewOptions, files: () =
     localStorage.setItem(storage + ':muted', String(muted));
   };
   mix();
+  function reset() {
+    if (!confirm('Reset all progress? This will clear your saved game.')) return;
+    close();
+    for (const key of ['1', '2', '3', 'auto']) saves.clear(key);
+    game.dispatch({ type: 'restart', full: true });
+  }
+  function audioControls(parent: HTMLElement) {
+    const mute = button(parent, '', () => { muted = !muted; mix(); refresh(); });
+    mute.ariaLabel = 'Toggle mute';
+    const slider = node(parent, 'input');
+    slider.type = 'range';
+    slider.title = 'Volume';
+    slider.ariaLabel = 'Volume level';
+    slider.oninput = () => { volume = slider.valueAsNumber; mix(); refresh(); };
+    function refresh() {
+      mute.textContent = muted ? 'Unmute' : 'Mute';
+      mute.setAttribute('aria-pressed', String(muted));
+      slider.value = String(volume);
+    }
+    refresh();
+    return refresh;
+  }
+  const toolbar = node(options.stage.element, 'div');
+  toolbar.className = 'sw-reading-tools';
+  toolbar.onclick = event => event.stopPropagation();
+  const sync = audioControls(toolbar);
+  dialog.onclose = sync;
+  const clear = button(toolbar, '↺', reset);
+  clear.ariaLabel = clear.title = 'Reset Progress';
+  const advance = button(toolbar, 'Continue', () => game.dispatch({ type: 'advance' }));
+  advance.className = 'sw-continue';
+  advance.ariaLabel = 'Continue to next text';
   function show(tab: string) {
     const { run, read } = game.state;
     const { inventory } = run;
@@ -72,8 +104,15 @@ export function playerMenu(game: GameView, options: GameViewOptions, files: () =
         section('Knowledge', skills, 'No discoveries yet');
         if (hero) {
           const known = actions(profile, run).skills;
-          section('Abilities', hero.skills.filter(s => !s.consumesItem).map(s =>
-            known.includes(s) ? s.name + '   ' + s.manaCost + ' MP' : '???   Requires ' + (s.requiresItem ?? s.requiresSkill ?? s.requiresFlag)), 'No abilities learned');
+          node(page, 'h3', 'Abilities');
+          for (const skill of hero.skills.filter(s => !s.consumesItem)) {
+            const row = node(page, 'div', skill.name + (skill.manaCost ? '   ' + skill.manaCost + ' MP' : ''));
+            if (skill.description) node(row, 'div', skill.description);
+            if (!known.includes(skill)) {
+              node(row, 'div', 'Requires: ' + (skill.requiresItem ?? skill.requiresSkill ?? skill.requiresFlag));
+              row.setAttribute('aria-disabled', 'true');
+            }
+          }
         }
         break;
       case 'Stats':
@@ -93,23 +132,8 @@ export function playerMenu(game: GameView, options: GameViewOptions, files: () =
         picker(page, 'Theme', themes.map(t => [t.id, t.name]), game.themeId, id => { void game.setTheme(id); });
         picker(page, 'Text display', [['fixed', 'Fixed'], ['expanding', 'Expanding']], game.getTextDisplayMode(), mode => game.setTextDisplayMode(mode));
         picker(page, 'Lines', Array.from({ length: 10 }, (_, i) => [String(i + 1)]), String(game.getFixedLines()), n => game.setFixedLines(Number(n)));
-        const mute = button(page, muted ? 'Unmute' : 'Mute', () => {
-          muted = !muted;
-          mute.textContent = muted ? 'Unmute' : 'Mute';
-          mix();
-        });
-        mute.ariaLabel = 'Toggle mute';
-        const slider = node(node(page, 'label', 'Volume'), 'input');
-        slider.type = 'range';
-        slider.ariaLabel = 'Volume level';
-        slider.value = String(volume);
-        slider.oninput = () => { volume = slider.valueAsNumber; mix(); };
-        button(page, 'Reset Progress', () => {
-          if (!confirm('Reset all progress? This will clear your saved game.')) return;
-          close();
-          for (const key of ['1', '2', '3', 'auto']) saves.clear(key);
-          game.dispatch({ type: 'restart', full: true });
-        });
+        audioControls(page);
+        button(page, 'Reset Progress', reset);
         break;
       }
       case 'Saves':
@@ -122,5 +146,5 @@ export function playerMenu(game: GameView, options: GameViewOptions, files: () =
     }
   }
   for (const name of modes) button(tabs, name, () => show(name));
-  return { dialog, open() { show('Items'); dialog.showModal(); } };
+  return { dialog, toolbar, open() { show('Items'); dialog.showModal(); } };
 }

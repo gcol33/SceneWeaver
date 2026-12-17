@@ -30,6 +30,7 @@ export interface Move {
 }
 
 interface Skill extends Move {
+  description?: string;
   id: string;
   manaCost: number;
   restoreMana?: number;
