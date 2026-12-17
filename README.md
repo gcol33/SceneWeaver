@@ -6,11 +6,10 @@ The design is in [docs/architecture.md](docs/architecture.md).
 
 ## Status
 
-Phase 2: the story compiler, the game state machine with saves, and the game
-screen. The Andi game (139 scenes, in the sibling checkout
-`../andi-escape-from-rennweg`) compiles and plays up to the scenes that need
-the battle, quiz, tarot and memory modules, which show a notice. See
-[docs/handover-phase2.md](docs/handover-phase2.md).
+The Andi game runs from the sibling checkout at `../andi-escape-from-rennweg`.
+All 139 scenes compile, including battles, quizzes, tarot and memory recaps.
+HarfBuzz shapes the text in Node and in the browser. The browser draws
+the shaped outlines as SVG. See [the phase 3 handover](docs/handover-phase3.md).
 
 ## Commands
 
@@ -19,8 +18,7 @@ npm install
 npx playwright install chromium firefox webkit
 npm run dev        # the game at http://localhost:5173, recompiled when a scene file changes
 npm run compile    # compile the story and print every diagnostic (Node only)
-npm run check      # compile, then check text fit per theme in Chromium
-npm run check:all  # the same in Chromium, Firefox and WebKit
+npm run check      # compile and check text fit for every theme in Node
 npm test           # unit tests
 npm run test:e2e   # browser tests in Chromium, Firefox and WebKit
 npm run build      # typecheck, check, static site in dist/ that opens from disk
