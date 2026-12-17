@@ -2,6 +2,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Game } from '../src/compiler/node.ts';
 
+import { andiContent } from './andi-content.ts';
+
 const here = dirname(fileURLToPath(import.meta.url));
 
 /**
@@ -11,6 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
  */
 export const andiGame: Game = {
   root: resolve(process.env.SW_ANDI_ROOT ?? resolve(here, '..', '..', 'andi-escape-from-rennweg')),
+  content: andiContent,
   config: {
     title: 'Andi: Escape from Rennweg',
     scenesDir: 'scenes',

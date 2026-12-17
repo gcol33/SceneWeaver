@@ -5,7 +5,7 @@ import { auditInPage, type AuditRequest } from './audit.ts';
 import { auditRequest } from './matrix.ts';
 
 const TEXT = 'The quick brown fox jumps over the lazy dog, then turns around and does it once more for good measure.';
-const request = (): AuditRequest => auditRequest([TEXT], test.info().project.name);
+const request = (): AuditRequest => auditRequest([TEXT]);
 
 /** Holds every font request of the page until the returned function is called. */
 async function holdFonts(page: Page): Promise<() => void> {

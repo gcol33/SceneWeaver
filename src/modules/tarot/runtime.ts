@@ -1,0 +1,53 @@
+import { randomIndex } from '../../game/rng.ts';
+import { hasItem } from '../../game/rules.ts';
+import { interactive, proceed } from '../interactive.ts';
+
+interface Card {
+  name: string;
+  image: string;
+  hasSkill?: string;
+  hasItem?: string;
+  flavor: string;
+  hint: string;
+}
+
+interface Reading {
+  cards: Card[];
+  revealed: number;
+  hint: string;
+}
+
+export const tarotRuntime = interactive<Reading, { ready_target: string; target: string }>({
+  id: 'tarot',
+  action: 'draw_tarot',
+  initial: () => ({ cards: [], revealed: 0, hint: '' }),
+  start(slice, data, { inventory, rngSeed }, { story }) {
+    const deck = story.content?.tarotCards as Card[];
+    const missing = deck.filter(card => card.hasSkill ? !inventory.skills.includes(card.hasSkill) :
+      !hasItem(inventory, card.hasItem as string));
+    if (!missing.length) return { slice, target: data.ready_target };
+    const draw = (pool: Card[]) => {
+      const pick = randomIndex(rngSeed, pool.length);
+      rngSeed = pick.seed;
+      return pool.splice(pick.index, 1)[0] as Card;
+    };
+    const primary = draw(missing);
+    const rest = deck.filter(card => card !== primary);
+    const spread = [primary, draw(rest), draw(rest)];
+    const cards = Array.from({ length: 3 }, () => draw(spread));
+    return { slice: { cards, revealed: 0, hint: primary.hint }, run: { rngSeed } };
+  },
+  screen({ cards, revealed, hint }) {
+    const current = cards[revealed - 1];
+    return {
+      title: 'Tarot',
+      cards: cards.map((card, index) => 'assets/tarot/' + (index < revealed ? card.image : 'card_back.svg')),
+      log: revealed > cards.length ? ['Franz', hint] : [current?.name ?? 'Three cards lie face down.', current?.flavor ?? ''],
+      buttons: [revealed < cards.length ? { label: 'Reveal card', input: 'next' } : proceed],
+    };
+  },
+  select(slice, _input, data) {
+    return slice.revealed > slice.cards.length ? { slice, target: data.target }
+      : { slice: { ...slice, revealed: slice.revealed + 1 } };
+  },
+});

@@ -14,6 +14,8 @@ export const HUD_SLOT = 'hud';
 /** Where everything on the game screen sits, in virtual pixels. Themes cannot change it. */
 export interface GameLayout {
   readonly story: TextSlot;
+  readonly log: TextSlot[];
+  readonly controls: TextSlot[];
   /** Choice buttons from top to bottom; offered choices fill them from the first. */
   readonly choices: readonly TextSlot[];
   readonly endingTitle: TextSlot;
@@ -41,6 +43,10 @@ function column(count: number, x: number, y: number, width: number, height: numb
   }));
 }
 
+function controls(x: number, y: number, width: number, height: number): TextSlot[] {
+  return [0, 1].flatMap(col => column(3, x + col * (width + 20), y, width, height, 20, 2));
+}
+
 function hudRow(x: number, y: number, width: number, gap: number, perRow: number): Record<HudButton, TextSlot> {
   const entries = HUD_BUTTONS.map((name, i): [HudButton, TextSlot] => [
     name,
@@ -60,6 +66,8 @@ function hudRow(x: number, y: number, width: number, gap: number, perRow: number
 
 export const GAME_LAYOUT: Readonly<Record<Orientation, GameLayout>> = {
   landscape: {
+    log: column(2, 160, 700, 1600, 152, 16, 3),
+    controls: controls(160, 318, 470, 106),
     story: { x: 160, y: 700, width: 1600, height: 320, paddingX: 32, paddingY: 32, lines: 4, align: 'start' },
     choices: column(CHOICE_SLOT_COUNT, 360, 236, 1200, 64, 12, 1),
     endingTitle: { x: 160, y: 96, width: 1600, height: 112, paddingX: 32, paddingY: 24, lines: 1, align: 'center' },
@@ -70,6 +78,8 @@ export const GAME_LAYOUT: Readonly<Record<Orientation, GameLayout>> = {
     spriteBox: { width: 640, height: 600 },
   },
   portrait: {
+    log: column(2, 40, 1240, 1000, 280, 16, 5),
+    controls: controls(40, 760, 490, 132),
     story: { x: 40, y: 1240, width: 1000, height: 576, paddingX: 32, paddingY: 32, lines: 8, align: 'start' },
     choices: column(CHOICE_SLOT_COUNT, 40, 484, 1000, 112, 12, 2),
     endingTitle: { x: 40, y: 200, width: 1000, height: 208, paddingX: 32, paddingY: 24, lines: 2, align: 'center' },
@@ -83,6 +93,8 @@ export const GAME_LAYOUT: Readonly<Record<Orientation, GameLayout>> = {
 
 /** The slots whose text the build checks for fit, by the name text fields use. */
 export const CHECKED_SLOTS: Readonly<Record<string, (layout: GameLayout) => TextSlot>> = {
+  log: layout => layout.log[0] as TextSlot,
+  control: layout => layout.controls[0] as TextSlot,
   [STORY_SLOT]: (layout) => layout.story,
   [CHOICE_SLOT]: (layout) => layout.choices[0] as TextSlot,
   [ENDING_TITLE_SLOT]: (layout) => layout.endingTitle,

@@ -34,7 +34,7 @@ paths.forEach((path, index) => {
     test(`from the intro to ${path.stop.kind} ${path.stop.scene} in ${path.choices.length} choices (${theme}, ${viewport.width}x${viewport.height})`, async ({ page }, testInfo) => {
       await page.setViewportSize(viewport);
       await openGame(page, { theme, seed: path.seed });
-      const request = auditRequest({ path: path.choices }, testInfo.project.name);
+      const request = auditRequest({ path: path.choices });
       const report = await page.evaluate(auditInPage, request);
       testInfo.annotations.push({ type: 'playthrough', description: `${report.scenes.length} scenes, ${report.pages} pages audited, ${report.rectChecks} glyph rects read` });
       console.log(`playthrough ${testInfo.project.name} ${path.stop.scene} ${viewport.width}x${viewport.height}: ${report.scenes.length} scenes, ${report.pages} pages, ${report.frames} frames, ${report.rectChecks} rects`);

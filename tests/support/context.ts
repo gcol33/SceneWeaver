@@ -1,5 +1,5 @@
 import { RuntimeRegistry, type GameContext, type ModuleRuntime } from '../../src/game/context.ts';
-import { MODULE_RUNTIMES } from '../../src/modules/runtimes.ts';
+import { coreRuntime } from '../../src/modules/core/runtime.ts';
 import type { Story } from '../../src/story/types.ts';
 import type { Page } from '../../src/text/index.ts';
 
@@ -19,7 +19,7 @@ export function testContext(
 ): GameContext {
   return {
     story,
-    modules: new RuntimeRegistry(options.modules ?? MODULE_RUNTIMES),
+    modules: new RuntimeRegistry(options.modules ?? [coreRuntime]),
     pages: options.pagesOf ?? ((source) => [fakePage(source.length)]),
   };
 }

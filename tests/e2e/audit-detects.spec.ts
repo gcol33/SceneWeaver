@@ -8,7 +8,7 @@ import { auditRequest } from './matrix.ts';
  * Each test breaks the page in one of those ways and expects the audit to say so.
  */
 const TEXT = 'The quick brown fox jumps over the lazy dog, then turns around and does it once more for good measure.';
-const request = (what: AuditRequest['what'] = [TEXT]): AuditRequest => auditRequest(what, test.info().project.name);
+const request = (what: AuditRequest['what'] = [TEXT]): AuditRequest => auditRequest(what);
 
 async function openDemo(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });

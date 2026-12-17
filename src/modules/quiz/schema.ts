@@ -10,10 +10,10 @@ export const quizSchema: ModuleSchema = {
       time_per_question: f.int({ min: 1 }),
       questions: f.list(
         f.object({
-          question: f.text('story', null, 'quiz question'),
+          question: f.text('ui', 'log', 'quiz question'),
           answers: f.list(
             f.object({
-              text: f.text('ui', null, 'quiz answer'),
+              text: f.text('ui', 'control', 'quiz answer'),
               correct: f.optional(f.boolean(), false),
             }),
           ),

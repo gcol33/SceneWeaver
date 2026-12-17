@@ -110,6 +110,7 @@ export interface Scene {
 }
 
 export interface Story {
+  readonly content?: Readonly<Record<string, unknown>>;
   readonly formatVersion: number;
   readonly title: string;
   /** Scene a new game starts in. */

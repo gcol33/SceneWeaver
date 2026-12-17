@@ -4,6 +4,7 @@ import type { GameState } from './state.ts';
 
 /** What running one scene action leads to. */
 export type ActionResult =
+  | { readonly kind: 'module'; readonly state: GameState }
   /** The scene goes on with its next action. */
   | { readonly kind: 'continue'; readonly state: GameState }
   /** Another scene is entered; later actions of this scene do not run. */
@@ -20,13 +21,22 @@ export interface ActionHandler {
   run(state: GameState, data: Readonly<Record<string, unknown>>, context: GameContext): ActionResult;
 }
 
+export interface ModuleScreen {
+  title: string;
+  log: [string, string];
+  buttons: { label: string; input: string; disabled?: boolean }[];
+  cards?: string[];
+}
+
 /** The playing half of a module: what its scene actions do and the state it keeps. */
 export interface ModuleRuntime {
   readonly id: string;
   /** Handlers of the module's scene actions, by action type. */
   readonly actions: Readonly<Record<string, ActionHandler>>;
   /** The module's state slice at the start of a run. Absent: the module keeps no state. */
-  readonly initialSlice?: () => unknown;
+  readonly initialSlice?: (previous?: unknown) => unknown;
+  readonly screen?: (state: GameState, context: GameContext) => ModuleScreen;
+  readonly tick?: (state: GameState, dtMs: number, context: GameContext) => GameState;
   /** Handles the module's own inputs (`{ type: 'module', module, input }`). */
   readonly reduce?: (state: GameState, input: unknown, context: GameContext) => GameState;
 }
@@ -51,10 +61,10 @@ export class RuntimeRegistry {
   }
 
   /** The state slices of all modules at the start of a run. */
-  initialSlices(): Record<string, unknown> {
+  initialSlices(previous?: Readonly<Record<string, unknown>>): Record<string, unknown> {
     const slices: Record<string, unknown> = {};
     for (const module of this.#modules.values()) {
-      if (module.initialSlice !== undefined) slices[module.id] = module.initialSlice();
+      if (module.initialSlice !== undefined) slices[module.id] = module.initialSlice(previous?.[module.id]);
     }
     return slices;
   }

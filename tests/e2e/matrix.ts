@@ -14,6 +14,6 @@ export const WINDOW_SIZES = [
 export const FRAME_MS = 1000 / 60;
 
 /** The audit request for `what`, at one step per frame, with one tolerance for all browsers. */
-export function auditRequest(what: AuditRequest['what'], _browser: string): AuditRequest {
+export function auditRequest(what: AuditRequest['what']): AuditRequest {
   return { what, frameMs: FRAME_MS, shapingTolerance: 0.25 };
 }

@@ -21,7 +21,7 @@ for (const theme of THEME_IDS) {
 
       test('every text block of the story keeps its layout through the reveal', async ({ page }, testInfo) => {
         await openGame(page, { theme });
-        const request = auditRequest('story', testInfo.project.name);
+        const request = auditRequest('story');
         const report = await page.evaluate(auditInPage, request);
         mkdirSync(REPORT_DIR, { recursive: true });
         writeFileSync(
@@ -33,9 +33,9 @@ for (const theme of THEME_IDS) {
         expect(report.frames).toBeGreaterThan(report.glyphs);
       });
 
-      test('stress texts keep their layout through the reveal', async ({ page }, testInfo) => {
+      test('stress texts keep their layout through the reveal', async ({ page }) => {
         await openGame(page, { theme });
-        const request = auditRequest(STRESS_TEXTS, testInfo.project.name);
+        const request = auditRequest(STRESS_TEXTS);
         const report = await page.evaluate(auditInPage, request);
         expect(report.failures).toEqual([]);
         expect(report.blocks).toBe(STRESS_TEXTS.length);

@@ -71,6 +71,10 @@ function runActions(state: GameState, context: GameContext, hops: number, enterO
       return { state: withRun(current, { phase: 'module', pending: { module: action.module, type: action.type } }), settled: true };
     }
     const result: ActionResult = handler.run(withRun(current, { nextAction: current.run.nextAction + 1 }), action.data, context);
+    if (result.kind === 'module') {
+      const pending = { module: action.module, type: action.type };
+      return { state: withRun(result.state, { phase: 'module', pending, idleMs: 0 }), settled: true };
+    }
     if (result.kind === 'goto') return { state: enterSceneAfter(result.state, result.target, context, hops + 1), settled: true };
     current = result.kind === 'present' ? withRun(result.state, { blocks: result.blocks, presented: result.choices }) : result.state;
   }
@@ -143,7 +147,7 @@ export function resetRun(state: GameState, full: boolean, context: GameContext):
       keyFlags: full ? [] : run.keyFlags,
       inventory: full ? EMPTY_INVENTORY : { ...run.inventory, consumables: {} },
       cause: full ? null : run.cause,
-      modules: context.modules.initialSlices(),
+      modules: context.modules.initialSlices(full ? undefined : run.modules),
     },
   };
 }

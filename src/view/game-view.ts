@@ -47,6 +47,9 @@ interface Views {
   readonly endingTitle: TextSlotView;
   readonly notice: TextSlotView;
   readonly choices: readonly TextButton[];
+  readonly controls: TextButton[];
+  readonly log: TextSlotView[];
+  readonly cards: HTMLElement[];
   readonly hud: Readonly<Record<HudButton, TextButton>>;
 }
 
@@ -70,7 +73,7 @@ export class GameView {
   /** Why the last save could not be loaded, for the console and tests. */
   #lastError: string | null = null;
   /** What is currently drawn, to redraw only what changed. */
-  #drawn = { pageKey: '', choices: '', title: '', caption: '', notice: '', background: '', sprites: '', hud: '' };
+  #drawn = { pageKey: '', choices: '', log: '', cards: '', title: '', caption: '', notice: '', background: '', sprites: '', hud: '' };
 
   private constructor(options: GameViewOptions, theme: Theme, seed: number, resume: boolean) {
     this.#options = options;
@@ -255,11 +258,25 @@ export class GameView {
     const endingTitle = new TextSlotView(root, layout.endingTitle, { name: 'endingTitle', cursor: false });
     const story = new TextSlotView(root, layout.story, { name: 'story', cursor: true });
     const notice = new TextSlotView(root, layout.notice, { name: 'notice', cursor: false });
+    const cards = Array.from({ length: 3 }, (_, i) => {
+      const card = document.createElement('div');
+      card.className = 'sw-card';
+      const portrait = this.#options.stage.orientation === 'portrait';
+      card.style.left = (portrait ? 60 + i * 330 : 1160 + i * 202) + 'px';
+      card.style.top = (portrait ? 425 : 275) + 'px';
+      card.style.width = (portrait ? 300 : 190) + 'px';
+      card.style.height = (portrait ? 305 : 380) + 'px';
+      root.append(card);
+      return card;
+    });
+    const log = layout.log.map((slot, i) => new TextSlotView(root, slot, { name: 'log-' + i, cursor: false }));
+    log.forEach(view => view.setShown(false));
+    const controls = layout.controls.map((slot, i) => new TextButton(root, slot, 'control-' + i));
     const choices = layout.choices.map((slot, i) => new TextButton(root, slot, `choice-${i}`));
     const hud = Object.fromEntries(HUD_BUTTONS.map((name) => [name, new TextButton(root, layout.hud[name], `hud-${name}`)])) as Record<HudButton, TextButton>;
 
-    this.#views = { background, sprites, story, caption, endingTitle, notice, choices, hud };
-    this.#drawn = { pageKey: '', choices: '', title: '', caption: '', notice: '', background: '', sprites: '', hud: '' };
+    this.#views = { background, sprites, story, caption, endingTitle, notice, choices, controls, log, cards, hud };
+    this.#drawn = { pageKey: '', choices: '', log: '', cards: '', title: '', caption: '', notice: '', background: '', sprites: '', hud: '' };
     for (const view of [caption, endingTitle, notice]) view.setShown(false);
     this.#render(false);
   }
@@ -336,20 +353,39 @@ export class GameView {
     }
     views.story.reveal(model.revealCount);
 
-    const choices = JSON.stringify(model.choices);
+    const choices = JSON.stringify([model.choices, model.screen?.buttons]);
     if (choices !== drawn.choices) {
-      views.choices.forEach((button, i) => {
+      const [active, inactive, slots] = model.screen
+        ? [views.controls, views.choices, layout.controls] as const
+        : [views.choices, views.controls, layout.choices] as const;
+      inactive.forEach(button => button.hide());
+      active.forEach((button, i) => {
         const choice = model.choices[i];
-        if (choice === undefined) button.hide();
-        else button.show(this.#label(choice.label, this.#theme.ui, this.#theme.colors.text, layout.choices[i] as TextSlot), () => this.dispatch(choice.action));
+        if (!choice) button.hide();
+        else {
+          button.setDisabled(model.screen?.buttons[i]?.disabled === true);
+          button.show(this.#label(choice.label, this.#theme.ui, this.#theme.colors.text, slots[i] as TextSlot), () => this.dispatch(choice.action));
+        }
       });
       drawn.choices = choices;
     }
-
-    const title = model.endingTitle ?? '';
-    if (title !== drawn.title) {
-      this.#showText(views.endingTitle, model.endingTitle, layout.endingTitle);
-      drawn.title = title;
+    const log = JSON.stringify(model.screen?.log ?? null);
+    if (log !== drawn.log) {
+      views.log.forEach((view, i) => this.#showText(view, model.screen?.log[i] ?? null, layout.log[i] as TextSlot));
+      drawn.log = log;
+    }
+    const cards = JSON.stringify(model.screen?.cards ?? null);
+    if (cards !== drawn.cards) {
+      views.cards.forEach((element, i) => {
+        const path = model.screen?.cards?.[i];
+        element.style.backgroundImage = path ? 'url("' + this.#options.assetUrl(path) + '")' : '';
+      });
+      drawn.cards = cards;
+    }
+    const title = model.screen?.title ?? model.endingTitle;
+    if ((title ?? '') !== drawn.title) {
+      this.#showText(views.endingTitle, title, layout.endingTitle);
+      drawn.title = title ?? '';
     }
     const caption = model.caption ?? '';
     if (caption !== drawn.caption) {

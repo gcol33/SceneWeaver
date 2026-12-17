@@ -1,4 +1,4 @@
-import type { GameContext } from '../game/context.ts';
+import type { GameContext, ModuleScreen } from '../game/context.ts';
 import type { GameAction } from '../game/reducer.ts';
 import { offeredChoices } from '../game/rules.ts';
 import type { GameState, Settings } from '../game/state.ts';
@@ -34,6 +34,7 @@ export interface ViewModel {
   readonly choices: readonly ChoiceButton[];
   readonly endingTitle: string | null;
   readonly caption: string | null;
+  readonly screen: ModuleScreen | null;
   readonly notice: string | null;
   readonly canGoBack: boolean;
   readonly settings: Settings;
@@ -47,11 +48,15 @@ export function viewModel(state: GameState, context: GameContext): ViewModel {
   const page = source === undefined ? null : (context.pages(source)[run.page] ?? null);
   const endingShown = run.phase === 'ending' && scene.ending?.restart === true;
 
+  const screen = run.pending ? context.modules.module(run.pending.module)?.screen?.(state, context) ?? null : null;
   let choices: ChoiceButton[] = [];
   if (run.phase === 'choices') {
     choices = offeredChoices(run, scene).map((choice, index) => ({ label: choice.label, action: { type: 'choose', index } }));
   } else if (endingShown) {
     choices = [{ label: PLAY_AGAIN_LABEL, action: { type: 'playAgain' } }];
+  } else if (screen && run.pending) {
+    const { module } = run.pending;
+    choices = screen.buttons.map(({ label, input }) => ({ label, action: { type: 'module', module, input } }));
   } else if (run.phase === 'module') {
     // The story cannot go on from here, so the one way forward is a new run.
     choices = [{ label: START_OVER_LABEL, action: { type: 'restart', full: false } }];
@@ -70,7 +75,8 @@ export function viewModel(state: GameState, context: GameContext): ViewModel {
     choices,
     endingTitle: endingShown ? (scene.ending?.title ?? context.story.defaultEndingTitle) : null,
     caption: scene.caption,
-    notice: run.pending === null ? null : moduleNotice(run.pending.module),
+    screen,
+    notice: screen || run.pending === null ? null : moduleNotice(run.pending.module),
     canGoBack: state.history.length > 0,
     settings: state.settings,
   };
