@@ -14,7 +14,10 @@ export function unlock(host: HTMLElement, clock: Clock, gate: NonNullable<Player
   group.setAttribute('aria-label', 'Enter ' + count + '-character password');
   const message = document.createElement('output');
   message.id = 'lockout-message';
-  panel.append(group, message);
+  const container = document.createElement('div');
+  container.id = 'password-container';
+  container.append(group, message);
+  panel.append(container);
   host.append(panel);
   const fields = Array.from({ length: count }, (_, i) => {
     const field = document.createElement('input');
@@ -37,6 +40,7 @@ export function unlock(host: HTMLElement, clock: Clock, gate: NonNullable<Player
         const field = fields[i++];
         if (!field) break;
         field.value = c.toUpperCase();
+        field.classList.add('filled');
       }
       fields[Math.min(i, count - 1)]?.focus();
       if (fields.some(field => !field.value)) return;
@@ -49,6 +53,7 @@ export function unlock(host: HTMLElement, clock: Clock, gate: NonNullable<Player
       field.oninput = () => {
         const value = field.value;
         field.value = '';
+        field.classList.remove('filled');
         fill(i, value);
       };
       field.onpaste = event => {
@@ -60,6 +65,7 @@ export function unlock(host: HTMLElement, clock: Clock, gate: NonNullable<Player
         if (event.key === 'Backspace' && !field.value && prev) {
           event.preventDefault();
           prev.value = '';
+          prev.classList.remove('filled');
           prev.focus();
         }
         if (event.key === 'ArrowLeft') prev?.focus();
@@ -79,7 +85,7 @@ export function unlock(host: HTMLElement, clock: Clock, gate: NonNullable<Player
         group.style.transform = 'translateX(' + 8 * Math.sin(elapsed * Math.PI / 50) + 'px)';
         if (elapsed < 500) return;
         group.style.transform = '';
-        fields.forEach(field => { field.value = ''; });
+        fields.forEach(field => { field.value = ''; field.classList.remove('filled'); });
         if (++attempts >= 3) {
           mode = 'locked';
           template = gate.messages[Math.floor(Math.random() * gate.messages.length)] as string;
