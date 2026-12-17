@@ -15,6 +15,7 @@ export interface ChoiceButton {
 /** Everything the game screen shows for a state. Derived, never stored. */
 export interface ViewModel {
   readonly background: string | null;
+  readonly fadeDuration?: number;
   readonly sprites: readonly Sprite[];
   readonly music: string | null;
   /**
@@ -62,8 +63,12 @@ export function viewModel(state: GameState, context: GameContext): ViewModel {
     choices = [{ label: START_OVER_LABEL, action: { type: 'restart', full: false } }];
   }
 
+  const destination = run.presented?.[0];
+  const fade = destination?.annotations.fadeDuration;
+  const target = destination && typeof fade === 'number' ? context.story.scenes[destination.target] : undefined;
   return {
-    background: screen?.background ?? scene.background,
+    fadeDuration: typeof fade === 'number' ? fade : undefined,
+    background: screen?.background ?? target?.background ?? scene.background,
     sprites: scene.sprites,
     music: screen?.music ?? scene.music ?? context.story.defaultMusic,
     page,

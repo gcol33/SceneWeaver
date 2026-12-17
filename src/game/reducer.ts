@@ -86,6 +86,8 @@ function tick(state: GameState, dtMs: number, context: GameContext): GameState {
   }
   const idleMs = run.idleMs + dtMs;
   const waited = { ...state, run: { ...run, idleMs } };
+  const delay = run.presented?.[0]?.annotations.advanceDelay;
+  if (run.block === 0 && typeof delay === 'number') return idleMs >= delay ? continueText(waited, context) : waited;
   if (isSkipping(state) && idleMs >= SKIP_ADVANCE_MS) return continueText(waited, context);
   if (state.settings.auto && idleMs >= AUTO_ADVANCE_MS) return continueText(waited, context);
   return waited;
