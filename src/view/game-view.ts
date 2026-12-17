@@ -152,7 +152,7 @@ export class GameView {
         const fade = Math.min(1, this.#artMs / 400);
         sprites.style.opacity = String(fade);
         background.style.transform = this.#zoom ? 'scale(' + (1.05 - 0.05 * Math.cos(this.#artMs * Math.PI / 15000)) + ')' : '';
-        background.style.opacity = String(this.#state.run.presented ? Math.min(1, this.#artMs / 2500) : fade);
+        background.style.setProperty('--sw-fade', String(this.#state.run.presented ? Math.min(1, this.#artMs / 2500) : fade));
       }
       this.#views.combat.tick(dtMs);
       this.#apply({ type: 'tick', dtMs });
@@ -528,7 +528,7 @@ export class GameView {
     if (screenChanged) root.dataset.screen = kind;
     if (afterLoad || screenChanged || drawn.background !== model.background) {
       this.#artMs = afterLoad ? 2500 : 0;
-      if (afterLoad) { views.background.style.opacity = '1'; views.sprites.style.opacity = '1'; }
+      if (afterLoad) { views.background.style.setProperty('--sw-fade', '1'); views.sprites.style.opacity = '1'; }
       this.#hidden = false;
       root.removeAttribute('data-art');
     }

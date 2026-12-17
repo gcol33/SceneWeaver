@@ -106,6 +106,9 @@
 }
 [data-orientation=portrait] .sw-game-title { top:auto; bottom:0; left:40px; font-size:29px; }
 [data-screen=title] .sw-game-title, [data-menu] .sw-game-title { visibility:hidden; }
+.sw-background::after {
+  content:""; position:absolute; inset:0; background:black; opacity:calc(1 - var(--sw-fade,1)); pointer-events:none;
+}
 .sw-stage[data-screen=battle] .sw-background { filter: brightness(calc(1 + var(--flash,0))); }
 .sw-stage[data-screen=battle][data-intro]::after {
   content:attr(data-intro); position:absolute; left:0; right:0; top:42%; text-align:center;
