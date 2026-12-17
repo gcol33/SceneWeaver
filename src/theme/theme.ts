@@ -1,4 +1,4 @@
-import type { EmphasisStyle, MarkupContext } from '../text/index.ts';
+import type { EmphasisStyle, FontCoverage, MarkupContext } from '../text/index.ts';
 
 /** One font file a theme needs. */
 export interface FontSource {
@@ -34,6 +34,11 @@ export interface Theme {
   readonly id: string;
   readonly name: string;
   readonly fonts: readonly FontSource[];
+  /**
+   * Families, in order, that draw a character the role's own font lacks.
+   * Each must be one of `fonts`. A character none of them has is a build error.
+   */
+  readonly fallbackFamilies: readonly string[];
   readonly story: TextRole;
   readonly ui: TextRole;
   readonly colors: ThemeColors;
@@ -47,7 +52,7 @@ export interface Theme {
 }
 
 /** The markup context for one text role of a theme, in a given colour. */
-export function markupContext(theme: Theme, role: TextRole, color: string): MarkupContext {
+export function markupContext(theme: Theme, role: TextRole, color: string, coverage: FontCoverage): MarkupContext {
   return {
     base: { family: role.family, sizePx: role.sizePx, weight: role.weight, italic: false, color, keyword: null },
     bold: theme.bold,
@@ -55,5 +60,7 @@ export function markupContext(theme: Theme, role: TextRole, color: string): Mark
     palette: theme.palette,
     keywords: theme.keywords,
     cps: theme.cps,
+    fallbackFamilies: theme.fallbackFamilies,
+    coverage,
   };
 }

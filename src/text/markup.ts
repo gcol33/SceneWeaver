@@ -1,3 +1,4 @@
+import type { FontCoverage } from './font-chain.ts';
 import type { TextStyle } from './style.ts';
 
 /** How emphasis markup changes the base style. Set by the theme. */
@@ -18,6 +19,9 @@ export interface MarkupContext {
   readonly keywords: Readonly<Record<string, EmphasisStyle>>;
   /** Reveal speed in characters per second outside any `{cps}` tag. */
   readonly cps: number;
+  /** Families tried, in order, for a character the style's own family lacks. */
+  readonly fallbackFamilies: readonly string[];
+  readonly coverage: FontCoverage;
 }
 
 export type Token =

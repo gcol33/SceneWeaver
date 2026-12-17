@@ -12,13 +12,17 @@ const SHARE_TECH_MONO = font('Share Tech Mono', 'ShareTechMono-Regular.ttf');
 const AUDIOWIDE = font('Audiowide', 'Audiowide-Regular.ttf');
 const RIGHTEOUS = font('Righteous', 'Righteous-Regular.ttf');
 const BANGERS = font('Bangers', 'Bangers-Regular.ttf');
+/** Arrows, stars, check marks and other symbols the display fonts lack. */
+const SYMBOLS = font('Noto Sans Symbols 2', 'NotoSansSymbols2-Regular.ttf');
+const FALLBACK_FAMILIES = [SYMBOLS.family];
 
 /** Themes of the Andi game ported to design tokens. */
 export const THEMES: readonly Theme[] = [
   {
     id: 'nes',
     name: 'NES',
-    fonts: [PRESS_START],
+    fonts: [PRESS_START, SYMBOLS],
+    fallbackFamilies: FALLBACK_FAMILIES,
     story: { family: 'Press Start 2P', sizePx: 28, weight: 400 },
     ui: { family: 'Press Start 2P', sizePx: 18, weight: 400 },
     colors: {
@@ -39,7 +43,8 @@ export const THEMES: readonly Theme[] = [
   {
     id: 'dos',
     name: 'DOS',
-    fonts: [VT323],
+    fonts: [VT323, SYMBOLS],
+    fallbackFamilies: FALLBACK_FAMILIES,
     story: { family: 'VT323', sizePx: 52, weight: 400 },
     ui: { family: 'VT323', sizePx: 36, weight: 400 },
     colors: {
@@ -60,7 +65,8 @@ export const THEMES: readonly Theme[] = [
   {
     id: '80s',
     name: 'Synthwave',
-    fonts: [ORBITRON, ORBITRON_BOLD],
+    fonts: [ORBITRON, ORBITRON_BOLD, SYMBOLS],
+    fallbackFamilies: FALLBACK_FAMILIES,
     story: { family: 'Orbitron', sizePx: 36, weight: 400 },
     ui: { family: 'Orbitron', sizePx: 22, weight: 700 },
     colors: {
@@ -81,7 +87,8 @@ export const THEMES: readonly Theme[] = [
   {
     id: 'cyberpunk',
     name: 'Cyberpunk',
-    fonts: [SHARE_TECH_MONO, AUDIOWIDE],
+    fonts: [SHARE_TECH_MONO, AUDIOWIDE, SYMBOLS],
+    fallbackFamilies: FALLBACK_FAMILIES,
     story: { family: 'Share Tech Mono', sizePx: 40, weight: 400 },
     ui: { family: 'Audiowide', sizePx: 22, weight: 400 },
     colors: {
@@ -102,7 +109,8 @@ export const THEMES: readonly Theme[] = [
   {
     id: '70s',
     name: '70s',
-    fonts: [RIGHTEOUS],
+    fonts: [RIGHTEOUS, SYMBOLS],
+    fallbackFamilies: FALLBACK_FAMILIES,
     story: { family: 'Righteous', sizePx: 40, weight: 400 },
     ui: { family: 'Righteous', sizePx: 26, weight: 400 },
     colors: {
@@ -123,7 +131,8 @@ export const THEMES: readonly Theme[] = [
   {
     id: 'dragonball',
     name: 'Dragon Ball',
-    fonts: [BANGERS],
+    fonts: [BANGERS, SYMBOLS],
+    fallbackFamilies: FALLBACK_FAMILIES,
     story: { family: 'Bangers', sizePx: 44, weight: 400 },
     ui: { family: 'Bangers', sizePx: 30, weight: 400 },
     colors: {
