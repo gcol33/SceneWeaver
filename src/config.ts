@@ -17,7 +17,7 @@ function standalone(): Plugin {
     transformIndexHtml(html, { bundle }) {
       const entry = Object.values(bundle ?? {}).find(chunk => chunk.type === 'chunk' && chunk.isEntry);
       if (entry?.type !== 'chunk') throw new Error('Missing game entry');
-      if (bundle) delete bundle[entry.fileName];
+      if (bundle) Reflect.deleteProperty(bundle, entry.fileName);
       return html.replace('stylesheet" crossorigin', 'stylesheet"').replace(/<script type="module"[^>]*><\/script>/, () =>
         '<script type="module">' + entry.code.replaceAll('</script', '<\\/script') + '</script>');
     },
@@ -28,7 +28,7 @@ export function gameConfig(game: Game, entry = join(root, 'lib/src/app/main.js')
   return {
     publicDir: fontRoot,
     base: './',
-    define: { 'process.versions.node': 'undefined' },
+    define: { process: 'undefined' },
     optimizeDeps: { exclude: ['sceneweaver'] },
     resolve: { alias: { '/sceneweaver.js': entry } },
     plugins: [sceneweaverGame(game, THEMES), standalone()],
@@ -37,7 +37,7 @@ export function gameConfig(game: Game, entry = join(root, 'lib/src/app/main.js')
       assetsInlineLimit: file => file.endsWith('.wasm') ? true : undefined,
       modulePreload: false,
       chunkSizeWarningLimit: 5120,
-      rolldownOptions: { output: { format: 'es', codeSplitting: false } },
+      rolldownOptions: { external: ['module'], output: { format: 'es', codeSplitting: false } },
     },
   };
 }

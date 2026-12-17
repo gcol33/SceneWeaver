@@ -29,5 +29,5 @@ export function replayRoutes(routes: readonly Route[]) {
       if (state.run.scene !== scene || state.run.phase !== 'ending') throw new Error(scene + ' stopped at ' + state.run.scene);
       return { seed, choices, scenes, stop: { scene, kind: 'ending', module: null } };
     });
-};
+  };
 }

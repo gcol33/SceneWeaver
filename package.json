@@ -29,8 +29,7 @@
   },
   "files": [
     "lib",
-    "public",
-    "src/render/*.css"
+    "public"
   ],
   "exports": {
     ".": "./lib/src/index.js",

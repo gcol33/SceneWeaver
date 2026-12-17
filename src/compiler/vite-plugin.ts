@@ -37,6 +37,7 @@ const MIME: Readonly<Record<string, string>> = {
  * are copied next to the page.
  */
 export function sceneweaverGame(game: Game, themes: readonly Theme[]): Plugin {
+  let building = false;
   let publicDir = '';
   let outDir = '';
   /** The compilation of the scene files as they are now; null after any of them changed. */
@@ -47,6 +48,7 @@ export function sceneweaverGame(game: Game, themes: readonly Theme[]): Plugin {
     name: 'sceneweaver:game',
 
     configResolved(config) {
+      building = config.command === 'build';
       publicDir = config.publicDir;
       outDir = resolve(config.root, config.build.outDir);
     },
@@ -59,7 +61,7 @@ export function sceneweaverGame(game: Game, themes: readonly Theme[]): Plugin {
       if (id !== resolved(GAME_ID) && id !== resolved(TEXTS_ID)) return null;
       if (current === null) {
         current = buildGame(game, themes, publicDir);
-        if (this.meta.watchMode === false && current.story) {
+        if (building && current.story) {
           const problems = checkThemeFits(current.texts, themes, current.fontCoverage, publicDir);
           if (problems.length) this.error(problems.map(formatDiagnostic).join('\n'));
           console.log(current.texts.length, 'texts,', themes.length, 'themes, 0 fit errors');
