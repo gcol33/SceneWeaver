@@ -402,16 +402,15 @@ export class GameView {
     const focus = art?.focus ?? 0.5;
     root.style.setProperty('--focus', `clamp(100%, ${focus * 100}% + ${(0.5 - focus) * 1080}px, 0px)`);
     if (!this.#model.screen?.battle) return;
-    const { left, top, width, tail, start, end } = battleFrame(this.#layout, art);
+    const { left, top, width, tail } = battleFrame(this.#layout, art);
     root.style.setProperty('--tail', tail + 'px');
     const fade = portrait ? 0 : art?.group ? 60 : 160;
-    root.style.setProperty('--fade-left', left + 'px');
-    root.style.setProperty('--fade-right', left + width + 'px');
+    root.style.setProperty('--fade-left', (left > 0 ? left : -fade) + 'px');
+    root.style.setProperty('--fade-right', (left + width < STAGE_SIZE[stage.orientation].width ? left + width : left + width + fade) + 'px');
     root.style.setProperty('--fade-width', fade + 'px');
     root.style.setProperty('--fighter-width', width + 'px');
     root.style.setProperty('--fighter-position', left + 'px ' + top + 'px');
-    root.style.setProperty('--art-top', Math.max(start - 48, top) + 'px');
-    root.style.setProperty('--art-bottom', end + 'px');
+    root.style.setProperty('--art-top', (top > 0 ? top : -48) + 'px');
   }
 
   /** Makes the screen show the current state, touching only what differs from what is drawn. */
@@ -436,7 +435,6 @@ export class GameView {
     if (screenChanged || background !== drawn.background) this.#frameArt();
     if (background !== drawn.background) {
       views.background.style.backgroundImage = model.background === null ? '' : `url("${this.#options.assetUrl(model.background)}")`;
-      root.style.setProperty('--art', background ? 'url("' + new URL(this.#options.assetUrl(background), document.baseURI).href + '")' : 'none');
       drawn.background = background;
     }
     const sprites = JSON.stringify(model.sprites);

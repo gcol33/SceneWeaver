@@ -204,51 +204,65 @@
   box-shadow: inset 0 -4px var(--sw-accent), 0 4px 0 #111;
 }
 [data-style="exp33"] [data-slot="round"] { border-radius: 50%; }
-[data-screen="memory"] {
-  background: radial-gradient(ellipse at 50% 45%,#344568,#0d1323 70%);
-}
 [data-screen="memory"] .sw-background {
   background-blend-mode: screen;
-  background-color: #344568;
-  mask-image: radial-gradient(ellipse,#0008,transparent 65%);
+  background-color: #0d1323;
 }
 [data-screen="memory"] .sw-background::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-radial-gradient(circle,#fff6 0 2px,transparent 3px 60px);
+  background: repeating-radial-gradient(circle,#fff6 0 2px,transparent 3px 60px),
+    radial-gradient(ellipse at 50% 45%,#344568,transparent 70%);
+  mask-image: radial-gradient(ellipse,black,transparent 65%);
 }
 .sw-card { filter: drop-shadow(0 6px 10px #0007); }
-.sw-stage:is([data-orientation="portrait"],[data-screen="battle"])::before {
-  content: "";
-  position: absolute;
-  inset: -60px;
-  background: linear-gradient(#06081b44,#06081b99),var(--art) center / cover;
-  filter: blur(28px);
-}
 [data-orientation="portrait"] .sw-background {
+  background-position: var(--focus) top;
+}
+[data-orientation="portrait"][data-screen="memory"] .sw-background {
+  /* Sample inside the SVG bounds on both edge rows of the scaled stage. */
+  background-size: auto calc(100% + 2px);
+  background-position: center;
+}
+[data-orientation="portrait"]:not([data-screen="memory"]) .sw-background::before {
+  content: "";
   background-position: var(--focus) 148px;
   background-size: auto calc(100% - 520px);
   mask-image: linear-gradient(black calc(100% - 540px),transparent calc(100% - 372px));
 }
-[data-orientation="portrait"]:is([data-screen="ending"],[data-screen="quiz"]) .sw-background {
+[data-orientation="portrait"]:is([data-screen="ending"],[data-screen="quiz"]) .sw-background::before {
   background-position: var(--focus) 312px;
   background-size: auto calc(100% - 800px);
 }
-[data-orientation="portrait"][data-group] .sw-background {
+[data-orientation="portrait"][data-group] .sw-background::before {
   background-size: 100% auto;
   background-position: center 42%;
 }
-.sw-stage[data-screen="battle"] .sw-background {
+/* Sample the upper left scenery behind poses that need room for hands or multiple faces. */
+[data-screen="battle"] .sw-background {
+  background-position: left top;
+  background-size: auto 440%;
+}
+[data-orientation="portrait"][data-screen="battle"] .sw-background {
+  background-size: auto 175%;
+}
+.sw-stage:is([data-screen="tarot"],[data-group]) .sw-background {
+  background-position: left top;
+  background-size: auto 720%;
+}
+.sw-stage[data-orientation="portrait"]:is([data-screen="tarot"],[data-group]) .sw-background {
+  background-size: auto 420%;
+}
+.sw-stage[data-screen="battle"] .sw-background::before {
+  content: "";
   background-position: var(--fighter-position);
   background-size: var(--fighter-width) auto;
-  mask-image: linear-gradient(transparent var(--art-top),black calc(var(--art-top) + 48px),
-    black var(--art-bottom),transparent calc(var(--art-bottom) + 52px)),
+  mask-image: linear-gradient(transparent var(--art-top),black calc(var(--art-top) + 48px)),
     linear-gradient(to right,transparent var(--fade-left),black calc(var(--fade-left) + var(--fade-width)),
       black calc(var(--fade-right) - var(--fade-width)),transparent var(--fade-right));
   mask-composite: intersect;
 }
-[data-orientation="portrait"][data-screen="memory"]::before { background: none; }
 [data-orientation="portrait"] .sw-meter { bottom: 19px; }
 [data-orientation="portrait"] :is(.mana,.stagger) { bottom: 10px; }
 
@@ -335,12 +349,12 @@
   transform: rotate(45deg);
   background: var(--sw-accent);
 }
-[data-screen="tarot"] .sw-background {
-  background-color: #000;
+[data-screen="tarot"] .sw-background::before {
+  content: "";
   background-size: auto 76%;
   background-position: right -280px bottom;
 }
-[data-orientation="portrait"][data-screen="tarot"] .sw-background {
+[data-orientation="portrait"][data-screen="tarot"] .sw-background::before {
   background-position: center 312px;
   background-size: auto calc(100% - 1190px);
 }

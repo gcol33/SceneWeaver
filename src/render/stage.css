@@ -84,11 +84,20 @@ body {
 }
 
 .sw-background {
-  inset: 0;
-  background-position: center;
+  inset: 0 0 auto;
+  /* A fractional virtual height can round down when the browser rasterizes the last row. */
+  height: round(up, 100%, 1px);
   background-size: cover;
   background-position: center 32%;
   filter: var(--print, none);
+}
+
+/* The stage and the subject share a source but have independent framing. */
+.sw-background::before {
+  position: absolute;
+  inset: 0;
+  background-image: inherit;
+  background-repeat: no-repeat;
 }
 
 .sw-sprite {

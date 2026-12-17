@@ -91,15 +91,18 @@ export function battleFrame({ orientation, height, round, taunt }: GameLayout, a
   const end = portrait ? taunt.y : height;
   const room = end - start;
   const stage = STAGE_SIZE[orientation];
-  const width = portrait ? Math.max(stage.width, (fighter?.portrait ?? 1080) * Math.min(1, room / 820))
-    : fighter?.landscape ?? 1200;
   const tail = portrait ? 36 : 76;
   const clear = taunt.x + taunt.width + tail + 24;
-  const left = portrait ? Math.min(0, Math.max(stage.width - width, stage.width / 2 - width * focus))
-    : Math.max(clear - width * (fighter?.leftEdge ?? 0), 1140 - width * focus);
   const eyes = portrait ? start + Math.max(246, room * 0.35) : taunt.y + taunt.height / 2;
-  const top = eyes - width * (fighter?.eyeLine ?? 0.2);
-  return { left, top, width, tail, start, end };
+  const eyeLine = fighter?.eyeLine ?? 0.2;
+  const faceX = 1140;
+  // Expand about the eyes until the top and sides reach the frame, within the pose's safe zoom.
+  const span = Math.ceil(Math.max(faceX / focus, (stage.width - faceX) / (1 - focus), eyes / eyeLine));
+  const width = portrait ? Math.max(stage.width, (fighter?.portrait ?? 1080) * Math.min(1, room / 820))
+    : Math.min(span, fighter?.landscape ?? 1200);
+  const left = portrait ? Math.min(0, Math.max(stage.width - width, stage.width / 2 - width * focus))
+    : Math.max(clear - width * (fighter?.leftEdge ?? 0), faceX - width * focus);
+  return { left, top: eyes - width * eyeLine, width, tail };
 }
 
 export const LAYOUTS = Object.fromEntries((Object.keys(BATTLE_STYLES) as BattleStyle[]).map(style =>

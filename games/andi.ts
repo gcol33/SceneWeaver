@@ -13,12 +13,12 @@ function fighter(focus: number, eyeLine: number, leftEdge: number, portrait: num
 
 const group = { focus: 0.5, group: true };
 const artwork: Record<string, Artwork> = {
-  'assets/char/agnes_fight.png': fighter(0.43, 0.245, 0.34, 2480, 1990),
+  'assets/char/agnes_fight.png': fighter(0.43, 0.245, 0.34, 2480, 2700),
   'assets/char/anna_coffee_high.png': fighter(0.38, 0.25, 0.28, 1970, 1760),
   'assets/char/anna_coffee_high_copyu.png': fighter(0.40, 0.22, 0.28, 1850, 1680),
   'assets/char/manuela_showing_clipper.png': fighter(0.64, 0.29, 0.25, 1640, 1320),
   'assets/char/michi_neutral.png': fighter(0.8, 0.31, 0.27, 2120, 1260),
-  'assets/char/stefan_arms_crossed.png': fighter(0.52, 0.17, 0.36, 2220, 1940),
+  'assets/char/stefan_arms_crossed.png': fighter(0.52, 0.17, 0.36, 2220, 2250),
   'assets/char/stefan_super.png': fighter(0.52, 0.18, 0.36, 2110, 1890),
   'assets/char/stefan_ultra.png': fighter(0.52, 0.19, 0.28, 1790, 1610),
   'assets/char/dnd_group.png': { ...fighter(0.5, 0.16, 0, 1180, 1140), group: true },
