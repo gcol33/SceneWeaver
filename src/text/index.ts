@@ -7,7 +7,7 @@ import { segmentTokens, type Atom } from './segment.ts';
 export { assignFonts, MissingGlyphError, type FontCoverage } from './font-chain.ts';
 export { layoutAtoms, type Glyph, type Line, type Page, type RevealHold, type RevealTimeline, type TextBox } from './layout.ts';
 export { MarkupError, parseMarkup, type EmphasisStyle, type MarkupContext, type Token } from './markup.ts';
-export { createCachedMeasurer, createCanvasMeasurer, type Measurer } from './measure.ts';
+export { cachedShape, FontBook, type Measurer } from './measure.ts';
 export {
   REVEAL_START,
   completeReveal,

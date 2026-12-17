@@ -52,7 +52,7 @@ Pure functions, no DOM reads:
    (font, size, weight, colour, effect). Inline markup: bold, italic, colour,
    keyword classes, speed and pause tags (`{w}`, `{cps=..}` in the Ren'Py sense).
 2. **Segment** with `Intl.Segmenter` into graphemes and break opportunities.
-3. **Measure** each segment once with `canvas.measureText` under its resolved font;
+3. **Shape** each style run with HarfBuzz under its resolved font;
    cache by `(font, segment)`.
 4. **Break** into lines for the text box width, then into pages for the box's line
    count. Output: `Page { lines: [{y, glyphs: [{x, w, char, style, revealIndex}]}] }`.
@@ -67,7 +67,7 @@ Rules:
 
 ### 3. Renderer
 
-- Draws a laid-out page: one absolutely positioned element per line, each glyph a span
+- Draws a laid-out page: one absolutely positioned element per line, each shaped cluster an SVG outline group
   at its computed `x`; reveal toggles `visibility`, never inserts content.
 - Cursor, keyword glow, shake and wave effects are transforms or overlays on placed glyphs.
 - Alternative backend (canvas) is possible behind the same `Page` interface.

@@ -1,5 +1,10 @@
 import type { FontSource } from './theme.ts';
 
+import { FontBook } from '../text/measure.ts';
+import { readFontFile } from '../font/font-file.ts';
+import { diskFonts } from 'virtual:sceneweaver/game';
+
+export const book = new FontBook();
 const loading = new Map<string, Promise<void>>();
 
 function faceKey(source: FontSource): string {
@@ -7,7 +12,11 @@ function faceKey(source: FontSource): string {
 }
 
 async function loadFace(source: FontSource): Promise<void> {
-  const face = new FontFace(source.family, `url("${source.url}")`, {
+  const bytes = location.protocol === 'file:'
+    ? Uint8Array.from(atob(diskFonts[source.url] as string), c => c.charCodeAt(0)).buffer
+    : await (await fetch(source.url)).arrayBuffer();
+  book.add(source, readFontFile(new Uint8Array(bytes)));
+  const face = new FontFace(source.family, bytes, {
     weight: String(source.weight),
     style: source.italic ? 'italic' : 'normal',
   });

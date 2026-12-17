@@ -107,7 +107,24 @@ export class TextSlotView {
   #createGlyph(glyph: Glyph): HTMLElement {
     const element = document.createElement('span');
     element.className = 'sw-glyph';
-    element.textContent = glyph.char;
+    const { ink, scale, baseline } = glyph.cluster;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const title = document.createElementNS(ns, 'title');
+    title.textContent = glyph.char;
+    svg.append(title);
+    svg.style.cssText = 'display:block;width:100%;height:100%;overflow:visible;fill:currentColor;pointer-events:none';
+    for (const { path, x, y } of ink) {
+      const outline = document.createElementNS(ns, 'path');
+      outline.setAttribute('d', path);
+      const slant = glyph.style.italic ? 'skewX(-12)' : '';
+      outline.setAttribute('transform', 'translate(0 ' + (this.#lineHeight / 2 + baseline) + ') ' + slant +
+        ' scale(' + scale + ' ' + -scale + ') translate(' + x + ' ' + y + ')');
+      svg.append(outline);
+    }
+    element.append(svg);
+    element.style.width = Math.abs(glyph.w) + 'px';
+    element.style.height = this.#lineHeight + 'px';
     element.style.font = fontShorthand(glyph.style);
     element.style.lineHeight = `${this.#lineHeight}px`;
     element.style.color = glyph.style.color;

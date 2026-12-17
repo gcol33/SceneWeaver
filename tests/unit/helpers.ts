@@ -1,4 +1,4 @@
-import { createCachedMeasurer, type MarkupContext, type Measurer, type Page, type TextStyle } from '../../src/text/index.ts';
+import { cachedShape, type MarkupContext, type Measurer, type Page, type TextStyle } from '../../src/text/index.ts';
 
 export const BASE: TextStyle = Object.freeze({
   family: 'Test',
@@ -22,27 +22,16 @@ export const CONTEXT: MarkupContext = {
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
-/**
- * A measurer with known arithmetic: every grapheme is 10 wide, 12 in a bold
- * font, and each "AV" pair is kerned 2 tighter when measured together. Like a
- * browser, it gives the zero-width non-joiner no width and kerns across it.
- */
-export function fakeMeasurer(): Measurer & { calls: number } {
-  const state = { calls: 0 };
-  const measurer = createCachedMeasurer((font, measured) => {
-    state.calls++;
-    const text = measured.replaceAll('\u200C', '');
-    const unit = font.includes('700') ? 12 : 10;
-    const count = [...graphemes.segment(text)].length;
-    const kernedPairs = text.split('AV').length - 1;
-    return count * unit - kernedPairs * 2;
+export function fakeMeasurer(cell = 10): Measurer & { calls: number } {
+  let calls = 0;
+  const measurer = cachedShape((style, text) => {
+    calls++;
+    return [...graphemes.segment(text)].map(({ segment: char, index }) => ({
+      char, advance: (style.weight === 700 ? 12 : cell) - (text.startsWith('AV', index) ? 2 : 0),
+      ink: [], scale: 1, baseline: 0,
+    }));
   });
-  return {
-    width: measurer.width,
-    get calls() {
-      return state.calls;
-    },
-  };
+  return { ...measurer, get calls() { return calls; } };
 }
 
 export function lineTexts(page: Page): string[] {

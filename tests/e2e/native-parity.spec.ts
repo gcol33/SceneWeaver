@@ -15,8 +15,7 @@ interface ParityReport {
  * Runs inside the page. Lays every plain paragraph of the story out a second
  * time as an ordinary paragraph that the browser wraps on its own, in the
  * story font and box width, and compares the browser's line breaks with the
- * engine's. The engine draws each character on its own, so the paragraph is
- * set without ligatures too.
+ * engine's.
  *
  * The engine does not kern a word against the space beside it, the browser
  * does, so the engine may end a line one word earlier when the browser's
@@ -66,13 +65,13 @@ function compareWithNativeLayout(): ParityReport {
       const kerningMargin = firstGlyph.style.sizePx * 0.3;
       const lineTexts = engineLines.map((line) => line.map((glyph) => glyph.char).join(''));
 
-      // The font shorthand resets the variants, so ligatures are switched off after it.
       probe.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:pre;';
       probe.style.font = font;
-      probe.style.fontVariantLigatures = 'none';
+      const zoom = 32;
+      probe.style.fontSize = String(firstGlyph.style.sizePx * zoom) + 'px';
       const nativeWidth = (text: string): number => {
         probe.textContent = text;
-        return probe.getBoundingClientRect().width;
+        return probe.getBoundingClientRect().width / zoom;
       };
       lineTexts.forEach((text, i) => {
         const width = nativeWidth(text);
@@ -88,10 +87,10 @@ function compareWithNativeLayout(): ParityReport {
       // The paragraph gets the words separated by single spaces, so only the
       // browser decides where its lines end.
       const flowing = lineTexts.join(' ');
-      paragraph.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;width:${boxWidth}px;white-space:normal;overflow-wrap:break-word;`;
+      paragraph.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;width:${boxWidth * zoom}px;white-space:normal;overflow-wrap:break-word;`;
       paragraph.style.font = font;
       paragraph.style.lineHeight = `${(slot.height - 2 * slot.paddingY) / slot.lines}px`;
-      paragraph.style.fontVariantLigatures = 'none';
+      paragraph.style.fontSize = probe.style.fontSize;
       paragraph.textContent = flowing;
       const node = paragraph.firstChild as Text;
       const range = document.createRange();

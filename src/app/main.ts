@@ -5,7 +5,7 @@ import { SaveSlots } from '../game/save.ts';
 import { MODULE_RUNTIMES } from '../modules/runtimes.ts';
 import '../render/stage.css';
 import { Stage } from '../stage/stage.ts';
-import { createCanvasMeasurer } from '../text/index.ts';
+import { book } from '../theme/fonts.ts';
 import { THEMES } from '../theme/themes.ts';
 import { AudioManager } from '../view/audio.ts';
 import { GameView } from '../view/game-view.ts';
@@ -38,7 +38,7 @@ async function main(): Promise<void> {
     {
       stage,
       clock,
-      measurer: createCanvasMeasurer(),
+      measurer: book.measurer,
       story,
       modules: MODULE_RUNTIMES,
       themes: THEMES,

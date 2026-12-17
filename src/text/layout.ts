@@ -1,6 +1,6 @@
-import type { Measurer } from './measure.ts';
+import type { Cluster, Measurer } from './measure.ts';
 import type { Atom } from './segment.ts';
-import { fontShorthand, type TextStyle } from './style.ts';
+import type { TextStyle } from './style.ts';
 
 /** The fixed area text is laid out into, in virtual pixels. */
 export interface TextBox {
@@ -19,7 +19,7 @@ export interface TextBox {
 export interface Glyph {
   /** Left edge relative to the box. */
   readonly x: number;
-  /** Advance width of the grapheme drawn on its own. */
+  readonly cluster: Cluster;
   readonly w: number;
   readonly char: string;
   readonly style: TextStyle;
@@ -61,174 +61,104 @@ export interface Page {
 
 interface Placed {
   readonly atom: Atom;
+  readonly cluster: Cluster;
   readonly x: number;
   readonly w: number;
   readonly delayMs: number;
   readonly hold: boolean;
 }
 
-interface RunMetrics {
-  /** Left edge of each glyph relative to the run start. */
-  readonly xs: number[];
-  /** Width of each glyph measured on its own. */
-  readonly ws: number[];
-  /** Advance of the run up to and including each glyph, which is the right edge of that glyph's box. */
-  readonly ends: number[];
-}
-
-/**
- * Zero-width non-joiner, put between the graphemes of a string that is
- * measured. Every grapheme is drawn on its own, so a ligature such as "fi"
- * can never be drawn; without the non-joiner the measured string would form
- * it and the letters after it would sit one glyph too far left. Kerning is
- * still applied across it.
- */
-const LIGATURE_BREAK = '\u200C';
-
-/**
- * How far a line may exceed the box and still fit, in pixels. Browsers report
- * text widths as 32-bit floats, so a line that fills the box exactly (45
- * cells of 20.8 px in a 936 px box) can sum to a few millionths more.
- */
 const FIT_SLACK = 0.001;
 
-/**
- * Measures a run of adjacent glyphs as the text it forms. Consecutive glyphs of
- * one style are measured as growing prefixes of their joined string. A glyph's
- * box ends where the prefix that ends with it ends, so kerning between two
- * glyphs moves the second of them, as it does in shaped text.
- */
-function measureRun(glyphs: readonly Atom[], measurer: Measurer): RunMetrics {
-  const xs: number[] = [];
-  const ws: number[] = [];
-  const ends: number[] = [];
-  let chunkStart = 0;
-  let chunkText = '';
-  let chunkStyle: TextStyle | null = null;
-  let advance = 0;
-  for (const glyph of glyphs) {
-    if (glyph.style !== chunkStyle) {
-      chunkStart = advance;
-      chunkText = '';
-      chunkStyle = glyph.style;
+/** A pause or speed change starts a new shaping run so a ligature never straddles it. */
+function shapeWord(word: readonly Atom[], measurer: Measurer): Placed[] {
+  const placed: Placed[] = [];
+  let x = 0;
+  let i = 0;
+  while (i < word.length) {
+    const first = (word[i] as Atom);
+    let end = i + 1;
+    while (end < word.length) {
+      const next = (word[end] as Atom);
+      if (next.style !== first.style || next.cps !== first.cps || next.delayMs || next.hold) break;
+      end++;
     }
-    const font = fontShorthand(glyph.style);
-    const w = measurer.width(font, glyph.char);
-    chunkText += chunkText === '' ? glyph.char : LIGATURE_BREAK + glyph.char;
-    advance = chunkStart + measurer.width(font, chunkText);
-    xs.push(advance - w);
-    ws.push(w);
-    ends.push(advance);
+    const text = word.slice(i, end).map(a => a.char).join('');
+    for (const cluster of measurer.shape(first.style, text)) {
+      const atom = (word[i] as Atom);
+      placed.push({ atom: { ...atom, char: cluster.char }, cluster, x, w: cluster.advance, delayMs: atom.delayMs, hold: atom.hold });
+      x += cluster.advance;
+      let remaining = cluster.char.length;
+      do { remaining -= (word[i++] as Atom).char.length; } while (remaining > 0);
+    }
   }
-  return { xs, ws, ends };
+  return placed;
 }
 
-/** Right edge of a run cut after `count` glyphs. */
-function extentOf(run: RunMetrics, count: number): number {
-  return run.ends[count - 1] as number;
+function extent(run: Placed[]): number {
+  const last = run.at(-1);
+  return last ? last.x + last.w : 0;
 }
 
-/**
- * Breaks atoms into lines no wider than `width`.
- *
- * Greedy first fit: a word goes on the current line if it fits, otherwise the
- * line ends at the last break opportunity that fits. A word wider than the box
- * is cut between graphemes. The space at a line end is dropped, and the pause
- * or hold it carried moves to the next glyph.
- */
+/** Shape both sides of a break separately so pairs cannot kern across lines. */
 function breakLines(atoms: readonly Atom[], width: number, measurer: Measurer): Placed[][] {
   const lines: Placed[][] = [];
   let line: Placed[] = [];
-  let cursor = 0;
-  let pendingSpace: Atom | null = null;
-  let carriedDelayMs = 0;
-  let carriedHold = false;
-
-  const place = (atom: Atom, x: number, w: number): void => {
-    line.push({ atom, x, w, delayMs: atom.delayMs + carriedDelayMs, hold: atom.hold || carriedHold });
-    carriedDelayMs = 0;
-    carriedHold = false;
+  let space: Atom | undefined;
+  let delay = 0;
+  let hold = false;
+  const carry = (atom: Atom) => {
+    delay += atom.delayMs;
+    hold ||= atom.hold;
   };
-
-  const carryTimingOf = (atom: Atom): void => {
-    carriedDelayMs += atom.delayMs;
-    carriedHold ||= atom.hold;
-  };
-
-  const endLine = (): void => {
-    if (pendingSpace !== null) {
-      carryTimingOf(pendingSpace);
-      pendingSpace = null;
-    }
+  const endLine = () => {
+    if (space) carry(space);
+    space = undefined;
     lines.push(line);
     line = [];
-    cursor = 0;
   };
-
-  const spaceWidth = (space: Atom): number => measurer.width(fontShorthand(space.style), ' ');
-
-  const commit = (word: readonly Atom[], run: RunMetrics, count: number): void => {
-    if (pendingSpace !== null) {
-      const w = spaceWidth(pendingSpace);
-      place(pendingSpace, cursor, w);
-      cursor += w;
-      pendingSpace = null;
-    }
-    for (let k = 0; k < count; k++) {
-      place(word[k] as Atom, cursor + (run.xs[k] as number), run.ws[k] as number);
-    }
-    cursor += run.ends[count - 1] as number;
-  };
-
-  const placeWord = (word: readonly Atom[]): void => {
-    let rest = word;
-    while (rest.length > 0) {
-      const run = measureRun(rest, measurer);
-      const lead = pendingSpace === null ? 0 : spaceWidth(pendingSpace);
-      const available = width - cursor - lead + FIT_SLACK;
-      if (extentOf(run, rest.length) <= available) {
-        commit(rest, run, rest.length);
-        return;
-      }
-      let cut = 0;
-      for (let k = rest.length - 1; k > 0; k--) {
-        if ((rest[k] as Atom).breakBefore && extentOf(run, k) <= available) {
-          cut = k;
-          break;
-        }
-      }
-      if (cut === 0) {
-        if (line.length > 0) {
-          endLine();
-          continue;
-        }
-        cut = 1;
-        while (cut < rest.length && extentOf(run, cut + 1) <= width + FIT_SLACK) cut++;
-      }
-      commit(rest, run, cut);
-      endLine();
-      rest = rest.slice(cut);
+  const append = (run: Placed[]) => {
+    const x = extent(line);
+    for (const p of run) {
+      line.push({ ...p, x: x + p.x, delayMs: p.delayMs + delay, hold: p.hold || hold });
+      delay = 0;
+      hold = false;
     }
   };
-
   let i = 0;
   while (i < atoms.length) {
-    const atom = atoms[i] as Atom;
+    const atom = (atoms[i] as Atom);
     if (atom.kind === 'break') {
-      carryTimingOf(atom);
+      carry(atom);
       endLine();
       i++;
     } else if (atom.kind === 'space') {
-      pendingSpace = atom;
+      space = atom;
       i++;
     } else {
       let end = i + 1;
-      while (end < atoms.length && (atoms[end] as Atom).kind === 'glyph') end++;
-      placeWord(atoms.slice(i, end));
-      i = end;
+      while (atoms[end]?.kind === 'glyph') end++;
+      const lead = space ? shapeWord([space], measurer) : [];
+      const available = width - extent(line) - extent(lead) + FIT_SLACK;
+      const fits = (cut: number) => extent(shapeWord(atoms.slice(i, cut), measurer)) <= available;
+      let cut = end;
+      while (cut > i && ((cut < end && !(atoms[cut] as Atom).breakBefore) || !fits(cut))) cut--;
+      if (cut === i) {
+        if (line.length) {
+          endLine();
+          continue;
+        }
+        cut++;
+        while (cut < end && fits(cut + 1)) cut++;
+      }
+      append(lead);
+      space = undefined;
+      append(shapeWord(atoms.slice(i, cut), measurer));
+      if (cut < end) endLine();
+      i = cut;
     }
   }
-  if (line.length > 0) lines.push(line);
+  if (line.length) lines.push(line);
   return lines;
 }
 
@@ -247,7 +177,7 @@ function buildPage(lines: readonly Placed[][], box: TextBox): Page {
       if (placed.hold) holds.push({ index: revealIndex, atMs: timeMs });
       timeMs += 1000 / placed.atom.cps;
       revealAt.push(timeMs);
-      return { x: offset + placed.x, w: placed.w, char: placed.atom.char, style: placed.atom.style, revealIndex };
+      return { cluster: placed.cluster, x: offset + placed.x, w: placed.w, char: placed.atom.char, style: placed.atom.style, revealIndex };
     });
     return { y: top + row * box.lineHeight, x: offset, width: lineWidth, glyphs };
   });

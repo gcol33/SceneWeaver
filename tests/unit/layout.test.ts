@@ -77,10 +77,10 @@ describe('layoutText', () => {
     expect(page.lines[2]?.y).toBe(40);
   });
 
-  it('kerning between two glyphs moves the second of them; each glyph reports its own width', () => {
+  it('kerning between two glyphs moves the second of them; each glyph reports its advance', () => {
     const glyphs = first(layout('AVA', 100)).lines[0]?.glyphs ?? [];
     expect(glyphs.map((glyph) => [glyph.char, glyph.x, glyph.w])).toEqual([
-      ['A', 0, 10],
+      ['A', 0, 8],
       ['V', 8, 10],
       ['A', 18, 10],
     ]);
@@ -145,7 +145,7 @@ describe('layoutText', () => {
     layoutText('spam spam spam spam spam spam', CONTEXT, box, measurer);
     const afterFirst = measurer.calls;
     layoutText('spam spam spam spam spam spam', CONTEXT, box, measurer);
-    expect(afterFirst).toBe('spam'.length + 3 + 1);
+    expect(afterFirst).toBe(2);
     expect(measurer.calls).toBe(afterFirst);
   });
 });
@@ -205,7 +205,7 @@ describe('widths reported as 32-bit floats', () => {
   it('a line that fills the box exactly fits although its measured parts sum to slightly more', () => {
     // 20.8 rounded up in the seventh digit, as a float width can be.
     const cell = 20.8000002;
-    const measurer = { width: (_font: string, text: string): number => [...text.replaceAll('\u200C', '')].length * cell };
+    const measurer = fakeMeasurer(cell);
     const box = { width: 936, lineHeight: 20, maxLines: 4, align: 'start' as const };
     const text = `${'a'.repeat(41)} now`;
     expect(41 * cell + cell + 3 * cell).toBeGreaterThan(936);

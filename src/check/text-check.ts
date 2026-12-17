@@ -72,7 +72,6 @@ export function checkGlyphs(texts: readonly StoryText[], themes: readonly Theme[
 /**
  * Checks that every text with a slot fits it under one theme in both
  * orientations: a text in a slot that does not page must need one page.
- * Needs a measurer for the theme's fonts, so it runs in a browser.
  * Texts that `checkGlyphs` rejects are skipped here.
  */
 export function checkFit(texts: readonly StoryText[], theme: Theme, coverage: FontCoverage, measurer: Measurer): Diagnostic[] {

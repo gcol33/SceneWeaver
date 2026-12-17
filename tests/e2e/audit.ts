@@ -8,12 +8,7 @@ export interface AuditRequest {
   readonly what: 'story' | { readonly path: readonly number[] } | readonly string[];
   /** Clock step per frame in milliseconds. */
   readonly frameMs: number;
-  /**
-   * Per theme id, the largest accepted distance, in stage pixels, between a
-   * glyph and its place in the word as the browser shapes it. Null: the
-   * distance is not measured.
-   */
-  readonly shapingTolerance: Readonly<Record<string, number>> | null;
+  readonly shapingTolerance: number;
   /** Pages (by key) that a path does not audit again. */
   readonly skipPages?: readonly string[];
 }
@@ -49,7 +44,7 @@ export interface AuditReport {
  *   not the engine's line;
  * - a glyph lies outside the text area of its slot;
  * - a glyph is not where the browser puts it when it shapes the glyph's word
- *   as one piece of text in the same font, without ligatures;
+ *   as one piece of text in the same font;
  * - any glyph rectangle, the slot or its text area changes between frames;
  * - the lines on the first frame differ from the lines on the last;
  * - the visible glyphs are not exactly the first `reveal.count` ones, or that
@@ -127,12 +122,12 @@ export function auditInPage(request: AuditRequest): AuditReport {
    * same word shaped by the browser as one text node.
    */
   const checkWord = (where: string, word: readonly { readonly char: string; readonly x: number }[], font: string): void => {
-    const tolerance = request.shapingTolerance?.[game.themeId];
-    if (word.length < 2 || tolerance === undefined) return;
+    const tolerance = request.shapingTolerance;
+    if (word.length < 2) return;
     words++;
     shaped.style.font = font;
-    // The font shorthand resets the variants, so this is set after it.
-    shaped.style.fontVariantLigatures = 'none';
+    const zoom = 32;
+    shaped.style.fontSize = String(parseFloat(shaped.style.fontSize) * zoom) + 'px';
     shaped.textContent = word.map((glyph) => glyph.char).join('');
     const node = shaped.firstChild as Text;
     const origin = word[0] as (typeof word)[number];
@@ -145,7 +140,7 @@ export function auditInPage(request: AuditRequest): AuditReport {
       const rect = shapedRange.getBoundingClientRect();
       // A glyph kerned by more than its own advance ends left of where it starts.
       const next = word[i + 1];
-      const left = next !== undefined && next.x < glyph.x ? rect.right : rect.left;
+      const left = (next !== undefined && next.x < glyph.x ? rect.right : rect.left) / zoom;
       if (i === 0) nativeOrigin = left;
       const distance = Math.abs(left - nativeOrigin - (glyph.x - origin.x));
       maxShapingDistance = Math.max(maxShapingDistance, distance);
@@ -189,14 +184,18 @@ export function auditInPage(request: AuditRequest): AuditReport {
       rectChecks++;
       const name = `glyph ${i} "${glyph.char}"`;
       if (element.textContent !== glyph.char) fail(where, `${name}: browser draws "${element.textContent}"`);
+      const paths = [...element.querySelectorAll('path')];
+      if (paths.length !== glyph.cluster.ink.length || paths.some((p, k) => p.getAttribute('d') !== glyph.cluster.ink[k]?.path)) {
+        fail(where, name + ': outline differs from shaped glyph');
+      }
       if (glyph.revealIndex !== i) fail(where, `${name}: reveal index ${glyph.revealIndex}`);
       const wantLeft = offsetX + scale * (slot.x + slot.paddingX + glyph.x);
       const wantTop = offsetY + scale * (slot.y + slot.paddingY + y);
       if (!near(left, wantLeft) || !near(top, wantTop)) {
         fail(where, `${name}: drawn at (${left}, ${top}), engine computed (${wantLeft}, ${wantTop})`);
       }
-      if (!near(width, scale * glyph.w) || !near(height, scale * lineHeight)) {
-        fail(where, `${name}: drawn ${width}x${height}, engine computed ${scale * glyph.w}x${scale * lineHeight}`);
+      if (!near(width, scale * Math.abs(glyph.w)) || !near(height, scale * lineHeight)) {
+        fail(where, `${name}: drawn ${width}x${height}, engine computed ${scale * Math.abs(glyph.w)}x${scale * lineHeight}`);
       }
       if (
         left < textRect[0] - TOLERANCE ||

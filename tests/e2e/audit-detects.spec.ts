@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { auditInPage, type AuditRequest } from './audit.ts';
 import { openGame } from './game.ts';
-import { auditRequest, shapingTolerance } from './matrix.ts';
+import { auditRequest } from './matrix.ts';
 
 /**
  * The audit is only worth something if it fails on the bugs it exists for.
@@ -79,34 +79,30 @@ test('detects glyphs outside their box', async ({ page }) => {
   expect(failures.join('\n')).toMatch(/leaves text area/);
 });
 
-test('detects glyphs placed by a width that the browser does not draw', async ({ page, browserName }) => {
-  test.skip(shapingTolerance(browserName) === null, 'The shaped word is not a reference in this browser');
-  // Without the non-joiner the canvas measures "fi" in Press Start 2P as its
-  // ligature, one cell wide, and every later letter of the word lands one cell left.
-  await page.addInitScript(() => {
-    const measureText = CanvasRenderingContext2D.prototype.measureText;
-    CanvasRenderingContext2D.prototype.measureText = function (text: string): TextMetrics {
-      return measureText.call(this, text.replaceAll('\u200C', ''));
-    };
-  });
-  await page.setViewportSize({ width: 1280, height: 720 });
+test('detects a displaced ligature', async ({ page }) => {
   await openGame(page, { theme: 'nes' });
-  const report = await page.evaluate(auditInPage, request(['The office filled up.']));
-  expect(report.failures.join('\n')).toMatch(/"c" in "office": the engine puts it 84 after the word start, the browser's shaped word 112/);
+  await page.addStyleTag({ content: '.sw-glyph:nth-child(3) { left: 0 !important; }' });
+  const report = await page.evaluate(auditInPage, request(['office filled up.']));
+  expect(report.failures.join(' ')).toContain('engine computed');
 });
 
 test('detects text the browser draws wider than the engine measured', async ({ page }) => {
   await openDemo(page);
-  await page.addStyleTag({ content: '.sw-glyph { letter-spacing: 0.5px !important; }' });
+  await page.addStyleTag({ content: '.sw-glyph { width: 1px !important; }' });
   const failures = (await page.evaluate(auditInPage, request())).failures;
   expect(failures.join('\n')).toMatch(/engine computed/);
 });
 
-test('detects a font that differs between measuring and drawing', async ({ page }) => {
+test('detects a substituted outline', async ({ page }) => {
   await openDemo(page);
-  await page.addStyleTag({ content: '.sw-glyph { font-family: serif !important; }' });
+  await page.evaluate(() => {
+    const set = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (name, value) {
+      set.call(this, name, name === 'd' ? 'M0 0' : value);
+    };
+  });
   const failures = (await page.evaluate(auditInPage, request())).failures;
-  expect(failures.join('\n')).toMatch(/engine computed/);
+  expect(failures.join(' ')).toContain('outline differs');
 });
 
 test('detects a glyph shown before its turn', async ({ page }) => {

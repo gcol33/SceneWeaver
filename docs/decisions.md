@@ -315,3 +315,35 @@ Text widths come back as 32-bit floats. In Firefox, 45 cells of VT323 at
 20.8 px in the 936 px portrait box summed to 936.000006 and the last word
 moved to the next line, where Firefox's own paragraph kept it. A line may
 exceed the box by 0.001 px.
+
+## Phase 3
+
+### Shaping and drawing
+
+HarfBuzz shapes each contiguous style and timing run inside a word. Lines
+break on advances. A cut reshapes both pieces to keep kerning inside each
+line. A cluster reveals together, including ligatures. The baseline uses
+the font's horizontal extents. Coverage comes from the same HarfBuzz face.
+
+The open Righteous question above involved a legacy TrueType kern table.
+The bundled face has no GPOS. In harfbuzzjs 1.6.4, shaping Yo returned
+1270 and 1186, the unkerned advances. The table specifies -41 units.
+The shaper reads horizontal format 0 pairs from the face and splits the
+adjustment evenly, including the second glyph's ink offset. HarfBuzz owns
+GPOS for faces with that table.
+
+The in-page audit probe used all six themes at 1280 by 720 in all three
+engines with the string ?Yo To air, office filled up. "They went." A full
+fifteen, first!?. Natural-width spans failed 12 width checks in Orbitron
+and one in Bangers per browser. In Chromium the first Orbitron Y drew
+19.354 screen pixels for an advance of 16.488. SVG draws the exact glyph
+IDs via glyphToPath, with separate offsets and advance cells. It passed
+all 18 probes. The audit checks the path data and rectangles and compares
+word positions against native text at 32 times the size, dividing back
+to stage units to reduce rounding. Largest distance was 0.031 px in the
+probe. The tolerance is 0.25 px everywhere.
+
+The Node fit check uses the same WASM and font files. The disk build
+inlines the module and WASM and embeds the font bytes for file URLs.
+HTTP loads the theme files on demand. Native FontFace registration lets
+the audit independently shape the original text. The game draws SVG.

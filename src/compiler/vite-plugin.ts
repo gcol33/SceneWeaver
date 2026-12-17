@@ -1,4 +1,4 @@
-import { cpSync, createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
+import { readFileSync, cpSync, createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
 import type { Theme } from '../theme/theme.ts';
@@ -67,7 +67,9 @@ export function sceneweaverGame(game: Game, themes: readonly Theme[]): Plugin {
         this.error(`The story has ${errors.length} error(s):\n${errors.map(formatDiagnostic).join('\n')}`);
       }
       if (id === resolved(TEXTS_ID)) return `export const texts = ${JSON.stringify(current.texts)};\n`;
-      return `export const story = ${JSON.stringify(current.story)};\nexport const fontCoverage = ${JSON.stringify(current.fontCoverage)};\n`;
+      const files = Object.fromEntries(Object.keys(current.fontCoverage).map(url =>
+        [url, readFileSync(resolve(publicDir, url)).toString('base64')]));
+      return `export const diskFonts = ${JSON.stringify(files)};\nexport const story = ${JSON.stringify(current.story)};\nexport const fontCoverage = ${JSON.stringify(current.fontCoverage)};\n`;
     },
 
     configureServer(server) {

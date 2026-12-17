@@ -14,11 +14,7 @@ export interface TextStyle {
 
 const shorthandCache = new WeakMap<TextStyle, string>();
 
-/**
- * CSS `font` shorthand of a style. The canvas measurer and the DOM renderer
- * both set exactly this string. It names one family and no fallback list: a
- * theme font that failed to load must not be silently replaced during layout.
- */
+/** Font identity shared by the shaping cache and native reference. */
 export function fontShorthand(style: TextStyle): string {
   let shorthand = shorthandCache.get(style);
   if (shorthand === undefined) {
