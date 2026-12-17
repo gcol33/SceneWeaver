@@ -22,6 +22,15 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
   const sounds = story.player?.sounds ?? {};
   const wins = new Set<string>();
   const queue: Prompt[] = [];
+  const notices = node(document.body, 'div');
+  notices.className = 'sw-notices';
+  notices.setAttribute('role', 'status');
+  const lifetimes = new Map<HTMLElement, number>();
+  function notify(message: string, kind: string) {
+    const element = node(notices, 'div', message);
+    element.className = kind;
+    lifetimes.set(element, 0);
+  }
   let elapsed = 0;
   let paused = false;
   let pausePanel: HTMLElement | null = null;
@@ -37,6 +46,7 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
     panel.hidden = !current;
     stage.element.inert = !!current;
     if (!current) return;
+    panel.classList.toggle('sw-obtain', !!current.acquire);
     panel.classList.toggle('sw-correct', current.sound === 'success' && !current.title);
     if (current.sound) audio.effect(sounds[current.sound], current.acquire);
     const icon = current.body && story.player?.icons?.[current.body];
@@ -61,6 +71,8 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
     pausePanel = null;
     timing = marker = null;
     queue.length = 0;
+    notices.replaceChildren();
+    lifetimes.clear();
     stage.element.removeAttribute('data-intro');
     stage.element.removeAttribute('data-result');
     audio.resume();
@@ -81,6 +93,16 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
   panel.onclick = event => { if (!(event.target instanceof HTMLButtonElement)) confirm(); };
   function tick(dt: number) {
     if (paused) return true;
+    for (const [element, age] of lifetimes) {
+      const ms = age + dt;
+      if (ms >= 2500) {
+        element.remove();
+        lifetimes.delete(element);
+      } else {
+        lifetimes.set(element, ms);
+        if (ms > 2000) element.style.opacity = String(Math.max(0, 1 - (ms - 2000) / 300));
+      }
+    }
     if (!queue.length) return false;
     elapsed += dt;
     if (marker) {
@@ -154,14 +176,20 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
         }
       });
     }
-    if (prev.inventory === run.inventory) return;
+    if (prev.inventory === run.inventory || action.type === 'playAgain' || action.type === 'restart') return;
     for (const kind of ['keyItems', 'skills'] as const) {
       for (const name of run.inventory[kind]) if (!prev.inventory[kind].includes(name))
         push({ title: kind === 'skills' ? 'Skill Learned' : 'Key Item Obtained', body: name, acquire: true, sound: 'obtain' });
     }
-    for (const [name, count] of Object.entries(run.inventory.consumables)) {
-      const gain = count - (prev.inventory.consumables[name] ?? 0);
-      if (gain > 0) push({ title: '+ ' + name + ' x' + gain, duration: 1500 });
+    for (const name of prev.inventory.keyItems) {
+      if (!run.inventory.keyItems.includes(name)) notify('− 🔑 ' + name, 'key');
+    }
+    const beforeItems = prev.inventory.consumables;
+    const afterItems = run.inventory.consumables;
+    for (const name of new Set([...Object.keys(beforeItems), ...Object.keys(afterItems)])) {
+      const delta = (afterItems[name] ?? 0) - (beforeItems[name] ?? 0);
+      if (delta > 0) notify('+ ' + name + ' x' + delta, 'added');
+      if (delta < 0) notify('− ' + name, 'used');
     }
   }
   return {

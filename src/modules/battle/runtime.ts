@@ -9,7 +9,7 @@ const rulesOf = (context: GameContext) => context.story.content as unknown as Ru
 type Button = ModuleScreen['buttons'][number];
 
 function controls(fight: Fight, menu: Button[], entries: Record<string, Button[]>) {
-  const buttons = fight.menu === 'main' ? menu : [...(entries[fight.menu] ?? []), { label: 'Back', input: 'main' }];
+  const buttons = fight.menu === 'main' ? menu : [...(entries[fight.menu] ?? []), { label: '← Back', input: 'main' }];
   if (buttons.length > CHOICE_SLOT_COUNT) {
     const start = fight.menuPage ?? 0;
     const entries = buttons.slice(0, -1);

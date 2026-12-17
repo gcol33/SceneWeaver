@@ -70,6 +70,18 @@
   text-align:center; font-size:clamp(17px,3vw,26px); width:min(90vw,540px);
   box-shadow:0 0 0 150vmax #030413b3;
 }
+.sw-notices {
+  position: fixed; z-index: 19; top: 20%; left: 50%; transform: translateX(-50%);
+  display: grid; gap: 5px; pointer-events: none; font: bold 16px system-ui; color: white;
+}
+.sw-notices div { padding: 12px 24px; background: #000d; border: 2px solid #4caf50; border-radius: 8px; }
+.sw-notices .used { border-color: #ff9800; }
+.sw-notices .key { border-color: #ffd700; }
+.sw-prompt.sw-obtain:not([hidden]) {
+  display: grid; place-content: center; inset: 0; width: auto; transform: none;
+  border: none; border-radius: 0; background: black;
+}
+.sw-obtain strong { text-transform: uppercase; }
 .sw-prompt img { display:block; margin:0 auto 12px; height:min(18vh,110px); }
 .sw-prompt strong { color:#f4d794; }
 .sw-prompt small { display:block; margin-top:1em; }
