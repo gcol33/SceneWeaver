@@ -16,8 +16,18 @@ export async function openGame(page: Page, options: OpenOptions = {}): Promise<v
   const params = new URLSearchParams({ theme: options.theme ?? 'nes', seed: String(options.seed ?? 1) });
   if (options.resume !== true) params.set('fresh', '1');
   await page.goto(`./?${params.toString()}`);
+  await enterPassword(page);
   await page.waitForFunction(() => window.sceneweaver !== undefined, null, { timeout: 30_000 }).catch(() => {
     throw new Error(`The game did not start: ${errors.join('; ') || 'no page error'}`);
   });
   expect(errors).toEqual([]);
+}
+
+export async function enterPassword(page: Page) {
+  const password = process.env.SCENEWEAVER_PASSWORD;
+  if (password) {
+    await page.locator('.password-char').first().focus();
+    await page.keyboard.type(password);
+    await page.locator('#password-overlay').waitFor({ state: 'detached' });
+  }
 }

@@ -1,0 +1,23 @@
+#password-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  background: #101013;
+  color: white;
+  font: bold clamp(14px, 3vw, 22px) system-ui;
+  text-align: center;
+}
+#password-inputs { display: flex; gap: min(2vw, 12px); justify-content: center; }
+.password-char {
+  width: min(11vw, 54px);
+  height: min(15vw, 72px);
+  color: inherit;
+  font: bold min(7vw, 32px) monospace;
+  text-align: center;
+  border: 2px solid #fff;
+  background: #202028;
+}
+.password-char:focus { outline: 3px solid #ffc562; }
+.password-char:disabled { opacity: .18; }
+#lockout-message { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 96%; pointer-events: none; }

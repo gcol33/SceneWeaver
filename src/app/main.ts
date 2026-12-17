@@ -4,6 +4,8 @@ import { createFontCoverage } from '../font/coverage.ts';
 import { SaveSlots } from '../game/save.ts';
 import { MODULE_RUNTIMES } from '../modules/runtimes.ts';
 import '../render/stage.css';
+import '../render/player.css';
+import { unlock } from '../view/gate.ts';
 import '../render/frames.css';
 import { Stage } from '../stage/stage.ts';
 import { book } from '../theme/fonts.ts';
@@ -34,6 +36,8 @@ async function main(): Promise<void> {
 
   const scene = params.get('scene');
   const clock = new Clock();
+  driveWithAnimationFrames(clock);
+  if (story.player?.gate && !scene && !params.has('dev')) await unlock(host, clock, story.player.gate);
   const stage = new Stage(host);
   const audio = new AudioManager(assetUrl);
   const game = await GameView.start(
@@ -49,12 +53,11 @@ async function main(): Promise<void> {
       audio,
       assetUrl,
     },
-    params.get('theme') ?? (THEMES[0]?.id as string),
+    params.get('theme') ?? localStorage.getItem('theme:' + story.title) ?? story.player?.theme ?? (THEMES[0]?.id as string),
     params.has('seed') ? Number(params.get('seed')) : Date.now() >>> 0,
     !scene && !params.has('fresh'),
   );
   if (scene && Object.hasOwn(story.scenes, scene)) game.load(game.sceneState(scene));
-  driveWithAnimationFrames(clock);
   window.sceneweaver = { clock, stage, game, audio };
 }
 
