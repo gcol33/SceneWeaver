@@ -14,6 +14,8 @@ export interface Move {
   accuracy?: number;
   power?: number;
   pp?: number;
+  critRatio?: number;
+  category?: string;
   name: string;
   type?: string;
   damage?: string | number;
@@ -58,6 +60,12 @@ interface Stats {
   damage: string;
   type: string;
   stagger_threshold: number;
+  weakpoint?: string;
+  attack?: number;
+  defense?: number;
+  spAttack?: number;
+  spDefense?: number;
+  speed?: number;
   passives?: string[];
 }
 
@@ -230,6 +238,10 @@ export function applyStatus(rules: Rules, who: Fighter, status: Status) {
   who.effects[status.type] = { stacks, turns };
 }
 
+export function abilityCost(skill: Skill, style?: string) {
+  return style === 'exp33' && !skill.consumesItem ? skill.manaCost || 3 : skill.manaCost;
+}
+
 export function actions(rules: Rules, run: RunState) {
   const skills = rules.playerConfig.skills.filter(skill =>
     (!skill.requiresItem || hasItem(run.inventory, skill.requiresItem)) &&
@@ -318,7 +330,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
   };
   const modifier = (who: Fighter, key: 'attackBonus' | 'acBonus' | 'damageBonus') =>
     Object.keys(who.effects).reduce((sum, type) => sum + (rules.statusEffects[type]?.[key] ?? 0), 0);
-  const strike = (attacker: Pick<Stats, 'type' | 'damage' | 'attack_bonus'>, move: Move, target: Fighter, automatic = false) => {
+  const strike = (attacker: Pick<Stats, 'type' | 'damage' | 'attack_bonus' | 'spAttack' | 'attack'>, move: Move, target: Fighter, automatic = false) => {
     const outgoing = target === enemy;
     const source = outgoing ? player : enemy;
     const defense = outgoing ? boss : hero;
@@ -327,8 +339,10 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
       + passive(source, 'attackBonus') + (move.attackBonus ?? 0) - (terrain.accuracyPenalty ?? 0);
     let die = automatic ? 0 : d20();
     if (outgoing && !automatic && grade && attacker === hero) die = grade > 0 ? Math.max(die, d20()) : Math.min(die, d20());
+    const type = move.type ?? attacker.type;
     const { critical, hit: lands } = pokemon
-      ? { critical: random() < 1 / 16, hit: random() * 100 < (move.accuracy ?? 100) }
+      ? { hit: random() * 100 < (move.accuracy ?? 100), critical: random() < (move.critRatio ?? 1) / 16 }
+      : expedition ? { hit: true, critical: defense.weakpoint === type }
       : attackResult(die, bonus, ac, move.critBonus);
     if (!automatic && (!outgoing || attacker === hero)) {
       fight.rolls[outgoing ? 0 : 1] = die;
@@ -336,36 +350,41 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     }
     const label = move.name + (automatic ? '' : ' [' + die + '+' + bonus + ']');
     if (!automatic && !lands) return label + ' missed' + (die === 1 ? status(source, { type: 'confusion', duration: 1 }) : '');
-    const type = move.type ?? attacker.type;
     const multiplier = (rules.typeChart[type]?.[defense.type] ?? 1) * (terrain.typeBonus?.[type] ?? 1);
-    if (expedition && outgoing && attacker === hero) {
-      fight.combo = Math.min(10, fight.combo + 1);
-      fight.momentum = Math.min(100, fight.momentum + 10 + Math.max(0, grade) * 5);
-    }
     const damage: number[] = [];
     for (let i = 0; i < (move.hits ?? 1); i++) {
-      const base = settings?.damage ?? (pokemon
-        ? Math.floor((Math.floor((move.power ?? 40) / 2) + 2) * (85 + Math.floor(random() * 16)) / 100)
-        : roll(move.damage ?? attacker.damage) + modifier(source, 'damageBonus'));
-      const style = pokemon && type === attacker.type ? 1.5 : expedition && outgoing ? 1 + fight.combo / 10 : 1;
-      const scale = style * (critical ? pokemon ? 1.5 : combat.critMultiplier : 1) *
-        (outgoing ? bonusFactor : defending ? grade < 0 ? 1 : 0.5 : 1);
-      damage.push(multiplier ? Math.max(combat.minDamage, Math.floor(base * scale * multiplier)) : 0);
+      const guard = !outgoing && defending && grade >= 0 ? 0.5 : 1;
+      const quality = outgoing ? bonusFactor : guard;
+      if (pokemon) {
+        const special = move.category === 'special';
+        const atk = (special ? attacker.spAttack : attacker.attack) ?? 10;
+        const def = (special ? defense.spDefense : defense.defense) ?? 10;
+        const power = Math.floor((move.power ?? 40) * atk / def / 2) + 2;
+        let points = Math.floor(power * (85 + Math.floor(random() * 16)) / 100);
+        points = Math.floor(points * (rules.typeChart[type]?.[defense.type] ?? 1));
+        if (type === attacker.type) points = Math.floor(points * 1.5);
+        if (critical) points = Math.floor(points * 1.5);
+        damage.push(Math.max(1, Math.floor(points * quality * (terrain.typeBonus?.[type] ?? 1))));
+      } else {
+        const base = settings?.damage ?? (roll(move.damage ?? attacker.damage) + modifier(source, 'damageBonus'));
+        let points = expedition ? Math.floor(base * (1 + fight.combo / 10)) : base;
+        if (critical) points = Math.floor(points * (expedition ? 1.5 : combat.critMultiplier));
+        damage.push(multiplier ? Math.max(combat.minDamage, Math.floor(points * quality * multiplier)) : 0);
+      }
     }
     if (!outgoing && defending) {
       if (grade === 2) return 'PARRY! ' + hit(enemy, roll('1d5'));
       if (grade === 1) return 'DODGE!';
       if (grade < 0) status(player, { type: 'confusion', duration: 1 });
     }
-    if (!outgoing && fight.summon && fight.summon.turns < (rules.summonDefinitions[fight.summon.id]?.duration ?? 0)
-      && player.hp > 1 && random() < 0.25) {
-      const ally = fight.summon;
-      ally.hp -= damage.reduce((a, b) => a + b);
-      if (ally.hp <= 0) fight.summon = null;
-      return label + ' hit ' + rules.summonDefinitions[ally.id]?.name;
+    if (expedition && input !== 'limit') {
+      fight.combo = Math.min(10, fight.combo + 1);
+      fight.momentum = Math.min(100, fight.momentum + 10 + Math.max(0, grade) * 5);
     }
     if (!outgoing) player.stagger = Math.min(hero.stagger_threshold ?? 100, player.stagger + (defending ? 0 : 10));
-    const result = hit(target, damage.reduce((a, b) => a + b), input !== 'limit');
+    const total = damage.reduce((a, b) => a + b);
+    const result = hit(target, total, input !== 'limit');
+    if (pokemon && outgoing && input === 'attack' && attacker === hero) hit(player, Math.floor(total * 0.25), false);
     let extra = move.statusEffect ? status(target, move.statusEffect) : '';
     if (outgoing && buffs.fire > 0) {
       buffs.fire--;
@@ -419,22 +438,33 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
   const playerAction = () => {
     acted = true;
     if (expedition && input === 'attack') fight.ap -= 2;
-    if (input === 'attack') return strike(hero, { name: 'Attack' }, enemy);
+    if (input === 'attack') return pokemon
+      ? strike(hero, { name: 'Struggle', power: 50, type: 'physical' }, enemy) + '. Recoil damage!'
+      : strike(hero, { name: 'Attack' }, enemy);
     if (input === 'limit') {
-      if (expedition) { fight.momentum = 0; fight.ap = 6; }
       fight.limit = 0;
-      const message = strike(hero, hero.limit_break, enemy, true);
+      const finisher = expedition ? { ...hero.limit_break, hits: hero.limit_break.hits ?? 3 }
+        : pokemon ? { ...hero.limit_break, power: 200 } : hero.limit_break;
+      const message = strike(hero, finisher, enemy, true);
+      if (expedition) { fight.momentum = 0; fight.combo = 0; }
       heal(player, hero.limit_break.selfHeal ?? 0);
       return message;
     }
     if (input === 'defend') {
       defending = true;
+      if (pokemon) {
+        applyStatus(rules, player, { type: 'defense_up' });
+        heal(player, Math.floor(player.max / 10));
+      }
+      if (expedition) fight.ap = Math.min(6, fight.ap + 1);
       fight.guardCooldown = combat.defendCooldown + 1;
       player.stagger = Math.max(0, player.stagger - combat.defendStaggerReduction);
       return grade > 0 ? 'Defending.' : grade < 0 ? 'Fumble!' : 'Defending. Half damage this round.';
     }
     if (input === 'flee') {
-      if (roll('d20') < combat.fleeThreshold) return 'Escape failed.';
+      const escaped = pokemon ? (hero.speed ?? 10) >= (boss.speed ?? 10) || random() < 0.5
+        : expedition ? random() < 0.3 + fight.momentum / 200 : d20() >= combat.fleeThreshold;
+      if (!escaped) return 'Escape failed.';
       fight.outcome = 'flee';
       return 'Escaped.';
     }
@@ -458,7 +488,7 @@ export function turn(current: Fight, input: string, rules: Rules, data: Encounte
     const skill = skills.find(s => s.id === input);
     if (!skill) throw new Error('Unavailable skill ' + input);
     if (pokemon) fight.pp[input] = (fight.pp[input] ?? skill.pp ?? 10) - 1;
-    else if (expedition) fight.ap -= skill.manaCost;
+    else if (expedition) fight.ap -= abilityCost(skill, settings?.style);
     else {
       if (skill.manaCost > fight.mana) throw new Error('Unavailable skill ' + input);
       fight.mana -= skill.manaCost;

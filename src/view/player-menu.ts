@@ -87,7 +87,7 @@ export function playerMenu(game: GameView, options: GameViewOptions, files: () =
         }
         break;
       case 'Journal':
-        section('Scenes Visited', [...new Set([...Object.keys(read).map(k => k.split(':')[0] as string), ...game.state.history.map(r => r.scene), run.scene])], 'No scenes visited yet');
+        node(page, 'div', '(' + [...new Set([...Object.keys(read).map(k => k.split(':')[0]), ...game.state.history.map(r => r.scene), run.scene])].join(', ') + ')');
         break;
       case 'Settings': {
         picker(page, 'Theme', themes.map(t => [t.id, t.name]), game.themeId, id => { void game.setTheme(id); });

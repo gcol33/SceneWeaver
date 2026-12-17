@@ -3,7 +3,7 @@ import { CHOICE_SLOT_COUNT } from '../../story/slots.ts';
 import type { GameContext, ModuleScreen } from '../../game/context.ts';
 import { sceneOf } from '../../story/types.ts';
 import { interactive } from '../interactive.ts';
-import { actions, restore, start, turn, type Fight, type Rules } from './rules.ts';
+import { abilityCost, actions, restore, start, turn, type Fight, type Rules } from './rules.ts';
 
 const rulesOf = (context: GameContext) => context.story.content as unknown as Rules;
 type Button = ModuleScreen['buttons'][number];
@@ -54,12 +54,13 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
     };
     for (const skill of skills) {
       const pp = fight.pp[skill.id] ?? skill.pp ?? 10;
-      const cost = pokemon ? pp + ' PP' : skill.manaCost + (expedition ? ' AP' : ' MP');
+      const amount = abilityCost(skill, context.combat?.style);
+      const cost = pokemon ? pp + ' PP' : amount + (expedition ? ' AP' : ' MP');
       const heal = skill.healAmount ? ' +' + skill.healAmount + ' HP' : '';
       const item = skill.consumesItem && skill.requiresItem && skill.requiresItem !== skill.name ? ' (uses ' + skill.requiresItem + ')' : '';
       entries[skill.consumesItem ? 'item' : 'skill']?.push({
         label: skill.name + item + (skill.consumesItem && !skill.manaCost ? heal : ' ' + cost),
-        input: skill.id, disabled: pokemon ? pp <= 0 : (expedition ? fight.ap : mana) < skill.manaCost,
+        input: skill.id, disabled: pokemon ? pp <= 0 : (expedition ? fight.ap : mana) < amount,
       });
     }
     const list = entries.skill as Button[];
@@ -67,7 +68,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
     const menu: Button[] = sceneOf(context.story, run.scene).choices.map(choice => {
       const input = choice.annotations.battle as string;
       const wait = input === 'defend' ? fight.guardCooldown : input === 'item' ? fight.itemCooldown : 0;
-      return { input, label: choice.label + (wait ? ' (' + wait + ')' : ''), disabled: !!wait || entries[input]?.length === 0 };
+      return { input, label: choice.label + (wait ? ' (' + wait + ')' : ''), disabled: !!wait || entries[input]?.length === 0 || (expedition && input === 'attack' && fight.ap < 2) };
     });
     const charged = expedition ? fight.momentum >= 100 : limit >= rules.combat.limitChargeMax;
     menu.push({ input: 'limit', label: charged ? expedition ? 'Momentum Burst' : rules.playerConfig.limit_break.name : '', disabled: !charged },
@@ -92,7 +93,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
     const buttons = controls(fight, menu, entries);
     if (outcome) {
       buttons.forEach(b => { b.disabled = true; });
-      buttons[0] = { label: outcome === 'win' ? 'Victory' : outcome === 'lose' ? 'Defeat' : 'Continue', input: 'finish' };
+      buttons[0] = { label: outcome === 'win' ? 'Victory!' : outcome === 'lose' ? 'Defeated' : 'Escaped!', input: 'finish' };
     }
     return { title, battle, log, buttons, music: foe.phases?.slice(0, fight.phase + 1).findLast(p => p.music)?.music,
       background: phase && fight.phase > 0 ? phase.sprite : undefined };

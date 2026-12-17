@@ -77,6 +77,7 @@ export class GameView {
   #mode = 'fixed';
   #lines = 3;
   #artMs = 0;
+  #resultMs = 0;
   #zoom = false;
   #hidden = false;
   readonly modifiers: NonNullable<GameContext['combat']> = { style: 'dnd' };
@@ -147,6 +148,13 @@ export class GameView {
     options.clock.subscribe((dtMs, nowMs) => {
       if (this.#menuOpen || this.#browser?.dialog.open || this.#events?.tick(dtMs)) return;
       if (options.story.player) {
+        if (options.stage.element.hasAttribute('data-result')) {
+          this.#resultMs += dtMs;
+          if (this.#resultMs >= 2500) {
+            this.dispatch({ type: 'module', module: 'battle', input: 'finish' });
+            return;
+          }
+        } else this.#resultMs = 0;
         this.#artMs += dtMs;
         const { background, sprites } = this.#views;
         const fade = Math.min(1, this.#artMs / 400);
@@ -224,6 +232,7 @@ export class GameView {
   /** A player input or any other action. Clears the screen's own message. */
   dispatch(action: GameAction): void {
     this.#options.stage.element.removeAttribute('data-intro');
+    this.#options.stage.element.removeAttribute('data-result');
     this.#views.combat.finish();
     this.#views.hud.save.setPressed(false);
     this.#options.audio.unlock();

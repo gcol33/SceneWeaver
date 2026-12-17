@@ -34,6 +34,7 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
     panel.hidden = !current;
     stage.element.inert = !!current;
     if (!current) return;
+    panel.classList.toggle('sw-correct', current.sound === 'success' && !current.title);
     if (current.sound) audio.effect(sounds[current.sound], current.acquire);
     const icon = current.body && story.player?.icons?.[current.body];
     if (icon) node(panel, 'img').src = options.assetUrl(icon);
@@ -58,6 +59,7 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
     timing = marker = null;
     queue.length = 0;
     stage.element.removeAttribute('data-intro');
+    stage.element.removeAttribute('data-result');
     audio.resume();
     show();
   }
@@ -97,16 +99,33 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
       if (won) wins.add(prev.scene);
       if (module === 'quiz') {
         if (left) push({ title: won ? 'Quiz Complete!' : 'Quiz Failed', body: won ? 'All answers correct!' : action.type === 'tick' ? "Time's up!" : 'Wrong answer!', duration: 2000, sound: won ? 'victory' : 'failure' });
-        else if (action.type === 'module') push({ title: 'Correct!', duration: 600, sound: 'success' });
+        else if (action.type === 'module') push({ title: '', duration: 500, sound: 'success' });
       } else if (!left && action.type === 'module') {
         const fight = run.modules.battle as Fight;
         const old = prev.modules.battle as Fight;
         if (fight.turn !== old.turn) {
-          const cue = action.input === 'defend' ? 'defend' : old.menu === 'item' ? 'item' :
+          const rules = story.content as unknown as Rules;
+          if (fight.limit !== old.limit && fight.limit === rules.combat.limitChargeMax) audio.effect(sounds.ready);
+          if (!fight.summon && old.summon) audio.effect(sounds.expire);
+          for (const actor of ['enemy', 'player'] as const) {
+            for (const effect of Object.keys(fight[actor].effects)) if (!old[actor].effects[effect]) audio.effect(sounds[effect]);
+          }
+          const cue = old.menu === 'summon' ? 'summon' : action.input === 'limit' ? 'limit' : action.input === 'defend' ? 'defend' : old.menu === 'item' ? 'item' :
             fight.log[0].includes('missed') ? 'miss' : action.input === 'attack' ? 'attack' : 'skill';
           if (fight.rolls[0]) audio.effect(sounds.dice);
           audio.effect(sounds[cue]);
-          if (fight.outcome) audio.effect(sounds[fight.outcome === 'win' ? 'victory' : 'failure']);
+          if (fight.outcome) {
+            const id = encounter(run.scene)?.data.enemy_id;
+            const enemy = rules.enemies[String(id)]?.name ?? 'Enemy';
+            const result = {
+              win: ['Victory!', enemy + ' was defeated!', 'victory'],
+              lose: ['Defeated', 'You were overwhelmed...', 'failure'],
+              flee: ['Escaped!', 'Got away safely...', 'flee'],
+            } as const;
+            const [title, body, sound] = result[fight.outcome];
+            audio.effect(sounds[sound]);
+            stage.element.setAttribute('data-result', title + '\n' + body);
+          }
         }
       }
     }
@@ -119,6 +138,7 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
       } });
     }
     if (next === 'battle' && next !== module && !wins.has(run.scene)) {
+      audio.effect(sounds.start);
       stage.element.setAttribute('data-intro', 'BATTLE START!');
       let remaining = 900;
       const cancel = options.clock.subscribe(dt => {
