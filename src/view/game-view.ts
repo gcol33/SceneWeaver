@@ -86,11 +86,13 @@ export class GameView {
   setFixedLines(n: number) {
     if (!Number.isInteger(n) || n < 1 || n > 10) return;
     this.#lines = n;
+    this.#layout = this.#measure();
     this.#relayout();
   }
   setTextDisplayMode(mode: string) {
     if (mode !== 'fixed' && mode !== 'expanding') return;
     this.#mode = mode;
+    this.#layout = this.#measure();
     this.#relayout();
   }
   setZoom(enabled: boolean) {
@@ -157,6 +159,10 @@ export class GameView {
       this.#views.story.setCursorLit(this.#model.awaitsAdvance && (this.#model.revealing || Math.floor(nowMs / CURSOR_BLINK_MS) % 2 === 0));
     });
     options.stage.element.addEventListener('click', e => {
+      if (this.state.run.pending?.module === 'tarot' && this.model.choices[0]) {
+        this.#activate(this.model.choices[0].action);
+        return;
+      }
       if (this.#events && (this.#hidden || (e.target === options.stage.element && this.model.background &&
         !this.model.background.endsWith('black.svg') && this.model.storyBoxVisible && !this.model.revealing))) {
         this.#hidden = !this.#hidden;
@@ -186,7 +192,12 @@ export class GameView {
 
   #measure() {
     const { stage } = this.#options;
-    return gameLayout(stage.orientation, this.#style, stage.height);
+    const layout = gameLayout(stage.orientation, this.#style, stage.height);
+    if (!this.#options.story.player) return layout;
+    const slot = layout.story;
+    const lines = this.#mode === 'expanding' ? 8 : Math.max(slot.lines, this.#lines);
+    const extra = this.#mode === 'expanding' ? (lines - slot.lines) * 60 : 0;
+    return { ...layout, story: { ...slot, lines, height: slot.height + extra, y: slot.y - extra } };
   }
 
   get layout(): GameLayout {
@@ -212,6 +223,7 @@ export class GameView {
 
   /** A player input or any other action. Clears the screen's own message. */
   dispatch(action: GameAction): void {
+    this.#options.stage.element.removeAttribute('data-intro');
     this.#views.combat.finish();
     this.#views.hud.save.setPressed(false);
     this.#options.audio.unlock();
@@ -288,10 +300,11 @@ export class GameView {
 
   #createContext(): GameContext {
     const { story, measurer, coverage } = this.#options;
-    const markup = markupContext(this.#theme, this.#theme.story, this.#theme.colors.text, coverage);
     const area = slotTextBox(this.#layout.story);
-    const count = this.#mode === 'fixed' ? this.#lines : 10;
-    const box = story.player ? { ...area, maxLines: Math.min(count, area.maxLines) } : area;
+    const count = this.#mode === 'fixed' ? this.#lines : area.maxLines;
+    const box = story.player ? { ...area, maxLines: count } : area;
+    const scale = Math.min(1, area.lineHeight / 60);
+    const markup = markupContext(this.#theme, scaledRole(this.#theme.story, scale), this.#theme.colors.text, coverage);
     const cache = new Map<string, readonly Page[]>();
     return {
       story,
@@ -350,6 +363,12 @@ export class GameView {
     applyThemeColors(root, this.#theme);
     const layout = this.#layout;
 
+    if (this.#options.story.player) {
+      const title = document.createElement('h1');
+      title.className = 'sw-game-title';
+      title.textContent = this.#options.story.title;
+      root.append(title);
+    }
     const background = document.createElement('div');
     background.className = 'sw-background';
     const sprites = document.createElement('div');
@@ -509,6 +528,7 @@ export class GameView {
     if (screenChanged) root.dataset.screen = kind;
     if (afterLoad || screenChanged || drawn.background !== model.background) {
       this.#artMs = afterLoad ? 2500 : 0;
+      if (afterLoad) { views.background.style.opacity = '1'; views.sprites.style.opacity = '1'; }
       this.#hidden = false;
       root.removeAttribute('data-art');
     }
@@ -527,7 +547,8 @@ export class GameView {
       drawn.sprites = sprites;
     }
 
-    views.story.setShown(model.storyBoxVisible);
+    views.story.setShown(model.storyBoxVisible && (this.#mode === 'fixed' || run.phase === 'text'));
+    if (this.#mode === 'expanding') views.banner.set(undefined);
     if (model.pageKey !== drawn.pageKey) {
       views.story.show(model.page ?? { lines: [], glyphCount: 0, timeline: { revealAt: [], holds: [] } });
       drawn.pageKey = model.pageKey;

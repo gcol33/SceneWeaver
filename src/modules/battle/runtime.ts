@@ -10,7 +10,13 @@ type Button = ModuleScreen['buttons'][number];
 
 function controls(fight: Fight, menu: Button[], entries: Record<string, Button[]>) {
   const buttons = fight.menu === 'main' ? menu : [...(entries[fight.menu] ?? []), { label: 'Back', input: 'main' }];
-  if (buttons.length > CHOICE_SLOT_COUNT) throw new Error('Battle menu exceeds the control grid');
+  if (buttons.length > CHOICE_SLOT_COUNT) {
+    const start = fight.menuPage ?? 0;
+    const entries = buttons.slice(0, -1);
+    return [...Array.from({ length: CHOICE_SLOT_COUNT - 2 }, (_, i) =>
+      entries[start + i] ?? { label: '', input: '', disabled: true }),
+    { label: 'More', input: 'more' }, buttons.at(-1) as Button];
+  }
   return Array.from({ length: CHOICE_SLOT_COUNT }, (_, index) => buttons[index] ?? { label: '', input: '', disabled: true });
 }
 
@@ -50,7 +56,7 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
       const pp = fight.pp[skill.id] ?? skill.pp ?? 10;
       const cost = pokemon ? pp + ' PP' : skill.manaCost + (expedition ? ' AP' : ' MP');
       const heal = skill.healAmount ? ' +' + skill.healAmount + ' HP' : '';
-      const item = skill.requiresItem && skill.requiresItem !== skill.name ? ' (uses ' + skill.requiresItem + ')' : '';
+      const item = skill.consumesItem && skill.requiresItem && skill.requiresItem !== skill.name ? ' (uses ' + skill.requiresItem + ')' : '';
       entries[skill.consumesItem ? 'item' : 'skill']?.push({
         label: skill.name + item + (skill.consumesItem && !skill.manaCost ? heal : ' ' + cost),
         input: skill.id, disabled: pokemon ? pp <= 0 : (expedition ? fight.ap : mana) < skill.manaCost,
@@ -97,7 +103,8 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
       const target = { win: data.win_target, lose: data.lose_target, flee: data.flee_target }[fight.outcome];
       return { slice: fight, target: target as string };
     }
-    if (['main', 'skill', 'item', 'summon'].includes(input)) return { slice: { ...fight, menu: input } };
+    if (input === 'more') return { slice: { ...fight, menuPage: fight.menuPage ? 0 : CHOICE_SLOT_COUNT - 2 } };
+    if (['main', 'skill', 'item', 'summon'].includes(input)) return { slice: { ...fight, menu: input, menuPage: 0 } };
     return turn(fight, input, rulesOf(context), data, run, context.combat);
   },
 });

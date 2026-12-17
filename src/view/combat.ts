@@ -55,6 +55,7 @@ export function combat(root: HTMLElement, layout: GameLayout, label: Label, asse
   let previous: ModuleScreen['battle'];
   function draw() {
     const frame = Math.floor(elapsed / 56);
+    root.style.setProperty('--flash', String(elapsed < 220 ? 0.3 * (1 - elapsed / 220) : 0));
     dice.forEach((die, i) => {
       const result = previous?.rolls[i];
       const face = result && 1 + (result - 1 + (10 - frame) * 7) % 20;

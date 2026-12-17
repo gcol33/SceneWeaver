@@ -23,6 +23,7 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
   const queue: Prompt[] = [];
   let elapsed = 0;
   let paused = false;
+  let pausePanel: HTMLElement | null = null;
   let marker: HTMLElement | null = null;
   let target = 50;
   let timing: ((grade: number) => void) | null = null;
@@ -52,8 +53,11 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
   }
   function reset() {
     paused = false;
+    pausePanel?.remove();
+    pausePanel = null;
     timing = marker = null;
     queue.length = 0;
+    stage.element.removeAttribute('data-intro');
     audio.resume();
     show();
   }
@@ -70,8 +74,8 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
   }
   panel.onclick = event => { if (!(event.target instanceof HTMLButtonElement)) confirm(); };
   function tick(dt: number) {
-    if (!queue.length) return false;
     if (paused) return true;
+    if (!queue.length) return false;
     elapsed += dt;
     if (marker) {
       marker.style.left = position() + '%';
@@ -83,6 +87,7 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
     const { run } = state;
     const prev = before.run;
     if (action.type === 'restart' && action.full) { wins.clear(); reset(); return; }
+    if (action.type === 'playAgain') wins.clear();
     if (action.type === 'back') return;
     const encounter = (id: string) => story.scenes[id]?.actions.find(a => a.type === 'start_battle' || a.type === 'start_quiz');
     const module = prev.pending?.module;
@@ -113,6 +118,17 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
         [next === 'quiz' ? 'Try Again' : 'Fight!!']: () => {},
       } });
     }
+    if (next === 'battle' && next !== module && !wins.has(run.scene)) {
+      stage.element.setAttribute('data-intro', 'BATTLE START!');
+      let remaining = 900;
+      const cancel = options.clock.subscribe(dt => {
+        remaining -= dt;
+        if (remaining <= 0 || !stage.element.hasAttribute('data-intro')) {
+          stage.element.removeAttribute('data-intro');
+          cancel();
+        }
+      });
+    }
     if (prev.inventory === run.inventory) return;
     for (const kind of ['keyItems', 'skills'] as const) {
       for (const name of run.inventory[kind]) if (!prev.inventory[kind].includes(name))
@@ -125,15 +141,20 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
   }
   return {
     changes, reset, tick, confirm,
-    get active() { return queue.length > 0; },
+    get active() { return paused || queue.length > 0; },
     pause() {
-      if (paused) { paused = false; pop(); return; }
-      paused = true;
-      queue.unshift({ title: 'PAUSED', body: 'Press P to resume' });
-      show();
+      paused = !paused;
+      stage.element.inert = paused || queue.length > 0;
+      if (paused) {
+        pausePanel = node(document.body, 'div', 'PAUSED');
+        pausePanel.className = 'sw-prompt';
+        node(pausePanel, 'div', 'Press P to resume');
+      } else {
+        pausePanel?.remove();
+        pausePanel = null;
+      }
     },
     timed(state: GameState, input: string, resolve: (grade: number) => void) {
-      const fight = state.run.modules.battle as Fight;
       const rules = story.content as unknown as Rules;
       const skill = rules.playerConfig.skills.find(s => s.id === input && !s.consumesItem);
       if (!skill && input !== 'defend') return false;
@@ -144,7 +165,7 @@ export function playerEvents(options: GameViewOptions, skip: (id: string) => voi
       bar.className = 'sw-timing';
       bar.style.setProperty('--target', target + '%');
       marker = node(bar, 'i');
-      marker.dataset.turn = String(fight.turn);
+      marker.dataset.target = String(target);
       return true;
     },
   };

@@ -172,6 +172,7 @@ export interface Fight {
   guardCooldown: number;
   itemCooldown: number;
   menu: string;
+  menuPage?: number;
   log: [string, string];
   rolls: [number | null, number | null];
   taunt: string;

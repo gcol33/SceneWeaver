@@ -5,6 +5,7 @@ import { SaveSlots } from '../game/save.ts';
 import { MODULE_RUNTIMES } from '../modules/runtimes.ts';
 import '../render/stage.css';
 import '../render/player.css';
+import { developer } from '../view/developer.ts';
 import { unlock } from '../view/gate.ts';
 import '../render/frames.css';
 import { Stage } from '../stage/stage.ts';
@@ -58,6 +59,7 @@ async function main(): Promise<void> {
     !scene && !params.has('fresh'),
   );
   if (scene && Object.hasOwn(story.scenes, scene)) game.load(game.sceneState(scene));
+  if (story.player) developer(game, { stage, clock, story, themes: THEMES });
   window.sceneweaver = { clock, stage, game, audio };
 }
 

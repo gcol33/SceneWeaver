@@ -88,6 +88,24 @@ export function auditInPage(request: AuditRequest): AuditReport {
     a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
   const near = (a: number, b: number): boolean => Math.abs(a - b) <= TOLERANCE;
   const revealOf = (): { count: number; held: boolean } => game.state.run.reveal;
+  function settlePrompts() {
+    for (let i = 0; i < 10; i++) {
+      const panel = document.querySelector<HTMLElement>('.sw-prompt:not([hidden])');
+      if (!panel) return;
+      const marker = panel.querySelector<HTMLElement>('.sw-timing i');
+      if (marker) {
+        const target = Number(marker.dataset.target);
+        clock.step((target > 50 ? target - 32 : target + 32) * 23);
+        panel.click();
+      } else if (panel.querySelector('button')) {
+        panel.querySelectorAll('button')[1]?.click();
+      } else {
+        clock.step(2100);
+        panel.click();
+      }
+    }
+    throw new Error('Unresolved player prompt');
+  }
   const advance = (): void => game.dispatch({ type: 'advance' });
 
   /** Line number of each glyph, from the tops the browser reports. */
@@ -315,6 +333,7 @@ export function auditInPage(request: AuditRequest): AuditReport {
       }
       const sceneBefore = game.state.run.scene;
       advance();
+      settlePrompts();
       if (game.state.run.scene !== sceneBefore) scenes.push(game.state.run.scene);
     }
     if (game.state.run.phase === 'text') throw new Error(`Text of scene ${game.state.run.scene} did not end`);
@@ -350,6 +369,7 @@ export function auditInPage(request: AuditRequest): AuditReport {
         break;
       }
       button.click();
+      settlePrompts();
       visit();
     }
     const { scene, phase, pending } = game.state.run;
