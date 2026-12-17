@@ -30,6 +30,11 @@ export interface ModuleScreen {
   music?: string;
   battle?: {
     turn: number;
+    status?: string;
+    charge?: number;
+    playerStagger?: number;
+    ally?: string;
+    allyName?: string;
     hero: string;
     foe: string;
     taunt: string;

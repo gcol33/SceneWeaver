@@ -34,33 +34,51 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
   screen(fight, data, run, context) {
     if (!fight) throw new Error('Missing battle state');
     const rules = rulesOf(context);
+    const pokemon = context.combat?.style === 'pokemon';
+    const expedition = context.combat?.style === 'exp33';
     const { skills, items } = actions(rules, run);
     const foe = rules.enemies[data.enemy_id] as Rules['enemies'][string];
     const phase = foe.phases?.[fight.phase];
     const { player, enemy, mana, limit, intent, log, outcome } = fight;
     const entries: Record<string, Button[]> = {
-      skill: [], item: items.map(item => ({ label: item.name, input: item.name })),
+      skill: [], item: items.map(item => ({ label: item.name + ' x' + (run.inventory.consumables[item.name] ?? 1), input: item.name })),
       summon: Object.values(rules.summonDefinitions).map(s => ({
         label: s.name, input: s.id, disabled: !!fight.summon || !!fight.used[s.id],
       })),
     };
     for (const skill of skills) {
+      const pp = fight.pp[skill.id] ?? skill.pp ?? 10;
+      const cost = pokemon ? pp + ' PP' : skill.manaCost + (expedition ? ' AP' : ' MP');
+      const heal = skill.healAmount ? ' +' + skill.healAmount + ' HP' : '';
+      const item = skill.requiresItem && skill.requiresItem !== skill.name ? ' (uses ' + skill.requiresItem + ')' : '';
       entries[skill.consumesItem ? 'item' : 'skill']?.push({
-        label: skill.name + (skill.consumesItem && skill.requiresItem && skill.requiresItem !== skill.name ? ' (uses ' + skill.requiresItem + ')' : '') + (skill.manaCost ? ' ' + skill.manaCost + ' MP' : ''),
-        input: skill.id, disabled: mana < skill.manaCost,
+        label: skill.name + item + (skill.consumesItem && !skill.manaCost ? heal : ' ' + cost),
+        input: skill.id, disabled: pokemon ? pp <= 0 : (expedition ? fight.ap : mana) < skill.manaCost,
       });
     }
+    const list = entries.skill as Button[];
+    while (list.length < CHOICE_SLOT_COUNT - 1) list.push({ label: '??? Locked', input: '', disabled: true });
     const menu: Button[] = sceneOf(context.story, run.scene).choices.map(choice => {
       const input = choice.annotations.battle as string;
       const wait = input === 'defend' ? fight.guardCooldown : input === 'item' ? fight.itemCooldown : 0;
       return { input, label: choice.label + (wait ? ' (' + wait + ')' : ''), disabled: !!wait || entries[input]?.length === 0 };
     });
-    menu.push({ input: 'limit', label: rules.playerConfig.limit_break.name + ' ' + limit + '/' + rules.combat.limitChargeMax, disabled: limit < rules.combat.limitChargeMax },
+    const charged = expedition ? fight.momentum >= 100 : limit >= rules.combat.limitChargeMax;
+    menu.push({ input: 'limit', label: charged ? expedition ? 'Momentum Burst' : rules.playerConfig.limit_break.name : '', disabled: !charged },
       { input: 'summon', label: 'Summon', disabled: entries.summon?.every(b => b.disabled) });
-    const title = intent ? intent.move.skill.name + ' in ' + intent.remaining : 'Round ' + fight.turn;
+    const title = fight.menu === 'skill' ? 'Select Skill' : fight.menu === 'item' ? 'Items' : intent ? intent.move.skill.name + ' in ' + intent.remaining : 'Round ' + fight.turn;
     const battle = {
+      status: [
+        'AC ' + (rules.playerConfig.ac + fight.buffs.ac), ...Object.keys(player.effects),
+        ...(expedition ? ['AP ' + fight.ap, 'Combo ' + fight.combo, 'Momentum ' + fight.momentum] : []),
+        ...Object.keys(enemy.effects).map(id => foe.name + ' ' + id),
+      ].join('   '),
+      charge: expedition ? fight.momentum / 100 : limit / rules.combat.limitChargeMax,
+      playerStagger: player.stagger / (rules.playerConfig.stagger_threshold || 100),
+      ally: fight.summon ? context.story.player?.allies?.[fight.summon.id] : undefined,
+      allyName: fight.summon ? rules.summonDefinitions[fight.summon.id]?.name + ' ' + fight.summon.hp + ' HP' : undefined,
       turn: fight.turn, taunt: fight.taunt ?? '', rolls: fight.rolls ?? [null, null],
-      hero: rules.playerConfig.name + '  ' + player.hp + '/' + player.max + ' HP   ' + mana + ' MP',
+      hero: rules.playerConfig.name + '  ' + player.hp + '/' + player.max + ' HP' + (pokemon || expedition ? '' : '   ' + mana + ' MP'),
       foe: (phase?.name ?? foe.name) + '  ' + enemy.hp + '/' + enemy.max + ' HP',
       health: [player.hp / player.max, enemy.hp / enemy.max] as [number, number],
       mana: mana / rules.playerConfig.mana, stagger: enemy.stagger / foe.stagger_threshold,
@@ -80,6 +98,6 @@ export const battleRuntime = interactive<Fight | null, Encounter>({
       return { slice: fight, target: target as string };
     }
     if (['main', 'skill', 'item', 'summon'].includes(input)) return { slice: { ...fight, menu: input } };
-    return turn(fight, input, rulesOf(context), data, run);
+    return turn(fight, input, rulesOf(context), data, run, context.combat);
   },
 });

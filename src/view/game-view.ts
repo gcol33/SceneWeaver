@@ -356,7 +356,7 @@ export class GameView {
     sprites.className = 'sw-sprites';
     root.append(background, sprites);
     const banner = inscription(root, layout.banner, 'banner', label);
-    const battle = combat(root, layout, label);
+    const battle = combat(root, layout, label, this.#options.assetUrl);
 
     const caption = new TextSlotView(root, layout.caption, { name: 'caption', cursor: false });
     const endingTitle = new TextSlotView(root, layout.endingTitle, { name: 'endingTitle', cursor: false });

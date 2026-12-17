@@ -33,13 +33,20 @@ function meter(parent: HTMLElement, name: string) {
 }
 
 /** Cosmetic frames derive from the resolved d20. They consume no gameplay randomness. */
-export function combat(root: HTMLElement, layout: GameLayout, label: Label) {
+export function combat(root: HTMLElement, layout: GameLayout, label: Label, assetUrl: (file: string) => string) {
   const field = (slot: TextSlot, name: string) => inscription(root, slot, name, label);
   const hero = field(layout.hero, 'hero');
   const foe = field(layout.foe, 'foe');
   const health = [hero, foe].map(view => meter(view.element, 'hp'));
   const mana = meter(hero.element, 'mana');
   const stagger = meter(foe.element, 'stagger');
+  const charge = meter(hero.element, 'charge');
+  const playerStagger = meter(hero.element, 'player-stagger');
+  const status = document.createElement('div');
+  status.className = 'sw-status';
+  const ally = document.createElement('div');
+  ally.className = 'sw-ally';
+  root.append(status, ally);
   const round = field(layout.round, 'round');
   const taunt = field(layout.taunt, 'taunt');
   const dice = layout.dice.map((slot, i) => field(slot, 'die-' + i));
@@ -70,6 +77,9 @@ export function combat(root: HTMLElement, layout: GameLayout, label: Label) {
     show(screen: ModuleScreen | null, instant: boolean) {
       const b = screen?.battle;
       if (!b && !previous) return;
+      status.textContent = b?.status ?? '';
+      ally.textContent = b?.allyName ?? '';
+      ally.style.backgroundImage = b?.ally ? 'url("' + assetUrl(b.ally) + '")' : '';
       hero.set(b?.hero);
       foe.set(b?.foe);
       round.set(b ? screen?.title : undefined);
@@ -78,6 +88,8 @@ export function combat(root: HTMLElement, layout: GameLayout, label: Label) {
         health.forEach((set, i) => set(b.health[i] as number));
         mana(b.mana);
         stagger(b.stagger);
+        charge(b.charge ?? 0);
+        playerStagger(b.playerStagger ?? 0);
       }
       if (instant || b?.turn !== previous?.turn) {
         elapsed = !instant && b?.rolls.some(Boolean) ? 0 : duration;
