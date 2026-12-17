@@ -23,7 +23,7 @@ import {
   type TextUse,
 } from './fields.ts';
 import { SchemaRegistry, type ModuleSchema } from './module-schema.ts';
-import { splitSceneFile, type SceneFile, type SourceChoice } from './scene-file.ts';
+import { splitChoice, splitSceneFile, type SceneFile, type SourceChoice } from './scene-file.ts';
 import type { YamlNode, YamlScalar } from './yaml.ts';
 
 /** Read access to a game's files; paths are relative to the game root with forward slashes. */
@@ -89,6 +89,7 @@ const spriteField = f.object(
     file: f.asset('sprite'),
     x: f.optional(f.number({ min: 0 }), null),
     y: f.optional(f.number({ min: 0 }), null),
+    scale: f.optional(f.number({ min: 0.01 }), 1),
   },
   { shorthand: 'file' },
 );
@@ -145,9 +146,6 @@ const coreChoiceAnnotations = {
 } satisfies Record<string, Field<unknown>>;
 
 type CoreAnnotations = Partial<InferFields<typeof coreChoiceAnnotations>>;
-
-const ANNOTATION = /\(([A-Za-z_]+):\s*([^()]*)\)/g;
-const ARROW = /\s(?:→|->)\s/g;
 
 interface NameUse {
   readonly name: string;
@@ -237,25 +235,15 @@ class Compilation {
   }
 
   #decodeChoice(source: SourceChoice, index: number, ctx: DecodeContext): Choice | null {
-    const arrows = [...source.text.matchAll(ARROW)];
-    const arrow = arrows.at(-1);
-    if (arrow === undefined) {
-      ctx.error('choice-syntax', source.line, `A choice is written "- Label → scene_id", got: ${source.text}`);
-      return null;
-    }
-    const target = source.text.slice(arrow.index + arrow[0].length).trim();
-    let label = source.text.slice(0, arrow.index);
-    if (target === '' || /\s/.test(target)) {
-      ctx.error('choice-syntax', source.line, `The text after the arrow must be one scene id, got: "${target}"`);
-      return null;
-    }
+    const parts = splitChoice(source, ctx);
+    if (!parts) return null;
+    const { label, target } = parts;
     ctx.sceneRef(target, `choice ${index + 1} target`, source.line);
 
     const core: Record<string, unknown> = {};
     const annotations: Record<string, unknown> = {};
-    for (const match of source.text.slice(0, arrow.index).matchAll(ANNOTATION)) {
-      const name = match[1] as string;
-      const value: YamlScalar = { kind: 'scalar', text: (match[2] as string).trim(), quoted: false, line: source.line };
+    for (const { name, text } of parts.annotations) {
+      const value: YamlScalar = { kind: 'scalar', text, quoted: false, line: source.line };
       const coreField = (coreChoiceAnnotations as Record<string, Field<unknown>>)[name];
       const moduleField = this.#registry.annotation(name);
       const field = coreField ?? moduleField;
@@ -267,9 +255,7 @@ class Compilation {
       const store = coreField !== undefined ? core : annotations;
       if (name in store) ctx.error('choice-syntax', source.line, `Annotation "(${name}: …)" is given twice`);
       store[name] = field.decode(value, ctx);
-      label = label.replace(match[0], ' ');
     }
-    label = label.replace(/\s+/g, ' ').trim();
     if (label === '') {
       ctx.error('choice-syntax', source.line, 'A choice needs a label before the arrow');
       return null;

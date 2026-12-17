@@ -29,7 +29,7 @@ describe('viewModel', () => {
     const state = reduce(newGame(CONTEXT, 1), { type: 'tick', dtMs: 35 }, CONTEXT);
     expect(viewModel(state, CONTEXT)).toEqual({
       background: 'assets/bg/room.png',
-      sprites: [{ file: 'assets/char/cat.png', x: null, y: null }],
+      sprites: [{ file: 'assets/char/cat.png', x: null, y: null, scale: 1 }],
       music: 'assets/music/base.mp3',
       page: PAGE,
       pageKey: 'start|0|0|Hello there.',

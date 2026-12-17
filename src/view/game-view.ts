@@ -379,13 +379,15 @@ export class GameView {
       ...sprites.map((sprite, i) => {
         const element = document.createElement('div');
         element.className = 'sw-sprite';
+        const width = Math.min(size.width, spriteBox.width * sprite.scale);
+        const height = Math.min(stage.height, spriteBox.height * sprite.scale);
         const centreX = sprite.x !== null ? sprite.x * size.width : spriteAnchor.x + (i - (sprites.length - 1) / 2) * spriteBox.width;
         const bottomY = sprite.y !== null ? sprite.y * stage.height : spriteAnchor.y;
         Object.assign(element.style, {
-          left: `${centreX - spriteBox.width / 2}px`,
-          top: `${bottomY - spriteBox.height}px`,
-          width: `${spriteBox.width}px`,
-          height: `${spriteBox.height}px`,
+          left: `${Math.max(0, Math.min(centreX - width / 2, size.width - width))}px`,
+          top: `${Math.max(0, Math.min(bottomY - height, stage.height - height))}px`,
+          width: `${width}px`,
+          height: `${height}px`,
           backgroundImage: `url("${this.#options.assetUrl(sprite.file)}")`,
         });
         return element;

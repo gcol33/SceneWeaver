@@ -12,7 +12,7 @@ describe('compileStory: a valid game', () => {
   const story = storyOf(
     {
       start: scene(
-        ['id: start', 'bg: room.png', 'music: tune.mp3', 'chars:', '  - cat.png', '  - file: cat.png', '    x: 10', '    y: 20', 'set_flags:', '  - met', 'set_key_flags:', '  - seen_intro', 'add_items:', '  - Lamp', '  - name: Coin', '    type: consumable', '    count: 3'].join('\n'),
+        ['id: start', 'bg: room.png', 'music: tune.mp3', 'chars:', '  - cat.png', '  - file: cat.png', '    x: 10', '    y: 20', '    scale: 1.5', 'set_flags:', '  - met', 'set_key_flags:', '  - seen_intro', 'add_items:', '  - Lamp', '  - name: Coin', '    type: consumable', '    count: 3'].join('\n'),
         ['Hello.', '', '---', '', 'Second block.', '', '### Choices', '', '- Take it (requires: met, !gone) (uses: Coin) (sets: took) (sfx: click.mp3) → middle', '- Leave (require_items: Lamp) (require_skills: !Fly) -> end'].join('\n'),
       ),
       middle: scene(
@@ -33,7 +33,7 @@ describe('compileStory: a valid game', () => {
       music: 'assets/music/tune.mp3',
       sprites: [
         { file: 'assets/char/cat.png', x: null, y: null },
-        { file: 'assets/char/cat.png', x: 10, y: 20 },
+        { file: 'assets/char/cat.png', x: 10, y: 20, scale: 1.5 },
       ],
       variants: [['Hello.', 'Second block.']],
       ending: null,

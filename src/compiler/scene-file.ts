@@ -92,3 +92,27 @@ export function splitSceneFile(file: string, source: string, diagnostics: Diagno
   if (!inChoices) endBlock();
   return { file, frontmatter, blocks, choices };
 }
+
+const ANNOTATION = /\(([A-Za-z_]+):\s*([^()]*)\)/g;
+const ARROW = /\s(?:→|->)\s/g;
+
+export function splitChoice(source: SourceChoice, diagnostics: {
+  error(code: string, line: number, message: string): void;
+}) {
+  const arrow = [...source.text.matchAll(ARROW)].at(-1);
+  if (!arrow) {
+    diagnostics.error('choice-syntax', source.line, 'A choice is written "- Label → scene_id", got: ' + source.text);
+    return null;
+  }
+  const target = source.text.slice(arrow.index + arrow[0].length).trim();
+  if (!target || /\s/.test(target)) {
+    diagnostics.error('choice-syntax', source.line, 'The text after the arrow must be one scene id, got: "' + target + '"');
+    return null;
+  }
+  const annotations: { name: string; text: string }[] = [];
+  const label = source.text.slice(0, arrow.index).replace(ANNOTATION, (_match, name: string, text: string) => {
+    annotations.push({ name, text: text.trim() });
+    return ' ';
+  }).replace(/\s+/g, ' ').trim();
+  return { target, label, annotations };
+}

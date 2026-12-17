@@ -39,6 +39,7 @@ export interface Sprite {
   readonly x: number | null;
   /** Bottom of the sprite as a fraction of the stage height, 0 to 1; null = default position. */
   readonly y: number | null;
+  readonly scale: number;
 }
 
 /** An action declared in a scene's frontmatter, owned by the module that registered its type. */

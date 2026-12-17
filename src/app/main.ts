@@ -32,6 +32,7 @@ async function main(): Promise<void> {
   if (host === null) throw new Error('Missing #app element');
   const params = new URLSearchParams(location.search);
 
+  const scene = params.get('scene');
   const clock = new Clock();
   const stage = new Stage(host);
   const audio = new AudioManager(assetUrl);
@@ -44,14 +45,15 @@ async function main(): Promise<void> {
       modules: MODULE_RUNTIMES,
       themes: THEMES,
       coverage: createFontCoverage(THEMES.flatMap((theme) => theme.fonts), fontCoverage),
-      saves: new SaveSlots(localStorage, story),
+      saves: new SaveSlots(scene ? sessionStorage : localStorage, story),
       audio,
       assetUrl,
     },
     params.get('theme') ?? (THEMES[0]?.id as string),
     params.has('seed') ? Number(params.get('seed')) : Date.now() >>> 0,
-    !params.has('fresh'),
+    !scene && !params.has('fresh'),
   );
+  if (scene && Object.hasOwn(story.scenes, scene)) game.load(game.sceneState(scene));
   driveWithAnimationFrames(clock);
   window.sceneweaver = { clock, stage, game, audio };
 }
