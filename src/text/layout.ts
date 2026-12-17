@@ -8,6 +8,8 @@ export interface TextBox {
   readonly lineHeight: number;
   /** Lines per page. */
   readonly maxLines: number;
+  /** Where a line sits in the box when it is narrower than the box. */
+  readonly align: 'start' | 'center';
 }
 
 export interface Glyph {
@@ -24,7 +26,9 @@ export interface Glyph {
 export interface Line {
   /** Top edge relative to the box. */
   readonly y: number;
-  /** Right edge of the last glyph. */
+  /** Left edge of the first glyph relative to the box. */
+  readonly x: number;
+  /** Distance from the first glyph's left edge to the last glyph's right edge. */
   readonly width: number;
   readonly glyphs: readonly Glyph[];
 }
@@ -207,21 +211,23 @@ function breakLines(atoms: readonly Atom[], width: number, measurer: Measurer): 
   return lines;
 }
 
-function buildPage(lines: readonly Placed[][], lineHeight: number): Page {
+function buildPage(lines: readonly Placed[][], box: TextBox): Page {
   const revealAt: number[] = [];
   const holds: RevealHold[] = [];
   let timeMs = 0;
   const pageLines = lines.map((placedLine, row): Line => {
+    const lastPlaced = placedLine.at(-1);
+    const lineWidth = lastPlaced === undefined ? 0 : lastPlaced.x + lastPlaced.w;
+    const offset = box.align === 'center' ? (box.width - lineWidth) / 2 : 0;
     const glyphs = placedLine.map((placed): Glyph => {
       const revealIndex = revealAt.length;
       timeMs += placed.delayMs;
       if (placed.hold) holds.push({ index: revealIndex, atMs: timeMs });
       timeMs += 1000 / placed.atom.cps;
       revealAt.push(timeMs);
-      return { x: placed.x, w: placed.w, char: placed.atom.char, style: placed.atom.style, revealIndex };
+      return { x: offset + placed.x, w: placed.w, char: placed.atom.char, style: placed.atom.style, revealIndex };
     });
-    const last = glyphs.at(-1);
-    return { y: row * lineHeight, width: last === undefined ? 0 : last.x + last.w, glyphs };
+    return { y: row * box.lineHeight, x: offset, width: lineWidth, glyphs };
   });
   return { lines: pageLines, glyphCount: revealAt.length, timeline: { revealAt, holds } };
 }
@@ -234,7 +240,7 @@ export function layoutAtoms(atoms: readonly Atom[], box: TextBox, measurer: Meas
   const lines = breakLines(atoms, box.width, measurer);
   const pages: Page[] = [];
   for (let start = 0; start < lines.length || pages.length === 0; start += box.maxLines) {
-    pages.push(buildPage(lines.slice(start, start + box.maxLines), box.lineHeight));
+    pages.push(buildPage(lines.slice(start, start + box.maxLines), box));
   }
   return pages;
 }

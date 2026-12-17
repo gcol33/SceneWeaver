@@ -3,7 +3,7 @@ import { TextOverflowError, layoutFixedText, layoutText, type Page } from '../..
 import { CONTEXT, fakeMeasurer, lineTexts } from './helpers.ts';
 
 function layout(source: string, width: number, maxLines = 100): Page[] {
-  return layoutText(source, CONTEXT, { width, lineHeight: 20, maxLines }, fakeMeasurer());
+  return layoutText(source, CONTEXT, { width, lineHeight: 20, maxLines, align: 'start' }, fakeMeasurer());
 }
 
 function first(pages: Page[]): Page {
@@ -113,6 +113,15 @@ describe('layoutText', () => {
     expect(pages.map((page) => page.glyphCount)).toEqual([4, 4, 2]);
   });
 
+  it('centres each line in the box when asked to', () => {
+    const box = { width: 100, lineHeight: 20, maxLines: 4, align: 'center' as const };
+    const page = first(layoutText('ab\nabcd', CONTEXT, box, fakeMeasurer()));
+    expect(page.lines.map((line) => [line.x, line.width, line.glyphs[0]?.x])).toEqual([
+      [40, 20, 40],
+      [30, 40, 30],
+    ]);
+  });
+
   it('returns one empty page for empty text', () => {
     const pages = layout('   ', 100);
     expect(pages).toHaveLength(1);
@@ -128,7 +137,7 @@ describe('layoutText', () => {
 
   it('measures each distinct string once', () => {
     const measurer = fakeMeasurer();
-    const box = { width: 200, lineHeight: 20, maxLines: 4 };
+    const box = { width: 200, lineHeight: 20, maxLines: 4, align: 'start' as const };
     layoutText('spam spam spam spam spam spam', CONTEXT, box, measurer);
     const afterFirst = measurer.calls;
     layoutText('spam spam spam spam spam spam', CONTEXT, box, measurer);
@@ -162,7 +171,7 @@ describe('reveal timeline', () => {
 });
 
 describe('layoutFixedText', () => {
-  const box = { width: 50, lineHeight: 20, maxLines: 2 };
+  const box = { width: 50, lineHeight: 20, maxLines: 2, align: 'start' as const };
 
   it('returns the single page of text that fits', () => {
     expect(lineTexts(layoutFixedText('aaa bbb', CONTEXT, box, fakeMeasurer()))).toEqual(['aaa', 'bbb']);

@@ -119,13 +119,15 @@ export class Demo {
 
   /** Shows a block from its first page with nothing revealed. */
   showBlock(sceneIndex: number, blockIndex: number): void {
-    const scene = this.#scenes[sceneIndex];
-    const source = scene?.blocks[blockIndex];
-    if (scene === undefined || source === undefined) {
-      throw new RangeError(`No block ${blockIndex} in scene ${sceneIndex}`);
-    }
+    const source = this.#scenes[sceneIndex]?.blocks[blockIndex];
+    if (source === undefined) throw new RangeError(`No block ${blockIndex} in scene ${sceneIndex}`);
     this.#sceneIndex = sceneIndex;
     this.#blockIndex = blockIndex;
+    this.showText(source);
+  }
+
+  /** Shows arbitrary markup in the story slot from its first page with nothing revealed. */
+  showText(source: string): void {
     const context = markupContext(this.#theme, this.#theme.story, this.#theme.colors.text);
     this.#pages = layoutText(source, context, slotTextBox(this.#slots.story), this.#measurer);
     this.#showPage(0);

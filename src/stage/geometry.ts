@@ -1,3 +1,5 @@
+import type { TextBox } from '../text/index.ts';
+
 export type Orientation = 'landscape' | 'portrait';
 
 export interface Size {
@@ -43,11 +45,13 @@ export interface TextSlot {
   readonly paddingY: number;
   /** Number of text lines the slot shows. */
   readonly lines: number;
+  readonly align: 'start' | 'center';
 }
 
 /** The text area inside a slot's padding. */
-export function slotTextBox(slot: TextSlot): { width: number; lineHeight: number; maxLines: number } {
+export function slotTextBox(slot: TextSlot): TextBox {
   return {
+    align: slot.align,
     width: slot.width - 2 * slot.paddingX,
     lineHeight: (slot.height - 2 * slot.paddingY) / slot.lines,
     maxLines: slot.lines,

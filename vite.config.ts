@@ -24,7 +24,7 @@ export default defineConfig({
     target: 'es2023',
     modulePreload: false,
     rollupOptions: {
-      output: { format: 'iife', inlineDynamicImports: true },
+      output: { format: 'iife' },
     },
   },
   server: { port: 5173, strictPort: true },

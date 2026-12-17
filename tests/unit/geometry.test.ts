@@ -26,8 +26,8 @@ describe('fitStage', () => {
 
 describe('slotTextBox', () => {
   it('takes the padding off and divides the height into lines', () => {
-    const slot: TextSlot = { x: 0, y: 0, width: 1600, height: 320, paddingX: 32, paddingY: 32, lines: 4 };
-    expect(slotTextBox(slot)).toEqual({ width: 1536, lineHeight: 64, maxLines: 4 });
+    const slot: TextSlot = { x: 0, y: 0, width: 1600, height: 320, paddingX: 32, paddingY: 32, lines: 4, align: 'start' };
+    expect(slotTextBox(slot)).toEqual({ width: 1536, lineHeight: 64, maxLines: 4, align: 'start' });
   });
 });
 
