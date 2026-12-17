@@ -16,6 +16,7 @@ const BANGERS = font('Bangers', 'Bangers-Regular.ttf');
 const SYMBOLS = font('Noto Sans Symbols 2', 'NotoSansSymbols2-Regular.ttf');
 const FALLBACK_FAMILIES = [SYMBOLS.family];
 
+const SANS = font('Carlito', 'Carlito-Regular.ttf');
 const SILK = font('Silkscreen', 'Silkscreen-Regular.ttf');
 const CINZEL = font('Cinzel', 'Cinzel.ttf');
 const SERIF = font('Gelasio', 'Gelasio.ttf');
@@ -178,7 +179,7 @@ export const THEMES: readonly Theme[] = [
   theme('spaceopera', 'Space Opera', ORBITRON, 36, ORBITRON_BOLD, 22, '#050b22', '#091c36', '#5adffc', '#ecffff', '#83eeff'),
   theme('starwars', 'Star Wars', CONDENSED, 46, CONDENSED, 34, '#020207', '#070914', '#e9c437', '#ffe334', '#90ddff'),
   theme('vaporwave', 'Vaporwave', VT323, 52, VT323, 36, '#251e54', '#271947', '#ff95fa', '#fff', '#6ffff9'),
-  theme('y2k', 'Y2K', AUDIOWIDE, 36, AUDIOWIDE, 22, '#56579a', '#edeafa', '#7771a9', '#292458', '#640a86'),
+  theme('y2k', 'Y2K', SANS, 42, AUDIOWIDE, 22, '#56579a', '#edeafa', '#7771a9', '#292458', '#640a86'),
   theme('zelda', 'Zelda', PRESS_START, 28, PRESS_START, 18, '#0f2513', '#0b2412', '#f7cb2a', '#fffde2', '#ffdf3c'),
 ];
 
