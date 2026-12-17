@@ -7,7 +7,6 @@ import { openGame } from './game.ts';
 import { THEME_IDS, auditRequest } from './matrix.ts';
 
 export function registerPlaythrough(story: Story, paths: PlayPath[], restartScenes: string[]) {
-
   const WINDOWS = [
     { width: 1280, height: 720 },
     { width: 390, height: 844 },

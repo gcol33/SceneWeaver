@@ -1,35 +1,30 @@
 # SceneWeaver
 
-A markdown-first visual novel engine for the browser. The engine decides where
-every glyph goes, once, as data; the browser only draws what the engine placed.
-The design is in [docs/architecture.md](docs/architecture.md).
+SceneWeaver turns Markdown scenes into a browser game. HarfBuzz shapes each page before the first letter appears. Revealing text leaves the other glyphs in place.
 
-## Status
+## Try The Wind Post
 
-The Andi game runs from the sibling checkout at `../andi-escape-from-rennweg`.
-All 139 scenes compile, including battles, quizzes, tarot and memory recaps.
-HarfBuzz shapes the text in Node and in the browser. The browser draws
-the shaped outlines as SVG. See [the phase 3 handover](docs/handover-phase3.md).
+Run these commands with Node 24 and npm. The example in [example/](example/) includes choices, flags, inventory, a timed quiz, a reading, a battle and a memory on replay.
 
-## Commands
+    npm ci
+    npx playwright install chromium firefox webkit
+    npm run dev
+    npm test
+    npm run lint
+    npm run build
+    npm run test:e2e
+    npm run test:e2e:summary
 
-```
-npm install
-npx playwright install chromium firefox webkit
-npm run dev        # the game at http://localhost:5173, recompiled when a scene file changes
-npm run compile    # compile the story and print every diagnostic (Node only)
-npm run check      # compile and check text fit for every theme in Node
-npm test           # unit tests
-npm run test:e2e   # browser tests in Chromium, Firefox and WebKit
-npm run build      # typecheck, check, static site in dist/ that opens from disk
-```
+Space, Enter or a click advances the story. Number keys select choices. Backspace goes back. Use the palette to cycle through 19 themes. URL parameters include `fresh`, `seed`, `theme` and `scene`. Scene previews use session storage.
 
-Set `SW_ANDI_ROOT` to use a checkout of the game in another place.
+## Make a game
 
-Keys: Space, Enter or click goes on, 1 to 9 takes a choice, Backspace goes
-back. URL parameters: `theme=<id>`, `seed=<n>`, `fresh` (ignore the autosave).
+Install a Git revision with `npm install --save-exact github:gcol33/SceneWeaver#<commit>`. Use the development dependencies in package.json for Vite, Vitest and Playwright. npm runs prepare to compile JavaScript and type declarations and include the stage styles. The package ships the fonts and licences.
+
+Define a Game as in [example/game.ts](example/game.ts). Point root at the directory containing scenes and assets. Use the [HTML entry](index.html) and export `gameConfig(game)` from vite.config.ts. Run `vite` to watch scenes or `vite build` for a static dist directory. URLs are relative to the page, including under a project subdirectory. The standalone build also opens from disk.
+
+The package root exports the compiler, Vite plugin, module runtimes and themes. The `sceneweaver/testing` subpaths expose route replay, glyph and native layout checks, background coverage and panel stability. [The example suite](tests/e2e/example.spec.ts) shows how to register them. See [architecture](docs/architecture.md) for the rendering model.
 
 ## Fonts
 
-The fonts in `public/fonts/` are under the SIL Open Font License; each licence
-file sits beside them.
+Each bundled font has its SIL Open Font License in public/fonts.

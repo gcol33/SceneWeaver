@@ -28,6 +28,7 @@ export function gameConfig(game: Game, entry = join(root, 'lib/src/app/main.js')
   return {
     publicDir: fontRoot,
     base: './',
+    // HarfBuzz loads the Node module loader only in Node. Browser builds embed its WASM.
     define: { process: 'undefined' },
     optimizeDeps: { exclude: ['sceneweaver'] },
     resolve: { alias: { '/sceneweaver.js': entry } },
