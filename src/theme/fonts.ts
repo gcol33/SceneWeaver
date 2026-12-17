@@ -5,40 +5,40 @@ import { readFontFile } from '../font/font-file.ts';
 import { diskFonts } from 'virtual:sceneweaver/game';
 
 export const book = new FontBook();
-const loading = new Map<string, Promise<void>>();
+const loading = new Map<string, ReturnType<typeof loadFace>>();
 
 function faceKey(source: FontSource): string {
   return `${source.family}|${source.weight}|${source.italic ? 'italic' : 'normal'}|${source.url}`;
 }
 
-async function loadFace(source: FontSource): Promise<void> {
+async function loadFace(source: FontSource) {
   const bytes = location.protocol === 'file:'
     ? Uint8Array.from(atob(diskFonts[source.url] as string), c => c.charCodeAt(0)).buffer
     : await (await fetch(source.url)).arrayBuffer();
-  book.add(source, readFontFile(new Uint8Array(bytes)));
+  const file = readFontFile(new Uint8Array(bytes));
   const face = new FontFace(source.family, bytes, {
     weight: String(source.weight),
     style: source.italic ? 'italic' : 'normal',
   });
-  await face.load();
-  document.fonts.add(face);
+  return { source, file, face: await face.load() };
 }
 
-/**
- * Loads font files and resolves once every one of them can be measured and
- * drawn. Text layout must not start before this resolves. A file that fails to
- * load rejects; there is no substitute font.
- */
-export function loadFonts(sources: readonly FontSource[]): Promise<void> {
-  return Promise.all(
-    sources.map((source) => {
-      const key = faceKey(source);
-      let pending = loading.get(key);
-      if (pending === undefined) {
-        pending = loadFace(source);
-        loading.set(key, pending);
-      }
-      return pending;
-    }),
-  ).then(() => undefined);
+function cachedFace(source: FontSource) {
+  const key = faceKey(source);
+  let pending = loading.get(key);
+  if (pending === undefined) {
+    pending = loadFace(source);
+    loading.set(key, pending);
+  }
+  return pending;
+}
+
+/** Register the complete set in theme order so font precedence is independent of download timing. */
+export async function loadFonts(sources: readonly FontSource[]): Promise<void> {
+  const faces = await Promise.all(sources.map(cachedFace));
+  for (const { source, file, face } of faces) {
+    if (document.fonts.has(face)) continue;
+    book.add(source, file);
+    document.fonts.add(face);
+  }
 }
